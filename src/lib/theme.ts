@@ -32,6 +32,28 @@ export function savedAppearance(storageKey: string): Appearance {
   }
 }
 
+/** A aparência vale para a central inteira (todos os módulos). */
+const APPEARANCE_KEY = 'miller-hub:appearance';
+
+/** Aparência escolhida; na primeira vez, herda a que estava no progresso do inglês. */
+export function getAppearance(legacyKey: string): Appearance {
+  try {
+    const v = localStorage.getItem(APPEARANCE_KEY);
+    if (v === 'dark' || v === 'light' || v === 'system') return v;
+  } catch {
+    // sem armazenamento: usa o que houver
+  }
+  return savedAppearance(legacyKey);
+}
+
+export function storeAppearance(a: Appearance): void {
+  try {
+    localStorage.setItem(APPEARANCE_KEY, a);
+  } catch {
+    // ignora
+  }
+}
+
 /** Avisa quando o celular troca entre claro e escuro (para o modo "system"). */
 export function watchSystemAppearance(onChange: () => void): () => void {
   const mq = window.matchMedia?.('(prefers-color-scheme: light)');

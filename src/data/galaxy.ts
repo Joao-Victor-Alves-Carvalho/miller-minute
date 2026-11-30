@@ -20,6 +20,10 @@ const PLANETS: Record<string, Planet> = {
   viagem: { id: 'viagem', name: 'Odisseia', emoji: '🧳', tagline: 'Portos espaciais, hotéis e passeios', colors: ['#fb923c', '#ec4899'] },
   trabalho: { id: 'trabalho', name: 'Forja', emoji: '⚒️', tagline: 'Estações de trabalho e reuniões', colors: ['#f59e0b', '#ef4444'] },
   cinema: { id: 'cinema', name: 'Cinerama', emoji: '🎬', tagline: 'Holofotes, roteiros e cenas', colors: ['#f472b6', '#7c3aed'] },
+  fr1: { id: 'fr1', name: 'Lutécia', emoji: '🥐', tagline: 'Cafés, estações e as primeiras frases em francês', colors: ['#3b82f6', '#f43f5e'] },
+  it1: { id: 'it1', name: 'Vesúvia', emoji: '🍝', tagline: 'Praças, cafés e as primeiras frases em italiano', colors: ['#22c55e', '#ef4444'] },
+  mu1: { id: 'mu1', name: 'Harmonia', emoji: '🎼', tagline: 'Onde as notas viram música', colors: ['#f59e0b', '#a855f7'] },
+  lv48: { id: 'lv48', name: 'Corte', emoji: '♟️', tagline: 'Intrigas, estratégia e as leis do poder', colors: ['#b45309', '#1e3a8a'] },
   mine: { id: 'mine', name: 'Eco', emoji: '🪞', tagline: 'Feito das suas próprias frases', colors: ['#ffc94d', '#22d3ee'] },
 };
 

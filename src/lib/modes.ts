@@ -1,4 +1,5 @@
 import type { Item } from '../data/types';
+import { allowedMode } from './subject';
 
 /**
  * Tipos de pergunta.
@@ -108,8 +109,8 @@ export function modeFor(box: number, slot: number, item: Item): Mode {
   const stage = box <= 1 ? 'recognize' : box <= 3 ? 'recall' : 'produce';
   const list = LADDER[stage];
   const mode = list[slot % list.length] ?? 'pt-en-choice';
-  if (!fits(mode, item)) return box <= 3 ? 'pt-en-choice' : 'pt-en-type';
-  return mode;
+  if (!fits(mode, item)) return allowedMode(box <= 3 ? 'pt-en-choice' : 'pt-en-type', box);
+  return allowedMode(mode, box);
 }
 
 export function needs(mode: Mode): 'audio' | 'mic' | null {
@@ -123,8 +124,8 @@ export function resolveMode(mode: Mode, item: Item, caps: Caps): Mode {
   if (mode === 'listen-choice' && !caps.audio) return 'en-pt-choice';
   if (mode === 'listen-type' && !caps.audio) return 'pt-en-type';
   if (mode === 'speak' && !caps.mic) return 'pt-en-choice';
-  if (!fits(mode, item)) return mode === 'translate' ? 'pt-en-type' : 'pt-en-choice';
-  return mode;
+  if (!fits(mode, item)) return allowedMode(mode === 'translate' ? 'pt-en-type' : 'pt-en-choice', 2);
+  return allowedMode(mode, 2);
 }
 
 /** Campo das alternativas: significado em português ou palavra em inglês. */

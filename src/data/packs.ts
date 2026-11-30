@@ -1,13 +1,20 @@
 import { pack1 } from './pack1';
 import { pack2 } from './pack2';
 import { themes } from './themes';
+import { frances1 } from './modules/frances';
+import { italiano1 } from './modules/italiano';
+import { leisDoPoder } from './modules/livros';
+import { musica1 } from './modules/musica';
 import type { Item, Pack } from './types';
 
 /** Pacotes em ordem de desbloqueio. Novos pacotes entram no fim desta lista. */
 export const packs: Pack[] = [pack1, pack2, ...themes];
 
+/** Pacotes das outras disciplinas da central (ids com prefixo próprio, sem colisão). */
+const otherPacks: Pack[] = [frances1, italiano1, musica1, leisDoPoder];
+
 export const itemsById: ReadonlyMap<string, Item> = new Map(
-  packs.flatMap((pack) => pack.items.map((item) => [item.id, item] as const)),
+  [...packs, ...otherPacks].flatMap((pack) => pack.items.map((item) => [item.id, item] as const)),
 );
 
 /** Itens do pacote "Minhas frases" (vêm do progresso; registrados pelo App). */
@@ -24,6 +31,6 @@ export function getItem(id: string): Item | undefined {
 
 export const MINE_PACK_ID = 'mine';
 
-export function minePack(items: Item[]): Pack {
-  return { id: MINE_PACK_ID, title: 'Minhas frases', subtitle: 'Das suas conversas, do diário e do que você capturou', kind: 'mine', items };
+export function minePack(items: Item[], title = 'Minhas frases'): Pack {
+  return { id: MINE_PACK_ID, title, subtitle: 'Criados por você (e, no inglês, pelas conversas, diário e frases capturadas)', kind: 'mine', items };
 }

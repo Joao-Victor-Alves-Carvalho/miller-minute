@@ -1,0 +1,88 @@
+import { motion } from 'motion/react';
+import { PlanetOrb } from '../components/PlanetOrb';
+import { modules, type LearningModule } from '../data/modules';
+import { loadProgress } from '../lib/progress';
+import { isMastered } from '../lib/srs';
+
+const enter = (i: number) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay: 0.05 * i, type: 'spring' as const, stiffness: 220, damping: 24 },
+});
+
+/** Ideias e métodos que valem para todos os módulos (o motor é um só). */
+const SHARED = [
+  '🧠 Revisão espaçada (FSRS)',
+  '✍️ Recuperação ativa',
+  '🔀 Formatos variados',
+  '🚀 Viagens com tarefas',
+  '🌌 Galáxia de estrelas',
+  '🛠️ Hangar de achados',
+  '🗒️ Cartões criados por você',
+];
+
+function stats(m: LearningModule): { seen: number; mastered: number; total: number } {
+  const p = loadProgress(m.storageKey);
+  const cards = Object.values(p.cards);
+  return {
+    seen: cards.length,
+    mastered: cards.filter((c) => isMastered(c)).length,
+    total: m.packs.reduce((n, pack) => n + pack.items.length, 0) + p.custom.length,
+  };
+}
+
+/** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
+export function Hub({ onOpen }: { onOpen: (id: string) => void }) {
+  return (
+    <section className="screen" aria-label="Central de aprendizado">
+      <motion.header className="row" {...enter(0)}>
+        <img className="logo-mark" src="./icon.svg" alt="" width={44} height={44} />
+        <h1 className="logo">
+          estação <span>miller.</span>
+        </h1>
+      </motion.header>
+      <motion.p className="muted" style={{ margin: 0 }} {...enter(1)}>
+        Sua central de aprendizado. Cada app usa o mesmo método do Miller Minute: toda ideia nova que funciona entra em todos.
+      </motion.p>
+
+      <div className="hub-grid">
+        {modules.map((m, i) => {
+          const s = stats(m);
+          const planet = { id: m.id, name: m.name, emoji: m.emoji, tagline: m.tagline, colors: m.colors };
+          return (
+            <motion.button key={m.id} type="button" className="hub-card glass" onClick={() => onOpen(m.id)} whileTap={{ scale: 0.97 }} {...enter(2 + i)}>
+              <span className="hub-top">
+                <PlanetOrb planet={planet} size={46} ring={m.status === 'ativo'} />
+                <span className={`hub-status ${m.status}`}>{m.status === 'ativo' ? 'Ativo' : '🚧 Em construção'}</span>
+              </span>
+              <span className="hub-area">
+                {m.emoji} {m.area}
+              </span>
+              <strong>{m.name}</strong>
+              <span className="muted">{m.tagline}</span>
+              <span className="hub-meta">
+                {s.total === 0 ? 'Comece criando seus cartões' : `${s.seen} de ${s.total} vistos · ${s.mastered} dominados`}
+              </span>
+            </motion.button>
+          );
+        })}
+      </div>
+
+      <motion.div className="glass hub-shared" {...enter(3 + modules.length)}>
+        <p className="eyebrow">Compartilhado entre todos os apps</p>
+        <div className="chips-row">
+          {SHARED.map((t) => (
+            <span key={t} className="chip">
+              {t}
+            </span>
+          ))}
+        </div>
+        <p className="muted small" style={{ margin: 0 }}>
+          Ideias específicas de uma disciplina (como conversas em inglês com a IA) ficam só nela.
+        </p>
+      </motion.div>
+
+      <p className="version">Estação Miller v{__APP_VERSION__}</p>
+    </section>
+  );
+}

@@ -2,14 +2,14 @@ import { MotionConfig } from 'motion/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
-import { App } from './App';
+import { Root } from './Root';
 import { STORAGE_KEY } from './lib/progress';
 import { installAudioUnlock } from './lib/sfx';
-import { applyAppearance, savedAppearance } from './lib/theme';
+import { applyAppearance, getAppearance } from './lib/theme';
 import './styles.css';
 
 // Aplica claro/escuro antes da primeira tela (sem piscar).
-applyAppearance(savedAppearance(STORAGE_KEY));
+applyAppearance(getAppearance(STORAGE_KEY));
 
 registerSW({ immediate: true });
 
@@ -24,7 +24,7 @@ if (root) {
   createRoot(root).render(
     <StrictMode>
       <MotionConfig reducedMotion="user">
-        <App />
+        <Root />
       </MotionConfig>
     </StrictMode>,
   );

@@ -11,13 +11,13 @@ export function tokens(text: string): string[] {
 }
 
 /** Palavra sem pontuação em volta, para os blocos de "monte a frase". */
-const bare = (word: string) => word.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+const bare = (word: string) => word.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, '');
 
 /** Palavras soltas de outros itens que se parecem com a do item (para confundir de verdade). */
 function similarWords(item: Item, pool: readonly Item[], rng: Rng, avoid: ReadonlySet<string>, count: number): string[] {
   const out: string[] = [];
   const ranked = pool
-    .filter((i) => i.id !== item.id && !i.en.includes(' ') && /^[A-Za-z']+$/.test(i.en))
+    .filter((i) => i.id !== item.id && !i.en.includes(' ') && /^[\p{L}']+$/u.test(i.en))
     .map((i) => ({ i, score: similarity(item, i, 'en', { box: 4 }) + rng() * 1.5 }))
     .sort((a, b) => b.score - a.score);
   for (const { i } of ranked) {

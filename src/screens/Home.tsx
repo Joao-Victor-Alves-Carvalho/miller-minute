@@ -4,6 +4,8 @@ import { Astronaut } from '../components/Astronaut';
 import { PlanetOrb } from '../components/PlanetOrb';
 import { Ship } from '../components/Ship';
 import { crewChapters } from '../data/crew';
+import type { LearningModule } from '../data/modules';
+import { greetingFor } from '../lib/subject';
 import type { Planet } from '../data/galaxy';
 import { scenes } from '../data/scenes';
 import { situations } from '../data/situations';
@@ -37,14 +39,10 @@ interface Props {
   suit: Cosmetic;
   /** Revisões vencidas (estrelas apagando). */
   dimStars: number;
+  module: LearningModule;
+  onHub: () => void;
 }
 
-function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
-}
 
 const enter = (i: number) => ({
   initial: { opacity: 0, y: 20 },
@@ -53,7 +51,7 @@ const enter = (i: number) => ({
 });
 
 export function Home(props: Props) {
-  const { progress, dueCount, newCount, mistakesCount, seenWords, onStart, onExtra, unseenLeft, onMoreWords, aiReady, pendingAi, onMistakes, onNavigate, onResume, nextPlanet, ship, suit, dimStars } = props;
+  const { progress, dueCount, newCount, mistakesCount, seenWords, onStart, onExtra, unseenLeft, onMoreWords, aiReady, pendingAi, onMistakes, onNavigate, onResume, nextPlanet, ship, suit, dimStars, module, onHub } = props;
   const now = Date.now();
   const hasWork = dueCount + newCount > 0;
   const seenAny = seenWords > 0;
@@ -74,6 +72,7 @@ export function Home(props: Props) {
     { id: 'galaxy', emoji: '🌌', title: 'Galáxia', sub: dimStars > 0 ? `${dimStars} estrelas apagando` : `${planetsVisited} ${planetsVisited === 1 ? 'planeta visitado' : 'planetas visitados'}`, onClick: () => onNavigate('galaxy') },
     { id: 'crew', emoji: '🧑‍🚀', title: 'Diário da tripulação', sub: `Capítulo ${crewOpen.length} de ${crewChapters.length}`, onClick: () => onNavigate('crew'), badge: crewNew },
     { id: 'hangar', emoji: '🛠️', title: 'Hangar', sub: `${found} de ${cosmetics.length} achados`, onClick: () => onNavigate('hangar') },
+    { id: 'cards', emoji: '🗒️', title: module.mineTitle, sub: `${progress.custom.length} ${progress.custom.length === 1 ? 'criado' : 'criados'} por você`, onClick: () => onNavigate('cards') },
     { id: 'endurance', emoji: '📞', title: 'Chamada da Endurance', sub: aiReady ? 'Conversa por voz com a IA' : 'Configure em Ajustes', onClick: () => onNavigate('endurance') },
     { id: 'journal', emoji: '✍️', title: 'Diário e frases', sub: pendingAi > 0 ? `${pendingAi} na fila` : 'Funciona offline', onClick: () => onNavigate('journal'), badge: pendingAi },
     { id: 'situations', emoji: '💬', title: 'Situações reais', sub: `${openSituations} de ${situations.length} liberadas`, onClick: () => onNavigate('situations') },
@@ -103,10 +102,19 @@ export function Home(props: Props) {
   return (
     <section className="screen" aria-label="Início">
       <motion.header className="row" {...enter(0)}>
-        <img className="logo-mark" src="./icon.svg" alt="" width={44} height={44} />
-        <h1 className="logo">
-          miller <span>minute.</span>
-        </h1>
+        <button type="button" className="hub-back" onClick={onHub} aria-label="Voltar para a central de aprendizado">
+          <img className="logo-mark" src="./icon.svg" alt="" width={44} height={44} />
+          <span aria-hidden="true">‹</span>
+        </button>
+        {module.id === 'ingles' ? (
+          <h1 className="logo">
+            miller <span>minute.</span>
+          </h1>
+        ) : (
+          <h1 className="logo">
+            {module.area} <span>{module.emoji}</span>
+          </h1>
+        )}
         <span className="spacer" />
         <button type="button" className="avatar-btn" onClick={() => onNavigate('hangar')} aria-label="Hangar: naves, trajes e céus">
           <Astronaut suit={suit} size={34} />
@@ -120,7 +128,7 @@ export function Home(props: Props) {
 
       <motion.div className="hero glass" {...enter(1)}>
         <div>
-          <p className="eyebrow">{greeting()}, João</p>
+          <p className="eyebrow">{greetingFor(new Date().getHours())}, João</p>
         </div>
         <div className="hero-trip">
           <div className="float">
@@ -215,7 +223,7 @@ export function Home(props: Props) {
       )}
 
       <motion.div className="tiles" {...enter(4)}>
-        {tiles.map((t) => (
+        {tiles.filter((t) => (module.features as readonly string[]).includes(t.id)).map((t) => (
           <motion.button key={t.id} type="button" className="tile glass" onClick={t.onClick} whileTap={{ scale: 0.96 }} disabled={t.id === 'mistakes' && !mistakesCount}>
             <span className="tile-emoji" aria-hidden="true">
               {t.emoji}

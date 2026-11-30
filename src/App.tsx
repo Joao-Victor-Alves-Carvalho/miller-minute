@@ -1,6 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { minePack, packs, setCustomItems } from './data/packs';
+import { minePack, setCustomItems } from './data/packs';
+import type { LearningModule } from './data/modules';
+import { setSubject } from './lib/subject';
+import { Cards } from './screens/Cards';
 import { scenes } from './data/scenes';
 import { situations } from './data/situations';
 import { stories } from './data/stories';
@@ -34,6 +37,7 @@ import {
   resume,
   saveProgress,
   unlockedPacks,
+  type Appearance,
   type Progress,
 } from './lib/progress';
 import { buildSession, DEFAULT_SESSION, dueItems, mistakeItems, shuffle, unseenItems, type Step } from './lib/session';
@@ -55,7 +59,6 @@ import { Capsule } from './screens/Capsule';
 import { Metro } from './screens/Metro';
 import { buildMetroPlan, type MetroStep } from './lib/metro';
 import { canSpeak } from './lib/speech';
-import { applyAppearance, watchSystemAppearance } from './lib/theme';
 
 type Screen =
   | { name: 'home' }
@@ -70,6 +73,7 @@ type Screen =
   | { name: 'galaxy' }
   | { name: 'hangar' }
   | { name: 'crew' }
+  | { name: 'cards' }
   | { name: 'ear' }
   | { name: 'progress' }
   | { name: 'settings' }
@@ -78,28 +82,31 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'galaxy' | 'hangar' | 'crew' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
 const STUDY_SCREENS = new Set<Screen['name']>(['session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
-export function App() {
-  const [progress, setProgress] = useState<Progress>(loadProgress);
+interface AppProps {
+  /** Disciplina aberta na central (o motor é o mesmo para todas). */
+  module: LearningModule;
+  /** Volta para a central de aprendizado. */
+  onHub: () => void;
+  appearance: Appearance;
+  onAppearance: (a: Appearance) => void;
+}
+
+export function App({ module, onHub, appearance, onAppearance }: AppProps) {
+  // Voz, rótulos e formatos da disciplina (antes de qualquer tela usar).
+  setSubject(module);
+  const [progress, setProgress] = useState<Progress>(() => loadProgress(module.storageKey));
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [mood, setMood] = useState<Mood>('idle');
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lastTouch = useRef<number | null>(null);
   const sessionStartMs = useRef(0);
 
-  useEffect(() => saveProgress(progress), [progress]);
-
-  // Modo claro/escuro (Ajustes → Aparência). No modo "system", acompanha o celular.
-  const appearance = progress.settings.appearance;
-  useEffect(() => {
-    applyAppearance(appearance);
-    if (appearance !== 'system') return;
-    return watchSystemAppearance(() => applyAppearance('system'));
-  }, [appearance]);
+  useEffect(() => saveProgress(progress, module.storageKey), [progress]);
 
   // "Minhas frases": registra os itens para as sessões encontrarem pelo id.
   setCustomItems(progress.custom);
@@ -183,7 +190,7 @@ export function App() {
   // Recalcula a cada volta para a tela inicial (o "agora" muda).
   const plan = useMemo(() => {
     const now = Date.now();
-    const unlocked = unlockedPacks([...packs, minePack(progress.custom)], progress.cards);
+    const unlocked = unlockedPacks([...module.packs, minePack(progress.custom, module.mineTitle)], progress.cards);
     const pool = unlocked.flatMap((p) => p.items);
     const due = dueItems(pool, progress.cards, now);
     const unseen = orderByFocus(unseenItems(pool, progress.cards), progress.settings.focusPack);
@@ -194,7 +201,7 @@ export function App() {
 
   const seenWords = Object.keys(progress.cards).length;
 
-  const allPacks = useMemo(() => [...packs, minePack(progress.custom)], [progress.custom]);
+  const allPacks = useMemo(() => [...module.packs, minePack(progress.custom, module.mineTitle)], [progress.custom]);
   const planetOf = (id: string) => planetFor(allPacks.find((p) => p.id === id) ?? { id, title: id });
   const ship = cosmetic(progress.hangar.ship, 'ship');
 
@@ -330,6 +337,8 @@ export function App() {
                 onNavigate={navigate}
                 onResume={(kind) => setProgress((p) => resume(p, kind))}
                 nextPlanet={nextPlanet}
+                module={module}
+                onHub={onHub}
                 ship={ship}
                 suit={cosmetic(progress.hangar.suit, 'suit')}
                 dimStars={plan.due.length}
@@ -423,6 +432,8 @@ export function App() {
                 progress={progress}
                 setProgress={setProgress}
                 aiConfig={aiConfig}
+                appearance={appearance}
+                onAppearance={onAppearance}
                 onAiConfig={(cfg) => {
                   saveAiConfig(cfg);
                   setAiConfig(cfg);
@@ -473,6 +484,16 @@ export function App() {
                 seenWords={seenWords}
                 onExplore={explorePlanet}
                 onFocus={(id) => setProgress((p) => ({ ...p, settings: { ...p.settings, focusPack: id } }))}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'cards' && (
+              <Cards
+                items={progress.custom}
+                title={module.mineTitle}
+                language={module.target}
+                onAdd={(card) => setProgress((p) => addCustomItems(p, [card], Date.now()))}
+                onRemove={(id) => setProgress((p) => ({ ...p, custom: p.custom.filter((i) => i.id !== id) }))}
                 onBack={goHome}
               />
             )}

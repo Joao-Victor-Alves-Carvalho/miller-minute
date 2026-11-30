@@ -6,6 +6,7 @@ import { backupJson, decodeBackup, describe, encodeBackup } from '../lib/backup'
 import { buildReminderIcs, parseTime } from '../lib/ics';
 import type { Appearance, Progress, Settings as SettingsT } from '../lib/progress';
 import { disablePush, enablePush, pushStatus, testNotification, type PushStatus } from '../lib/push';
+import { inTarget } from '../lib/subject';
 import { playCorrect } from '../lib/sfx';
 
 const APP_URL = 'https://joao-victor-alves-carvalho.github.io/miller-minute/';
@@ -40,11 +41,13 @@ interface SettingsProps {
   progress: Progress;
   setProgress: Dispatch<SetStateAction<Progress>>;
   aiConfig: AiConfig | null;
+  appearance: Appearance;
+  onAppearance: (a: Appearance) => void;
   onAiConfig: (cfg: AiConfig | null) => void;
   onBack: () => void;
 }
 
-export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack }: SettingsProps) {
+export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, appearance, onAppearance }: SettingsProps) {
   const [msg, setMsg] = useState<string | null>(null);
   const [aiUrl, setAiUrl] = useState(aiConfig?.url ?? '');
   const [aiCode, setAiCode] = useState(aiConfig?.code ?? '');
@@ -125,7 +128,7 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack }
       <div className="settings-card glass">
         <p className="eyebrow">Áudio</p>
         <div className="row" style={{ flexWrap: 'wrap' }}>
-          <Toggle label="Voz em inglês automática" on={s.autoAudio} onChange={() => set({ autoAudio: !s.autoAudio })} />
+          <Toggle label={`Voz${inTarget()} automática`} on={s.autoAudio} onChange={() => set({ autoAudio: !s.autoAudio })} />
           <Toggle
             label="Sons de acerto e erro"
             on={s.sounds}
@@ -141,13 +144,13 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack }
         <p className="eyebrow">Aparência</p>
         <div className="choice-row" role="radiogroup" aria-label="Aparência">
           {APPEARANCES.map((o) => (
-            <button key={o.value} type="button" role="radio" aria-checked={s.appearance === o.value} className={`choice${s.appearance === o.value ? ' on' : ''}`} onClick={() => set({ appearance: o.value })}>
+            <button key={o.value} type="button" role="radio" aria-checked={appearance === o.value} className={`choice${appearance === o.value ? ' on' : ''}`} onClick={() => onAppearance(o.value)}>
               {o.label}
             </button>
           ))}
         </div>
         <p className="muted small" style={{ margin: 0 }}>
-          Automático segue o modo claro/escuro do celular.
+          Vale para a central e todos os módulos. Automático segue o modo claro/escuro do celular.
         </p>
       </div>
 

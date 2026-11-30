@@ -16,7 +16,7 @@ interface Props {
 type Side = 'en' | 'pt';
 
 /**
- * Pares relâmpago: liga cada palavra em inglês ao significado. Rápido e sem nota (não mexe na
+ * Pares relâmpago: liga cada termo ao significado. Rápido e sem nota (não mexe na
  * revisão espaçada); serve para reforçar as palavras novas antes da rodada de fixação.
  * Errar só pisca o par: tenta de novo, sem punição.
  */
@@ -89,7 +89,7 @@ export function MatchRound({ items, audioOn, soundsOn, onDone }: Props) {
     <>
       <div className="prompt">
         <p className="mission-tag">⚙️ Alinhe os motores</p>
-        <p className="mission-how">Pares relâmpago: toque numa palavra em inglês e no significado dela.</p>
+        <p className="mission-how">Pares relâmpago: toque num termo e no significado dele.</p>
       </div>
       <div className="match-grid" role="group" aria-label="Ligue os pares">
         <div className="match-col">{left.map((item, i) => cell('en', item, i))}</div>
