@@ -191,6 +191,19 @@ Para voltar ao tema de Miller num módulo, basta trocar `flavor` no registro dos
   com aviso de progresso na central. Ajustes → Vozes mostra o que está no aparelho por idioma, tem
   "Baixar vozes agora" e "Testar voz", e diz por que uma fala usou a voz do celular.
 
+## Salvamentos (v2.4)
+
+O progresso fica só no celular. Se o app for removido da tela inicial (no iPhone isso apaga os
+dados) ou os dados do navegador forem apagados, ele some. Por isso:
+
+- **Cópia fora do celular** (central → 💾 Salvamentos): um arquivo com todos os módulos para
+  guardar no Drive, em Arquivos ou no WhatsApp; restaurar de arquivo (aceita também o backup antigo
+  do Miller Minute). A central lembra quando a última cópia tem 7 dias ou mais.
+- **Salvamentos automáticos** (IndexedDB): ao abrir, antes de cada versão nova, ao sair e no fim
+  de cada viagem; ficam os 10 mais recentes e um por dia dos últimos 30 dias. Restaurar guarda antes
+  o estado atual, então dá para desfazer.
+- **Proteção do navegador**: pedido de armazenamento persistente, com o status na tela.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

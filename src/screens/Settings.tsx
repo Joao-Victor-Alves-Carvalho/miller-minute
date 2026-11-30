@@ -312,7 +312,7 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
       <div className="settings-card glass">
         <p className="eyebrow">Backup do progresso</p>
         <p className="muted small">
-          Seu progresso fica só neste aparelho. Faça um backup para não perder (e para levar para outro celular). Hoje: {describe(progress)}.
+          Backup só deste módulo. Para guardar todos de uma vez (e ver os salvamentos automáticos), use a central → 💾 Salvamentos. Hoje: {describe(progress)}.
         </p>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-ghost" style={{ flex: 1 }} onClick={copyCode}>

@@ -7,11 +7,15 @@ import { STORAGE_KEY } from './lib/progress';
 import { installAudioUnlock } from './lib/sfx';
 import { installVoiceUnlock } from './lib/speech';
 import { installVoiceSync } from './lib/voiceStore';
+import { installAutoSaves } from './lib/saves';
 import { applyAppearance, getAppearance } from './lib/theme';
 import './styles.css';
 
 // Aplica claro/escuro antes da primeira tela (sem piscar).
 applyAppearance(getAppearance(STORAGE_KEY));
+
+// Salvamento automático do progresso (antes de qualquer tela mexer nele).
+installAutoSaves(__APP_VERSION__);
 
 registerSW({ immediate: true });
 

@@ -6,6 +6,7 @@ import type { Appearance } from './lib/progress';
 import { STORAGE_KEY } from './lib/progress';
 import { applyAppearance, getAppearance, storeAppearance, watchSystemAppearance } from './lib/theme';
 import { Hub } from './screens/Hub';
+import { Saves } from './screens/Saves';
 
 /**
  * Central de aprendizado: abre na galeria de módulos; cada módulo roda o mesmo motor (App)
@@ -13,6 +14,7 @@ import { Hub } from './screens/Hub';
  */
 export function Root() {
   const [moduleId, setModuleId] = useState<string | null>(null);
+  const [saves, setSaves] = useState(false);
   const [appearance, setAppearance] = useState<Appearance>(() => getAppearance(STORAGE_KEY));
   const active = moduleId ? moduleById(moduleId) : undefined;
 
@@ -35,7 +37,7 @@ export function Root() {
     <>
       <Aurora mood="idle" />
       <main className="app">
-        <Hub onOpen={setModuleId} />
+        {saves ? <Saves onBack={() => setSaves(false)} /> : <Hub onOpen={setModuleId} onSaves={() => setSaves(true)} />}
       </main>
     </>
   );
