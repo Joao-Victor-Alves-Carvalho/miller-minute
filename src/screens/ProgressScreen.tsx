@@ -4,7 +4,9 @@ import { situations } from '../data/situations';
 import { stories } from '../data/stories';
 import { IconArrowLeft } from '../components/Icons';
 import { medals } from '../lib/medals';
-import { earthYearsIfOnMiller, formatEarth, formatMiller, formatStudy, millerSeconds } from '../lib/miller';
+import { FlavorLine } from '../components/FlavorLine';
+import { flavor } from '../lib/flavor';
+import { formatStudy } from '../lib/miller';
 import type { Progress } from '../lib/progress';
 import { DAY, dayKey, isMastered, startOfDay } from '../lib/srs';
 
@@ -151,9 +153,7 @@ export function ProgressScreen({ progress, onBack, onWords }: { progress: Progre
         ))}
       </div>
 
-      <p className="miller-line glass" style={{ padding: '14px 16px', borderRadius: 18 }}>
-        🪐 Em {formatStudy(progress.totalMs)} de estudo, passaram {formatMiller(millerSeconds(progress.totalMs))} em Miller. Se fosse lá, seriam {formatEarth(earthYearsIfOnMiller(progress.totalMs))} na Terra.
-      </p>
+      <FlavorLine line={flavor().progress(progress.totalMs)} className="miller-line glass" style={{ padding: '14px 16px', borderRadius: 18 }} />
 
       <button type="button" className="btn btn-ghost btn-block" onClick={onWords}>
         🔤 Ver todas as palavras e o nível de cada uma

@@ -6,7 +6,8 @@ import { Ship } from '../components/Ship';
 import { TaskList } from '../components/TaskList';
 import type { Planet } from '../data/galaxy';
 import type { Cosmetic } from '../lib/hangar';
-import { earthYearsIfOnMiller, formatEarth, formatMiller, formatStudy, millerSeconds } from '../lib/miller';
+import { FlavorLine } from '../components/FlavorLine';
+import { flavor } from '../lib/flavor';
 import { playLanding } from '../lib/sfx';
 import type { Summary } from './Session';
 
@@ -71,10 +72,9 @@ export function Result({ summary, ms, planet, ship, firstLanding, sound, onDone 
       </motion.div>
 
       {ms > 0 && (
-        <motion.p className="miller-line result-miller" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }}>
-          🪐 Durante seus <strong>{formatStudy(ms)}</strong> de viagem, passaram só <strong>{formatMiller(millerSeconds(ms))}</strong> no planeta de Miller. Lá, esse tempo valeria{' '}
-          <strong>{formatEarth(earthYearsIfOnMiller(ms))}</strong> aqui na Terra.
-        </motion.p>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }}>
+          <FlavorLine line={flavor().landing(ms)} className="miller-line result-miller" />
+        </motion.div>
       )}
 
       <motion.button type="button" className="btn btn-primary btn-block" onClick={onDone} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} autoFocus>

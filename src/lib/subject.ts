@@ -1,3 +1,4 @@
+import type { FlavorId } from './flavor';
 import type { Mode } from './modes';
 
 /**
@@ -15,6 +16,8 @@ export interface Subject {
   greeting: readonly [string, string, string];
   /** Formatos permitidos (null = todos). */
   modes: readonly Mode[] | null;
+  /** Tema das curiosidades (tempo de estudo, pouso, medalhas de tempo). */
+  flavor: FlavorId;
 }
 
 export const ENGLISH: Subject = {
@@ -23,6 +26,7 @@ export const ENGLISH: Subject = {
   target: 'inglês',
   greeting: ['Good morning', 'Good afternoon', 'Good evening'],
   modes: null,
+  flavor: 'miller',
 };
 
 let current: Subject = ENGLISH;
