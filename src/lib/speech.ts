@@ -1,5 +1,6 @@
 import { subject } from './subject';
 import { VOICE_KEYS, voiceHash, voiceKeyFor, type VoiceKey } from './voiceKeys';
+import { subscribeVoices, VOICE_CACHE, voiceState } from './voiceStore';
 
 /** Pronúncia no idioma da disciplina com a voz do próprio aparelho (funciona offline na maioria dos celulares). */
 const cachedVoice = new Map<string, SpeechSynthesisVoice>();
@@ -30,18 +31,29 @@ function pickVoice(): SpeechSynthesisVoice | null {
 /** Quais áudios existem, por voz (vem de voices/index.json, gerado na publicação). */
 let voiceIndex: Partial<Record<VoiceKey, Set<string>>> | null = null;
 
-/** Carrega a lista de áudios gravados. Sem lista (ou offline sem cache), tudo usa a voz do celular. */
-export async function loadVoiceIndex(): Promise<void> {
-  try {
-    const res = await fetch('./voices/index.json');
-    if (!res.ok) return;
-    const data = (await res.json()) as { files?: Partial<Record<string, string[]>> };
-    const next: Partial<Record<VoiceKey, Set<string>>> = {};
-    for (const key of VOICE_KEYS) next[key] = new Set(data.files?.[key] ?? []);
-    voiceIndex = next;
-  } catch {
-    // sem áudios gravados: segue com a voz do celular
-  }
+/** Acompanha a lista de áudios do gerenciador de download (voiceStore). */
+function syncIndex(): void {
+  const data = voiceState().index;
+  if (!data) return;
+  const next: Partial<Record<VoiceKey, Set<string>>> = {};
+  for (const key of VOICE_KEYS) next[key] = new Set(data[key] ?? []);
+  voiceIndex = next;
+}
+subscribeVoices(syncIndex);
+
+/** Última fala: de onde veio a voz e, se foi a do celular, por quê (aparece em Ajustes → Vozes). */
+export interface SpeechInfo {
+  at: number;
+  text: string;
+  source: 'gravada' | 'celular';
+  reason?: string;
+}
+let last: SpeechInfo | null = null;
+export function lastSpeech(): SpeechInfo | null {
+  return last;
+}
+function note(text: string, source: SpeechInfo['source'], reason?: string): void {
+  last = reason ? { at: Date.now(), text, source, reason } : { at: Date.now(), text, source };
 }
 
 /** Endereço do áudio gravado deste texto na voz da disciplina ativa (ou null). */
@@ -80,19 +92,33 @@ export function installVoiceUnlock(): void {
   window.addEventListener('pointerdown', unlock, true);
 }
 
-/** Baixa o áudio pelo service worker (funciona offline) e devolve um endereço local. */
+/** Pega o áudio guardado no aparelho (ou baixa e guarda) e devolve um endereço local. */
 async function blobUrl(url: string): Promise<string> {
   const hit = blobs.get(url);
   if (hit) return hit;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(String(res.status));
+  const full = new URL(url, document.baseURI).href;
+  let res: Response | undefined;
+  try {
+    res = typeof caches !== 'undefined' ? await (await caches.open(VOICE_CACHE)).match(full) : undefined;
+  } catch {
+    res = undefined;
+  }
+  if (!res) {
+    res = await fetch(full);
+    if (!res.ok) throw new Error(`não baixou (erro ${res.status})`);
+    try {
+      if (typeof caches !== 'undefined') await (await caches.open(VOICE_CACHE)).put(full, res.clone());
+    } catch {
+      // sem espaço: toca mesmo assim
+    }
+  }
   const local = URL.createObjectURL(await res.blob());
   blobs.set(url, local);
   return local;
 }
 
 /** Toca um áudio gravado. `rate` segue a escala da voz do celular (0,9 = normal). */
-async function playClip(url: string, rate: number, my: number, onEnd?: () => void): Promise<boolean> {
+async function playClip(url: string, rate: number, my: number, onEnd?: () => void): Promise<true | string> {
   try {
     const src = await blobUrl(url);
     if (my !== token) return true;
@@ -103,8 +129,8 @@ async function playClip(url: string, rate: number, my: number, onEnd?: () => voi
     a.onended = onEnd ?? null;
     await a.play();
     return true;
-  } catch {
-    return false;
+  } catch (err) {
+    return err instanceof Error ? `${err.name}: ${err.message}` : String(err);
   }
 }
 
@@ -135,11 +161,35 @@ export function speak(text: string, rate = 0.9): void {
   if (clip) {
     const my = token;
     void playClip(clip, rate, my).then((ok) => {
-      if (!ok && my === token) synthSpeak(text, rate);
+      if (ok === true) note(text, 'gravada');
+      else if (my === token) {
+        note(text, 'celular', `o áudio gravado não tocou (${ok})`);
+        synthSpeak(text, rate);
+      }
     });
     return;
   }
+  note(text, 'celular', !voiceIndex ? 'a lista de vozes gravadas ainda não carregou' : 'este texto não tem áudio gravado');
   synthSpeak(text, rate);
+}
+
+/** Toca um texto e diz o que aconteceu (botão "Testar voz" em Ajustes → Vozes). */
+export async function testVoice(text: string): Promise<SpeechInfo> {
+  stopClip();
+  if (hasSynth()) window.speechSynthesis.cancel();
+  const clip = clipFor(text);
+  if (!clip) {
+    note(text, 'celular', !voiceIndex ? 'a lista de vozes gravadas ainda não carregou' : 'este texto não tem áudio gravado');
+    synthSpeak(text, 0.9);
+  } else {
+    const ok = await playClip(clip, 0.9, token);
+    if (ok === true) note(text, 'gravada');
+    else {
+      note(text, 'celular', `o áudio gravado não tocou (${ok})`);
+      synthSpeak(text, 0.9);
+    }
+  }
+  return last as SpeechInfo;
 }
 
 /** Voz do próprio celular (reserva para o que não tem áudio gravado). */
@@ -184,7 +234,11 @@ export function speakSequence(texts: readonly string[], onIndex: (i: number) => 
       }
       onIndex(i);
       void playClip(clips[i] as string, rate, my, () => next(i + 1)).then((ok) => {
-        if (!ok && my === token) onIndex(-1);
+        if (ok === true) note(texts[i] ?? '', 'gravada');
+        else if (my === token) {
+          note(texts[i] ?? '', 'celular', `o áudio gravado não tocou (${ok})`);
+          onIndex(-1);
+        }
       });
     };
     next(0);

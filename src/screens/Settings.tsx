@@ -7,6 +7,7 @@ import { buildReminderIcs, parseTime } from '../lib/ics';
 import type { Appearance, Progress, Settings as SettingsT } from '../lib/progress';
 import { disablePush, enablePush, pushStatus, testNotification, type PushStatus } from '../lib/push';
 import { inTarget } from '../lib/subject';
+import { VoicePanel } from '../components/VoicePanel';
 import { playCorrect } from '../lib/sfx';
 
 const APP_URL = 'https://joao-victor-alves-carvalho.github.io/miller-minute/';
@@ -43,11 +44,13 @@ interface SettingsProps {
   aiConfig: AiConfig | null;
   appearance: Appearance;
   onAppearance: (a: Appearance) => void;
+  /** Texto de exemplo para o botão "Testar voz" (null = módulo sem voz). */
+  voiceSample: string | null;
   onAiConfig: (cfg: AiConfig | null) => void;
   onBack: () => void;
 }
 
-export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, appearance, onAppearance }: SettingsProps) {
+export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, appearance, onAppearance, voiceSample }: SettingsProps) {
   const [msg, setMsg] = useState<string | null>(null);
   const [aiUrl, setAiUrl] = useState(aiConfig?.url ?? '');
   const [aiCode, setAiCode] = useState(aiConfig?.code ?? '');
@@ -139,6 +142,8 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
           />
         </div>
       </div>
+
+      <VoicePanel sample={voiceSample} />
 
       <div className="settings-card glass">
         <p className="eyebrow">Aparência</p>

@@ -3187,3 +3187,26 @@ input:focus-visible {
   border-radius: 14px;
   box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.6);
 }
+
+/* Vozes gravadas */
+.voice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.voice-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.voice-banner {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+}

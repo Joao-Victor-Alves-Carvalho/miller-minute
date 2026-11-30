@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { modules, type LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
 import { isMastered } from '../lib/srs';
+import { VoiceBanner } from '../components/VoicePanel';
 
 const enter = (i: number) => ({
   initial: { opacity: 0, y: 20 },
@@ -43,6 +44,8 @@ export function Hub({ onOpen }: { onOpen: (id: string) => void }) {
       <motion.p className="muted" style={{ margin: 0 }} {...enter(1)}>
         Toda a sua biblioteca de aprendizado num só lugar. Cada app usa o mesmo método: toda ideia nova que funciona entra em todos.
       </motion.p>
+
+      <VoiceBanner />
 
       <div className="hub-grid">
         {modules.map((m, i) => {
