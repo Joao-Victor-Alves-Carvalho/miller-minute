@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { useState, useSyncExternalStore } from 'react';
+import { lastSound, playSound } from '../lib/sfx';
 import { lastSpeech, testVoice, type SpeechInfo } from '../lib/speech';
 import { VOICE_LABEL } from '../lib/voiceStatus';
 import { subscribeVoices, syncVoices, voiceState, type VoiceState } from '../lib/voiceStore';
@@ -34,6 +35,13 @@ export function VoicePanel({ sample }: { sample: string | null }) {
   const v = useVoiceState();
   const [info, setInfo] = useState<SpeechInfo | null>(() => lastSpeech());
   const [testing, setTesting] = useState(false);
+  const [sfx, setSfx] = useState<string | null>(null);
+
+  const testSound = async () => {
+    await playSound('correct');
+    const r = lastSound();
+    setSfx(!r ? null : r.how === 'arquivo' ? '✅ efeito tocado pelo player de áudio.' : r.ok ? '✅ efeito tocado pelo motor do navegador.' : `⚠️ o player não tocou (${r.detail}); tentei pelo motor do navegador.`);
+  };
   const pct = v.total > 0 ? Math.round((v.saved / v.total) * 100) : 0;
 
   const test = async () => {
@@ -73,7 +81,15 @@ export function VoicePanel({ sample }: { sample: string | null }) {
             🔊 Testar voz
           </button>
         )}
+        <button type="button" className="btn btn-ghost" onClick={() => void testSound()}>
+          🔔 Testar efeito
+        </button>
       </div>
+      {sfx && (
+        <p className="muted small" style={{ margin: 0 }}>
+          Efeito de acerto: {sfx}
+        </p>
+      )}
       {info && (
         <p className="muted small" style={{ margin: 0 }}>
           Última fala ("{info.text.slice(0, 40)}"): {info.source === 'gravada' ? '✅ voz gravada da ElevenLabs.' : `⚠️ voz do celular, porque ${info.reason ?? 'não havia áudio gravado'}.`}
