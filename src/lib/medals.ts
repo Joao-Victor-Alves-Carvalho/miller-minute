@@ -1,6 +1,7 @@
 import { scenes } from '../data/scenes';
 import { situations } from '../data/situations';
 import { stories } from '../data/stories';
+import { flavor } from './flavor';
 import type { Progress } from './progress';
 import { isMastered } from './srs';
 
@@ -29,8 +30,31 @@ export const medals: Medal[] = [
   { id: 'mastered50', emoji: '🌱', title: 'Plano A', desc: '50 palavras dominadas', earned: (p) => mastered(p) >= 50 },
   { id: 'mastered200', emoji: '🌍', title: 'Nova casa', desc: '200 palavras dominadas', earned: (p) => mastered(p) >= 200 },
   { id: 'combo10', emoji: '⚡', title: 'Velocidade de escape', desc: 'Combo de 10 acertos seguidos', earned: (p) => p.bestCombo >= 10 },
-  { id: 'hour', emoji: '⏳', title: 'Uma hora em Miller', desc: '60 min de estudo (seriam 7 anos na Terra)', earned: (p) => minutes(p) >= 60 },
-  { id: 'tenhours', emoji: '🕳️', title: 'Gargantua', desc: '10 horas de estudo (70 anos na Terra, se fosse em Miller)', earned: (p) => minutes(p) >= 600 },
+  // Medalhas de tempo: o nome segue o tema do módulo (Miller nos idiomas).
+  {
+    id: 'hour',
+    emoji: '⏳',
+    get title() {
+      return flavor().medals.hour.title;
+    },
+    get desc() {
+      return flavor().medals.hour.desc;
+    },
+    earned: (p) => minutes(p) >= 60,
+  },
+  {
+    id: 'tenhours',
+    get emoji() {
+      return flavor().medals.tenhours.emoji;
+    },
+    get title() {
+      return flavor().medals.tenhours.title;
+    },
+    get desc() {
+      return flavor().medals.tenhours.desc;
+    },
+    earned: (p) => minutes(p) >= 600,
+  },
   { id: 'chat1', emoji: '💬', title: 'Primeiro contato', desc: 'Concluir uma situação real', earned: (p) => Object.keys(p.situations).length > 0 },
   { id: 'chat3stars', emoji: '⭐', title: 'Pouso perfeito', desc: 'Uma situação com 3 estrelas', earned: (p) => Object.values(p.situations).some((r) => r.best >= 3) },
   { id: 'chatall', emoji: '🗺️', title: 'Viajante interestelar', desc: 'Concluir todas as situações', earned: (p) => situations.every((s) => p.situations[s.id]) },

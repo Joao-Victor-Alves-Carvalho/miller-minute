@@ -162,6 +162,20 @@ ideia nova de aprendizado entra nele e chega a todas as disciplinas. Cada módul
 é dele (idioma da voz, formatos que fazem sentido, recursos específicos). "Meus cartões" (criar
 cartões à mão) nasceu para o trabalho e já vale para todos, inclusive o inglês.
 
+### Tema de cada módulo (v2.1)
+
+Mesma estrutura, curiosidades diferentes (`src/lib/flavor.ts`):
+
+| Módulo | Cartão do tempo | Exemplo | Medalhas de tempo |
+| --- | --- | --- | --- |
+| Inglês, francês, italiano | Tempo de Miller | "passaram só 0,024 segundo no planeta de Miller" | Uma hora em Miller · Gargantua |
+| Música | Tempo de ensaio | "dava para ouvir 4,2 vezes Bohemian Rhapsody" | Uma hora de ensaio · Maestro |
+| Livros | Tempo de leitura | "dava para ler cerca de 13 páginas" | Uma hora de leitura · Leitor voraz |
+| Trabalho | Tempo de foco | "equivalem a 1 pomodoro de 25 minutos" | Uma hora de foco · Especialista |
+
+Música, livros e trabalho também mostram uma **curiosidade do dia** (troca todo dia).
+Para voltar ao tema de Miller num módulo, basta trocar `flavor` no registro dos módulos.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

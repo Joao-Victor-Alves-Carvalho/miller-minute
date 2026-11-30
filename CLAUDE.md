@@ -15,6 +15,9 @@ francês, italiano, música, livros e trabalho. Plano e métodos em `docs/PLANO.
   "inglês" fixo em telas do motor.
 - Cada módulo tem o próprio progresso. A chave do inglês (`loop-english:v1`) nunca muda.
 - Conteúdo de livros: resumos com as nossas palavras, nunca trechos copiados da obra.
+- Tema de cada módulo (`src/lib/flavor.ts`): idiomas usam o tema de Miller (Interstellar);
+  música, livros e trabalho têm o seu (cartão do tempo, pouso, medalhas de tempo e curiosidade do
+  dia). A estrutura é a mesma; só o tema muda. Curiosidades precisam ser fatos verificáveis.
 
 - Conversa, código, commits e documentação em português do Brasil. Commits convencionais
   (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Staging por caminhos explícitos.

@@ -13,7 +13,9 @@ import { stories } from '../data/stories';
 import { IconMic, IconSpeaker } from '../components/Icons';
 import { isUnlocked } from '../lib/chat';
 import { capsuleStatus } from '../lib/capsule';
-import { earthYearsIfOnMiller, formatEarth, formatMiller, formatStudy, millerSeconds } from '../lib/miller';
+import { FlavorLine } from '../components/FlavorLine';
+import { factOfDay, flavor } from '../lib/flavor';
+import { formatStudy } from '../lib/miller';
 import { cosmetics, owned, type Cosmetic } from '../lib/hangar';
 import { pausedMinutes, todayMs, BONUS_STEP, doneToday, type PauseKind, type Progress } from '../lib/progress';
 
@@ -58,6 +60,9 @@ export function Home(props: Props) {
   const micPaused = pausedMinutes(progress, 'mic', now);
   const audioPaused = pausedMinutes(progress, 'audio', now);
   const today = todayMs(progress, now);
+  // Tema do módulo: Miller nos idiomas; música, livros e trabalho têm o seu.
+  const theme = flavor();
+  const fact = factOfDay(theme, now);
   const openSituations = situations.filter((s) => isUnlocked(s, seenWords)).length;
   const openStories = stories.filter((s) => seenWords >= s.unlockAt).length;
   const openScenes = scenes.filter((s) => isUnlocked(s, seenWords)).length;
@@ -184,21 +189,21 @@ export function Home(props: Props) {
       <motion.div className="miller glass" {...enter(2)}>
         <div className="row" style={{ alignItems: 'center', gap: 14 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p className="eyebrow">Tempo de Miller</p>
+            <p className="eyebrow">{theme.title}</p>
             <strong className="miller-today">
               {formatStudy(today)} <span className="muted">a bordo hoje</span>
             </strong>
           </div>
         </div>
-        <p className="miller-line">
-          🪐 Durante seus <strong>{formatStudy(today)}</strong> de estudo hoje, passaram só <strong>{formatMiller(millerSeconds(today))}</strong> no planeta de Miller.
-        </p>
-        <p className="miller-line">
-          ⏳ Se tivesse estudado esse tempo lá em Miller, teriam passado <strong>{formatEarth(earthYearsIfOnMiller(today))}</strong> aqui na Terra.
-        </p>
-        <p className="muted miller-total">
-          No total: {formatStudy(progress.totalMs)} de estudo · {formatMiller(millerSeconds(progress.totalMs))} em Miller · {formatEarth(earthYearsIfOnMiller(progress.totalMs))} na Terra
-        </p>
+        {theme.today(today).map((line, i) => (
+          <FlavorLine key={i} line={line} />
+        ))}
+        {fact && (
+          <p className="miller-line fact">
+            💡 <strong>Curiosidade:</strong> {fact}
+          </p>
+        )}
+        <p className="muted miller-total">{theme.total(progress.totalMs)}</p>
       </motion.div>
 
       {(micPaused > 0 || audioPaused > 0) && (
