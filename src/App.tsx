@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { minePack, setCustomItems } from './data/packs';
 import type { LearningModule } from './data/modules';
 import { setSubject } from './lib/subject';
+import { takeSnapshot } from './lib/saves';
 import { Cards } from './screens/Cards';
 import { scenes } from './data/scenes';
 import { situations } from './data/situations';
@@ -265,6 +266,8 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
       return { ...finishVoyage(done, planetId, summary.tasks, now), bestCombo: Math.max(p.bestCombo, summary.bestCombo) };
     });
     setScreen({ name: 'result', summary, ms: Math.max(0, progress.totalMs - sessionStartMs.current), planetId, firstLanding });
+    // Salvamento automático depois de gravar o fim da viagem.
+    setTimeout(() => void takeSnapshot('fim de viagem'), 500);
   };
 
   // Dentro da Missão do metrô, "voltar" das atividades retorna para a missão.

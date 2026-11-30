@@ -14,6 +14,9 @@ francês, italiano, música, livros e trabalho. Plano e métodos em `docs/PLANO.
   `storageKey`). Diferenças de texto por disciplina ficam em `src/lib/subject.ts`; não escreva
   "inglês" fixo em telas do motor.
 - Cada módulo tem o próprio progresso. A chave do inglês (`loop-english:v1`) nunca muda.
+- Salvamentos (`src/lib/saves.ts`, central → 💾): automáticos no celular (IndexedDB, ao abrir,
+  antes de versão nova, ao sair e no fim da viagem) e cópia fora do celular (arquivo com todos os
+  módulos). Toda mudança no formato do progresso precisa continuar lendo salvamentos antigos.
 - Conteúdo de livros: resumos com as nossas palavras, nunca trechos copiados da obra.
 - Tema de cada módulo (`src/lib/flavor.ts`): idiomas usam o tema de Miller (Interstellar);
   música, livros e trabalho têm o seu (cartão do tempo, pouso, medalhas de tempo e curiosidade do

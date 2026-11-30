@@ -3,6 +3,8 @@ import { modules, type LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
 import { isMastered } from '../lib/srs';
 import { VoiceBanner } from '../components/VoicePanel';
+import { collectSave, daysSinceExport, hasProgress } from '../lib/saves';
+import { readLastExport } from './Saves';
 
 const enter = (i: number) => ({
   initial: { opacity: 0, y: 20 },
@@ -32,7 +34,10 @@ function stats(m: LearningModule): { seen: number; mastered: number; total: numb
 }
 
 /** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
-export function Hub({ onOpen }: { onOpen: (id: string) => void }) {
+export function Hub({ onOpen, onSaves }: { onOpen: (id: string) => void; onSaves: () => void }) {
+  const now = Date.now();
+  const days = daysSinceExport(readLastExport(), now);
+  const needsCopy = hasProgress(collectSave(localStorage, now)) && (days === null || days >= 7);
   return (
     <section className="screen" aria-label="Central de aprendizado">
       <motion.header className="row" {...enter(0)}>
@@ -40,10 +45,30 @@ export function Hub({ onOpen }: { onOpen: (id: string) => void }) {
         <h1 className="logo">
           alexandria<span>.</span>
         </h1>
+        <span className="spacer" />
+        <button type="button" className="icon-btn" onClick={onSaves} aria-label="Salvamentos">
+          <span aria-hidden="true" style={{ fontSize: 20 }}>
+            💾
+          </span>
+        </button>
       </motion.header>
       <motion.p className="muted" style={{ margin: 0 }} {...enter(1)}>
         Toda a sua biblioteca de aprendizado num só lugar. Cada app usa o mesmo método: toda ideia nova que funciona entra em todos.
       </motion.p>
+
+      {needsCopy && (
+        <motion.button type="button" className="glass save-reminder" onClick={onSaves} {...enter(1)}>
+          <span aria-hidden="true" style={{ fontSize: 26 }}>
+            💾
+          </span>
+          <span>
+            <strong>Guarde uma cópia do seu progresso</strong>
+            <span className="muted small" style={{ display: 'block' }}>
+              {days === null ? 'Você ainda não tem cópia fora do celular.' : `A última cópia foi há ${days} dias.`} Leva 10 segundos.
+            </span>
+          </span>
+        </motion.button>
+      )}
 
       <VoiceBanner />
 
