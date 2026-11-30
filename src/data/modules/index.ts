@@ -109,7 +109,8 @@ export const modules: LearningModule[] = [
     status: 'construcao',
     colors: ['#f59e0b', '#a855f7'],
     storageKey: 'miller-hub:musica:v1',
-    speechLang: null,
+    // Os cartões são lidos em português (voz da ElevenLabs, com a do celular como reserva).
+    speechLang: 'pt-BR',
     target: null,
     greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
     modes: CONCEPT_MODES,
@@ -127,7 +128,8 @@ export const modules: LearningModule[] = [
     status: 'construcao',
     colors: ['#b45309', '#1e3a8a'],
     storageKey: 'miller-hub:livros:v1',
-    speechLang: null,
+    // Os cartões são lidos em português (voz da ElevenLabs, com a do celular como reserva).
+    speechLang: 'pt-BR',
     target: null,
     greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
     // Leis são frases longas: escolher (nos dois sentidos) em vez de digitar.
@@ -146,7 +148,8 @@ export const modules: LearningModule[] = [
     status: 'construcao',
     colors: ['#0ea5e9', '#64748b'],
     storageKey: 'miller-hub:trabalho:v1',
-    speechLang: null,
+    // Os cartões são lidos em português (voz da ElevenLabs, com a do celular como reserva).
+    speechLang: 'pt-BR',
     target: null,
     greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
     modes: CONCEPT_MODES,

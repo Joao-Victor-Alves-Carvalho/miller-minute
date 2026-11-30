@@ -18,6 +18,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # contents: write só para guardar os áudios no branch "voices" (nunca na main).
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +31,37 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Vozes da ElevenLabs: as já geradas ficam no branch "voices"; aqui só se gera o que falta.
+      - name: Vozes já geradas
+        env:
+          REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          if git ls-remote --exit-code --heads "$REPO_URL" voices >/dev/null; then
+            git clone --quiet --depth 1 --branch voices "$REPO_URL" .voices
+          else
+            mkdir .voices && git -C .voices init --quiet -b voices
+          fi
+      - name: Gerar vozes que faltam
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node scripts/voices.mjs --out .voices
+      - name: Guardar vozes novas no branch voices
+        env:
+          REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          cd .voices
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nenhuma voz nova."; else
+            git commit --quiet -m "chore: vozes geradas (${GITHUB_SHA::7})"
+            git push --quiet "$REPO_URL" HEAD:voices
+          fi
+      - name: Copiar vozes para o app
+        run: |
+          mkdir -p public/voices
+          tar -C .voices --exclude=.git -cf - . | tar -C public/voices -xf -
+          du -sh public/voices
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

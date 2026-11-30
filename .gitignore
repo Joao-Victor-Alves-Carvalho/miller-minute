@@ -5,3 +5,6 @@ dev-dist/
 *.log
 .DS_Store
 .wrangler/
+.voices/
+.voices-build/
+public/voices/
