@@ -211,13 +211,13 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
         {push === null && <p className="muted small">Verificando…</p>}
         {push?.kind === 'needs-install' && (
           <p className="muted small">
-            No iPhone, as notificações só funcionam com o app instalado: no Safari, toque em Compartilhar → <strong>Adicionar à Tela de Início</strong>, abra o Miller Minute pelo ícone e volte aqui.
+            No iPhone, as notificações só funcionam com o app instalado: no Safari, toque em Compartilhar → <strong>Adicionar à Tela de Início</strong>, abra o Alexandria pelo ícone e volte aqui.
           </p>
         )}
         {push?.kind === 'unsupported' && <p className="muted small">{push.reason}</p>}
         {push?.kind === 'denied' && (
           <p className="muted small">
-            As notificações estão bloqueadas para o app. Libere nas configurações do celular (Notificações → Miller Minute, ou nas permissões do site no Chrome) e volte aqui.
+            As notificações estão bloqueadas para o app. Libere nas configurações do celular (Notificações → Alexandria, ou nas permissões do site no Chrome) e volte aqui.
           </p>
         )}
         {push?.kind === 'off' && (
@@ -376,7 +376,7 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
         )}
       </div>
 
-      <p className="version">Miller Minute v{__APP_VERSION__}</p>
+      <p className="version">Alexandria v{__APP_VERSION__}</p>
     </section>
   );
 }

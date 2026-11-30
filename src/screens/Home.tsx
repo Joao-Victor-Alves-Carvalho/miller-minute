@@ -103,7 +103,7 @@ export function Home(props: Props) {
     <section className="screen" aria-label="Início">
       <motion.header className="row" {...enter(0)}>
         <button type="button" className="hub-back" onClick={onHub} aria-label="Voltar para a central de aprendizado">
-          <img className="logo-mark" src="./icon.svg" alt="" width={44} height={44} />
+          <img className="logo-mark" src={`./modules/${module.id}.svg`} alt="" width={44} height={44} />
           <span aria-hidden="true">‹</span>
         </button>
         {module.id === 'ingles' ? (
@@ -112,7 +112,7 @@ export function Home(props: Props) {
           </h1>
         ) : (
           <h1 className="logo">
-            {module.area} <span>{module.emoji}</span>
+            {module.area.toLowerCase()}<span>.</span>
           </h1>
         )}
         <span className="spacer" />
@@ -235,7 +235,9 @@ export function Home(props: Props) {
         ))}
       </motion.div>
 
-      <p className="version">Miller Minute v{__APP_VERSION__}</p>
+      <p className="version">
+        {module.name} · Alexandria v{__APP_VERSION__}
+      </p>
     </section>
   );
 }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="italiano-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+    <radialGradient id="italiano-shine" cx="0.3" cy="0.2" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#italiano-bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#italiano-shine)"/>
+  <g fill="#ffffff" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round"><path d="M104 196 C150 160 362 160 408 196 L408 392 C362 412 150 412 104 392 Z" stroke="none"/><g fill="#14532d" stroke="none" opacity="0.55"><path d="M132 300 L132 262 C132 246 168 246 168 262 L168 300 Z"/><path d="M132 384 L132 346 C132 330 168 330 168 346 L168 384 Z"/><path d="M192 300 L192 262 C192 246 228 246 228 262 L228 300 Z"/><path d="M192 384 L192 346 C192 330 228 330 228 346 L228 384 Z"/><path d="M256 300 L256 262 C256 246 292 246 292 262 L292 300 Z"/><path d="M256 384 L256 346 C256 330 292 330 292 346 L292 384 Z"/><path d="M316 300 L316 262 C316 246 352 246 352 262 L352 300 Z"/><path d="M316 384 L316 346 C316 330 352 330 352 346 L352 384 Z"/></g></g>
+</svg>

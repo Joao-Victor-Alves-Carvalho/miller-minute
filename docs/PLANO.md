@@ -146,7 +146,7 @@ continuam os mesmos (o filtro de metodologia vale igual); muda a experiência em
 
 ## Central de aprendizado (v2.0)
 
-O PWA virou a **Estação Miller**, uma galeria de apps de aprendizado. O Miller Minute (inglês)
+O PWA virou a **Alexandria** (nome inspirado na biblioteca de Alexandria: o conhecimento guardado num só lugar), uma galeria de apps de aprendizado. O Miller Minute (inglês)
 é um dos módulos; os outros começam "em construção", já com o primeiro conteúdo:
 
 | Módulo | Conteúdo inicial | Formatos |

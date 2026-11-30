@@ -1,5 +1,4 @@
 import { motion } from 'motion/react';
-import { PlanetOrb } from '../components/PlanetOrb';
 import { modules, type LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
 import { isMastered } from '../lib/srs';
@@ -38,21 +37,20 @@ export function Hub({ onOpen }: { onOpen: (id: string) => void }) {
       <motion.header className="row" {...enter(0)}>
         <img className="logo-mark" src="./icon.svg" alt="" width={44} height={44} />
         <h1 className="logo">
-          estação <span>miller.</span>
+          alexandria<span>.</span>
         </h1>
       </motion.header>
       <motion.p className="muted" style={{ margin: 0 }} {...enter(1)}>
-        Sua central de aprendizado. Cada app usa o mesmo método do Miller Minute: toda ideia nova que funciona entra em todos.
+        Toda a sua biblioteca de aprendizado num só lugar. Cada app usa o mesmo método: toda ideia nova que funciona entra em todos.
       </motion.p>
 
       <div className="hub-grid">
         {modules.map((m, i) => {
           const s = stats(m);
-          const planet = { id: m.id, name: m.name, emoji: m.emoji, tagline: m.tagline, colors: m.colors };
           return (
             <motion.button key={m.id} type="button" className="hub-card glass" onClick={() => onOpen(m.id)} whileTap={{ scale: 0.97 }} {...enter(2 + i)}>
               <span className="hub-top">
-                <PlanetOrb planet={planet} size={46} ring={m.status === 'ativo'} />
+                <img className="module-icon" src={`./modules/${m.id}.svg`} alt="" width={52} height={52} />
                 <span className={`hub-status ${m.status}`}>{m.status === 'ativo' ? 'Ativo' : '🚧 Em construção'}</span>
               </span>
               <span className="hub-area">
@@ -82,7 +80,7 @@ export function Hub({ onOpen }: { onOpen: (id: string) => void }) {
         </p>
       </motion.div>
 
-      <p className="version">Estação Miller v{__APP_VERSION__}</p>
+      <p className="version">Alexandria v{__APP_VERSION__}</p>
     </section>
   );
 }

@@ -1,4 +1,4 @@
-# Estação Miller (Miller Minute): instruções para o Claude
+# Alexandria (com o módulo Miller Minute): instruções para o Claude
 
 Central de aprendizado pessoal do João. PWA em React + Vite + TypeScript strict, sem backend.
 Abre numa galeria de módulos (`src/screens/Hub.tsx`); o Miller Minute (inglês) é um deles, e há

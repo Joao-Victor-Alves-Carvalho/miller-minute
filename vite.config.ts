@@ -15,13 +15,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js', 'modules/*.svg'],
       // Recebe as notificações push (ver public/push-sw.js).
       workbox: { importScripts: ['push-sw.js'] },
       manifest: {
-        name: 'Miller Minute',
-        short_name: 'Miller Minute',
-        description: 'Quiz para aprender inglês com repetição espaçada.',
+        name: 'Alexandria',
+        short_name: 'Alexandria',
+        description: 'Central de aprendizado com repetição espaçada: inglês (Miller Minute), francês, italiano, música, livros e trabalho.',
         lang: 'pt-BR',
         start_url: '.',
         scope: '.',

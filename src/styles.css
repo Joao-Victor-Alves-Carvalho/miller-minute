@@ -3182,3 +3182,8 @@ input:focus-visible {
 .chips-row .chip {
   font-size: 13px;
 }
+
+.module-icon {
+  border-radius: 14px;
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.6);
+}

@@ -35,7 +35,7 @@ function validate(value: unknown): DecodeResult {
   const obj = value as Record<string, unknown>;
   const candidate = (obj.app === 'miller-minute' ? obj.progress : obj) as Record<string, unknown> | undefined;
   if (!candidate || typeof candidate !== 'object' || typeof candidate.cards !== 'object' || candidate.cards === null) {
-    return { ok: false, error: 'Isso não parece um backup do Miller Minute.' };
+    return { ok: false, error: 'Isso não parece um backup do Alexandria.' };
   }
   if (candidate.version !== undefined && candidate.version !== 1) {
     return { ok: false, error: 'Backup de uma versão desconhecida do app.' };
