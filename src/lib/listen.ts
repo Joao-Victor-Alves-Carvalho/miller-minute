@@ -1,3 +1,4 @@
+import { subject } from './subject';
 /**
  * Reconhecimento de fala do navegador (Web Speech API).
  * No Android (Chrome) usa o serviço do Google e precisa de internet.
@@ -55,7 +56,7 @@ export function recognitionUsable(): boolean {
 
 /** Recursos de voz do aparelho neste momento (para `capabilities`). */
 export function speechSupport(canSpeakNow: boolean): { speech: boolean; recognition: boolean } {
-  return { speech: canSpeakNow, recognition: recognitionUsable() };
+  return { speech: canSpeakNow, recognition: recognitionUsable() && subject().speechLang !== null };
 }
 
 export interface Listening {
@@ -69,7 +70,7 @@ export function listen(timeoutMs = 7000): Listening {
   const Ctor = ctor();
   if (!Ctor) return { result: Promise.reject(new Error('unsupported')), stop: () => undefined };
   const rec = new Ctor();
-  rec.lang = 'en-US';
+  rec.lang = subject().speechLang ?? 'en-US';
   rec.interimResults = false;
   rec.maxAlternatives = 5;
   rec.continuous = false;

@@ -35,6 +35,7 @@ import {
 import { MAX_RETRIES_PER_ITEM, scheduleRetry, type Step } from '../lib/session';
 import { playCorrect, playLaunch, playTask, playWrong } from '../lib/sfx';
 import { canSpeak, speak, vibrate } from '../lib/speech';
+import { inTarget, labelFor } from '../lib/subject';
 import { autoRate, grade, newCard, previewDays, type CardState, type Rate } from '../lib/srs';
 
 export interface Summary {
@@ -74,18 +75,6 @@ interface Outcome {
 
 const GOOD = ['Mandou bem!', 'Isso aí!', 'Perfeito!', 'Boa!', 'Na mosca!', 'Arrasou!'];
 const BAD = ['Quase!', 'Não foi dessa vez', 'Bora de novo'];
-const LABEL: Record<Mode, string> = {
-  'en-pt-choice': 'O que significa?',
-  'pt-en-choice': 'Como se diz em inglês?',
-  'pt-en-type': 'Escreva em inglês',
-  'listen-choice': 'Ouça e escolha o significado',
-  'cloze-choice': 'Complete a frase',
-  speak: 'Fale em inglês',
-  'listen-type': 'Ouça e escreva em inglês',
-  build: 'Monte a frase em inglês',
-  'spot-error': 'Ache a palavra errada',
-  translate: 'Traduza a frase',
-};
 
 /** Recalculado a cada uso: sem internet no Android, o microfone sai de cena. */
 const support = () => speechSupport(canSpeak());
@@ -127,7 +116,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
 
   const step = queue[index];
   const item = step ? getItem(step.itemId) : undefined;
-  const audioOn = pausedMinutes(progress, 'audio', Date.now()) === 0;
+  const audioOn = canSpeak() && pausedMinutes(progress, 'audio', Date.now()) === 0;
   const autoAudio = progress.settings.autoAudio && audioOn;
   const soundsOn = progress.settings.sounds && audioOn;
 
@@ -563,8 +552,8 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
             className={`type-input${outcome ? (outcome.correct ? ' is-correct' : ' is-wrong') : ''}`}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            placeholder={mode === 'translate' ? 'Escreva a frase em inglês…' : mode === 'listen-type' ? 'Escreva o que ouviu…' : 'Digite aqui…'}
-            aria-label="Sua resposta em inglês"
+            placeholder={mode === 'translate' ? `Escreva a frase${inTarget()}…` : mode === 'listen-type' ? 'Escreva o que ouviu…' : 'Digite aqui…'}
+            aria-label={`Sua resposta${inTarget()}`}
             autoFocus
             autoComplete="off"
             autoCorrect="off"
@@ -601,7 +590,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
             onClick={startListening}
             disabled={outcome !== null || listening}
             whileTap={{ scale: 0.92 }}
-            aria-label={listening ? 'Ouvindo…' : 'Toque e fale em inglês'}
+            aria-label={listening ? 'Ouvindo…' : `Toque e fale${inTarget()}`}
           >
             {listening && <span className="ripple" aria-hidden="true" />}
             <IconMic />
@@ -611,7 +600,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
               ? `Você disse: "${outcome.chosen}"`
               : listening
                 ? 'Ouvindo… fale agora'
-                : micMsg ?? 'Toque no microfone e fale a resposta em inglês'}
+                : micMsg ?? `Toque no microfone e fale a resposta${inTarget()}`}
           </p>
           {!outcome && (
             <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -775,7 +764,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
                 <p className="mission-tag">
                   {TASKS[taskOf(step, mode)].emoji} {TASKS[taskOf(step, mode)].mission}
                 </p>
-                <p className="mission-how">{LABEL[mode]}</p>
+                <p className="mission-how">{labelFor(mode)}</p>
                 {renderPrompt()}
               </div>
               {renderAnswerArea()}

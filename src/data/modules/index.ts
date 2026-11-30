@@ -1,0 +1,157 @@
+import type { Mode } from '../../lib/modes';
+import { ENGLISH, type Subject } from '../../lib/subject';
+import { packs as englishPacks } from '../packs';
+import type { Pack } from '../types';
+import { frances1 } from './frances';
+import { italiano1 } from './italiano';
+import { leisDoPoder } from './livros';
+import { musica1 } from './musica';
+
+/**
+ * Central de aprendizado: cada disciplina é um módulo que usa o MESMO motor do Miller Minute
+ * (revisão espaçada, recuperação ativa, formatos variados, viagens, galáxia, hangar).
+ * Melhoria de metodologia entra no motor e vale para todos os módulos.
+ */
+export type Feature =
+  | 'galaxy'
+  | 'crew'
+  | 'hangar'
+  | 'cards'
+  | 'endurance'
+  | 'journal'
+  | 'situations'
+  | 'scenes'
+  | 'stories'
+  | 'ear'
+  | 'mistakes'
+  | 'metro'
+  | 'capsule'
+  | 'progress';
+
+export interface LearningModule extends Subject {
+  name: string;
+  /** Disciplina, em uma palavra ("Inglês"). */
+  area: string;
+  emoji: string;
+  tagline: string;
+  /** ativo: módulo completo; construcao: já dá para estudar, mas ainda está crescendo. */
+  status: 'ativo' | 'construcao';
+  /** Cores do planeta do módulo na central. */
+  colors: [string, string];
+  /** Onde o progresso do módulo fica salvo no aparelho. */
+  storageKey: string;
+  packs: Pack[];
+  features: readonly Feature[];
+  /** Nome do pacote com os cartões criados por você. */
+  mineTitle: string;
+}
+
+const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress'];
+const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
+
+export const modules: LearningModule[] = [
+  {
+    ...ENGLISH,
+    name: 'Miller Minute',
+    area: 'Inglês',
+    emoji: '🇺🇸',
+    tagline: 'Conversar com estrangeiros em qualquer lugar',
+    status: 'ativo',
+    colors: ['#8b5cf6', '#22d3ee'],
+    // Chave antiga: não mudar, senão o progresso do inglês se perde.
+    storageKey: 'loop-english:v1',
+    packs: englishPacks,
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress'],
+    mineTitle: 'Minhas frases',
+  },
+  {
+    id: 'frances',
+    name: 'Minute Paris',
+    area: 'Francês',
+    emoji: '🇫🇷',
+    tagline: 'Primeiros passos em francês',
+    status: 'construcao',
+    colors: ['#3b82f6', '#f43f5e'],
+    storageKey: 'miller-hub:frances:v1',
+    speechLang: 'fr-FR',
+    target: 'francês',
+    greeting: ['Bonjour', 'Bon après-midi', 'Bonsoir'],
+    modes: null,
+    packs: [frances1],
+    features: [...CORE, 'ear'],
+    mineTitle: 'Minhas frases',
+  },
+  {
+    id: 'italiano',
+    name: 'Minute Roma',
+    area: 'Italiano',
+    emoji: '🇮🇹',
+    tagline: 'Primeiros passos em italiano',
+    status: 'construcao',
+    colors: ['#22c55e', '#ef4444'],
+    storageKey: 'miller-hub:italiano:v1',
+    speechLang: 'it-IT',
+    target: 'italiano',
+    greeting: ['Buongiorno', 'Buon pomeriggio', 'Buonasera'],
+    modes: null,
+    packs: [italiano1],
+    features: [...CORE, 'ear'],
+    mineTitle: 'Minhas frases',
+  },
+  {
+    id: 'musica',
+    name: 'Minute Harmonia',
+    area: 'Música',
+    emoji: '🎼',
+    tagline: 'Teoria musical: notas, ritmo, intervalos e acordes',
+    status: 'construcao',
+    colors: ['#f59e0b', '#a855f7'],
+    storageKey: 'miller-hub:musica:v1',
+    speechLang: null,
+    target: null,
+    greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
+    modes: CONCEPT_MODES,
+    packs: [musica1],
+    features: CORE,
+    mineTitle: 'Meus cartões',
+  },
+  {
+    id: 'livros',
+    name: 'Minute Biblioteca',
+    area: 'Livros',
+    emoji: '📚',
+    tagline: 'Conceitos de livros, começando por As 48 Leis do Poder',
+    status: 'construcao',
+    colors: ['#b45309', '#1e3a8a'],
+    storageKey: 'miller-hub:livros:v1',
+    speechLang: null,
+    target: null,
+    greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
+    // Leis são frases longas: escolher (nos dois sentidos) em vez de digitar.
+    modes: ['en-pt-choice', 'pt-en-choice'],
+    packs: [leisDoPoder],
+    features: CORE,
+    mineTitle: 'Meus cartões',
+  },
+  {
+    id: 'trabalho',
+    name: 'Minute Manual',
+    area: 'Trabalho',
+    emoji: '🗂️',
+    tagline: 'Manuais e documentos do trabalho, em cartões que você cria',
+    status: 'construcao',
+    colors: ['#0ea5e9', '#64748b'],
+    storageKey: 'miller-hub:trabalho:v1',
+    speechLang: null,
+    target: null,
+    greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
+    modes: CONCEPT_MODES,
+    packs: [],
+    features: CORE,
+    mineTitle: 'Meus cartões',
+  },
+];
+
+export function moduleById(id: string): LearningModule | undefined {
+  return modules.find((m) => m.id === id);
+}

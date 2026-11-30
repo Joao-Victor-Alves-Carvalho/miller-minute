@@ -84,7 +84,7 @@ export async function disablePush(): Promise<PushStatus> {
 export async function testNotification(): Promise<boolean> {
   const reg = await registration();
   if (!reg || Notification.permission !== 'granted') return false;
-  await reg.showNotification('🪐 Teste do Miller Minute', {
+  await reg.showNotification('🏛️ Teste do Alexandria', {
     body: 'Se você está vendo isto, as notificações deste aparelho funcionam.',
     icon: 'icon-192.png',
     badge: 'icon-192.png',

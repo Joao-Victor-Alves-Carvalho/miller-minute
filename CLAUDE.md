@@ -1,7 +1,20 @@
-# Miller Minute: instruções para o Claude
+# Alexandria (com o módulo Miller Minute): instruções para o Claude
 
-App de quiz pessoal do João para aprender inglês (nível básico). PWA em React + Vite +
-TypeScript strict, sem backend. Plano e métodos em `docs/PLANO.md`.
+Central de aprendizado pessoal do João. PWA em React + Vite + TypeScript strict, sem backend.
+Abre numa galeria de módulos (`src/screens/Hub.tsx`); o Miller Minute (inglês) é um deles, e há
+francês, italiano, música, livros e trabalho. Plano e métodos em `docs/PLANO.md`.
+
+## Central de módulos: o método é compartilhado
+
+- Todos os módulos rodam o MESMO motor (`src/App.tsx` e `src/lib/`): revisão espaçada, formatos,
+  viagens, galáxia, hangar, cartões próprios. Toda ideia ou melhoria de metodologia entra no motor
+  e vale para todos os módulos. Só fica num módulo o que for específico da disciplina (ex.: IA de
+  conversa, situações e cenas em inglês) e isso se marca em `features` no registro.
+- Registro dos módulos: `src/data/modules/index.ts` (idioma da voz, formatos permitidos, pacotes,
+  `storageKey`). Diferenças de texto por disciplina ficam em `src/lib/subject.ts`; não escreva
+  "inglês" fixo em telas do motor.
+- Cada módulo tem o próprio progresso. A chave do inglês (`loop-english:v1`) nunca muda.
+- Conteúdo de livros: resumos com as nossas palavras, nunca trechos copiados da obra.
 
 - Conversa, código, commits e documentação em português do Brasil. Commits convencionais
   (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Staging por caminhos explícitos.

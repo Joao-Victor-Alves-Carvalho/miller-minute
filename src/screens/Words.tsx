@@ -5,6 +5,7 @@ import { IconArrowLeft } from '../components/Icons';
 import { SpeakButton } from '../components/SpeakButton';
 import { normalize } from '../lib/answer';
 import type { Progress } from '../lib/progress';
+import { inTarget } from '../lib/subject';
 import { MAX_BOX } from '../lib/srs';
 
 export function Words({ items, progress, onBack }: { items: Item[]; progress: Progress; onBack: () => void }) {
@@ -31,7 +32,7 @@ export function Words({ items, progress, onBack }: { items: Item[]; progress: Pr
           Todas <span className="track" aria-hidden="true" />
         </button>
       </div>
-      <input className="type-input search" type="search" placeholder="Buscar em inglês ou português" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar palavra" />
+      <input className="type-input search" type="search" placeholder={`Buscar${inTarget()} ou em português`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar palavra" />
       {list.length === 0 && <p className="muted">{onlySeen && !query ? 'Você ainda não viu nenhuma palavra. Comece uma sessão!' : 'Nada encontrado.'}</p>}
       <ul className="word-list">
         {list.map((item, i) => {

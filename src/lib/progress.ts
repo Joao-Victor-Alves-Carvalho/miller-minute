@@ -353,9 +353,10 @@ export function addConfusion(p: Progress, itemId: string, otherId: string): Prog
   return { ...p, confusions: { ...p.confusions, [itemId]: list } };
 }
 
-export function loadProgress(): Progress {
+/** Carrega o progresso de um módulo (cada disciplina da central tem a sua chave). */
+export function loadProgress(key: string = STORAGE_KEY): Progress {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return emptyProgress();
     return normalizeProgress(JSON.parse(raw) as Partial<Progress>);
   } catch {
@@ -363,9 +364,9 @@ export function loadProgress(): Progress {
   }
 }
 
-export function saveProgress(progress: Progress): void {
+export function saveProgress(progress: Progress, key: string = STORAGE_KEY): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(key, JSON.stringify(progress));
   } catch {
     // Sem armazenamento (aba anônima, por exemplo): o app segue funcionando nesta sessão.
   }

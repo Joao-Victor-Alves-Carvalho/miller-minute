@@ -1,5 +1,6 @@
 import type { Item, PartOfSpeech } from '../data/types';
 import { answerField, type Mode } from './modes';
+import { subject } from './subject';
 
 const POS_LABEL: Record<PartOfSpeech, string> = {
   pronome: 'pronome',
@@ -61,7 +62,8 @@ export function explain({ item, mode, chosen, pool, notes, swapped }: ExplainInp
   } else if (mode === 'listen-type') {
     lines.push(`No áudio foi dito "${item.en}" (${pos}), que significa "${item.pt}".`);
   } else {
-    lines.push(`"${item.pt}" em inglês é "${item.en}" (${pos}).`);
+    const t = subject().target;
+    lines.push(t ? `"${item.pt}" em ${t} é "${item.en}" (${pos}).` : `"${item.pt}" é "${item.en}".`);
   }
 
   let other: Item | undefined;

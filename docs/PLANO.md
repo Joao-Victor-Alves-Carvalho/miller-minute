@@ -144,6 +144,24 @@ continuam os mesmos (o filtro de metodologia vale igual); muda a experiência em
 - **Menos placar**: a tela inicial não mostra mais meta diária, sequência nem % de acertos; o pouso
   não mostra nota. O app continua contando por trás (medalhas e gráfico).
 
+## Central de aprendizado (v2.0)
+
+O PWA virou a **Alexandria** (nome inspirado na biblioteca de Alexandria: o conhecimento guardado num só lugar), uma galeria de apps de aprendizado. O Miller Minute (inglês)
+é um dos módulos; os outros começam "em construção", já com o primeiro conteúdo:
+
+| Módulo | Conteúdo inicial | Formatos |
+| --- | --- | --- |
+| Francês (Minute Paris) | 60 palavras e frases básicas, com exemplos e voz fr-FR | todos |
+| Italiano (Minute Roma) | 60 palavras e frases básicas, com exemplos e voz it-IT | todos |
+| Música (Minute Harmonia) | 42 cartões de teoria: notas, figuras, intervalos, acordes, termos | escolher e digitar |
+| Livros (Minute Biblioteca) | As 48 Leis do Poder, leis 1 a 12, resumos com nossas palavras | escolher nos dois sentidos |
+| Trabalho (Minute Manual) | vazio: você cria os cartões dos seus manuais | escolher e digitar |
+
+**Regra principal: o método é compartilhado.** Todos os módulos rodam o mesmo motor; qualquer
+ideia nova de aprendizado entra nele e chega a todas as disciplinas. Cada módulo só declara o que
+é dele (idioma da voz, formatos que fazem sentido, recursos específicos). "Meus cartões" (criar
+cartões à mão) nasceu para o trabalho e já vale para todos, inclusive o inglês.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".
