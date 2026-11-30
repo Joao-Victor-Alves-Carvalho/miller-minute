@@ -1,0 +1,11 @@
+{
+  "$comment": "Vozes da ElevenLabs por idioma (IDs não são segredo). A chave fica só no segredo ELEVENLABS_API_KEY do GitHub.",
+  "model": "eleven_v4",
+  "outputFormat": "mp3_44100_64",
+  "voices": {
+    "en": "r1KmysJdVYZjJCm4mL3b",
+    "fr": "FvmvwvObRqIHojkEGh5N",
+    "it": "uV2Bhcm1HwmAqPqkbjfl",
+    "pt": "mPDAoQyGzxBSkE0OAOKw"
+  }
+}

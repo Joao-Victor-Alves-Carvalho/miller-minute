@@ -18,6 +18,11 @@ francês, italiano, música, livros e trabalho. Plano e métodos em `docs/PLANO.
 - Tema de cada módulo (`src/lib/flavor.ts`): idiomas usam o tema de Miller (Interstellar);
   música, livros e trabalho têm o seu (cartão do tempo, pouso, medalhas de tempo e curiosidade do
   dia). A estrutura é a mesma; só o tema muda. Curiosidades precisam ser fatos verificáveis.
+- Vozes (ElevenLabs, modelo e IDs em `voices.config.json`): geradas na publicação por
+  `scripts/voices.mjs` para tudo que o app fala (`src/lib/voiceTexts.ts`) e guardadas no branch
+  `voices` (só se gera o que falta). Vão no cache offline. A chave fica só no segredo
+  `ELEVENLABS_API_KEY` do GitHub, nunca no app nem no chat. Sem áudio gravado, usa a voz do celular.
+  Texto falado novo precisa entrar em `voiceTexts()`.
 
 - Conversa, código, commits e documentação em português do Brasil. Commits convencionais
   (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Staging por caminhos explícitos.

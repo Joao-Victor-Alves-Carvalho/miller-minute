@@ -176,6 +176,17 @@ Mesma estrutura, curiosidades diferentes (`src/lib/flavor.ts`):
 Música, livros e trabalho também mostram uma **curiosidade do dia** (troca todo dia).
 Para voltar ao tema de Miller num módulo, basta trocar `flavor` no registro dos módulos.
 
+## Vozes da ElevenLabs (v2.2)
+
+- Uma voz por idioma (`voices.config.json`): inglês, francês, italiano e português. Música, livros
+  e trabalho passam a ter áudio dos cartões em português. Modelo: Eleven v4, idioma fixado por
+  texto quando o modelo aceita.
+- Geração na publicação (`.github/workflows/deploy.yml` → `scripts/voices.mjs`): só os textos que
+  ainda não têm áudio; os gerados ficam no branch `voices`. Primeira geração: ~1.940 textos,
+  ~31.400 caracteres.
+- No app (`src/lib/speech.ts`): toca o áudio gravado (guardado offline pelo service worker); sem
+  áudio (cartões seus, respostas da IA), usa a voz do celular.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

@@ -15,7 +15,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js', 'modules/*.svg'],
+      // Vozes gravadas (geradas na publicação) entram no cache: funcionam offline.
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js', 'modules/*.svg', 'voices/index.json', 'voices/*/*.mp3'],
       // Recebe as notificações push (ver public/push-sw.js).
       workbox: { importScripts: ['push-sw.js'] },
       manifest: {

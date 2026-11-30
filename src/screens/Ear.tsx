@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { pack1 } from '../data/pack1';
 import type { Item } from '../data/types';
 import { IconArrowLeft, IconMic, IconSpeaker } from '../components/Icons';
 import { compareWords, type WordCheck } from '../lib/compare';
@@ -26,7 +25,8 @@ interface Props {
 /** Frases de exemplo das palavras já vistas (completa com o pacote 1 no começo). */
 function pickSentences(pool: Item[], progress: Progress): { en: string; pt: string }[] {
   const seen = pool.filter((i) => progress.cards[i.id] && i.ex && i.exPt);
-  const base = seen.length >= ROUND ? seen : [...seen, ...pack1.items.filter((i) => i.ex && i.exPt && !progress.cards[i.id]).slice(0, 30)];
+  // Poucas vistas: completa com frases ainda não vistas da própria disciplina (não do inglês).
+  const base = seen.length >= ROUND ? seen : [...seen, ...pool.filter((i) => i.ex && i.exPt && !progress.cards[i.id]).slice(0, 30)];
   return shuffle(base, Math.random)
     .slice(0, ROUND)
     .map((i) => ({ en: i.ex ?? '', pt: i.exPt ?? '' }));
