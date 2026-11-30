@@ -434,6 +434,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 aiConfig={aiConfig}
                 appearance={appearance}
                 onAppearance={onAppearance}
+                voiceSample={module.speechLang ? (module.packs[0]?.items[0]?.en ?? null) : null}
                 onAiConfig={(cfg) => {
                   saveAiConfig(cfg);
                   setAiConfig(cfg);

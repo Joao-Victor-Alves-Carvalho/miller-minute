@@ -15,10 +15,21 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // Vozes gravadas (geradas na publicação) entram no cache: funcionam offline.
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js', 'modules/*.svg', 'voices/index.json', 'voices/*/*.mp3'],
-      // Recebe as notificações push (ver public/push-sw.js).
-      workbox: { importScripts: ['push-sw.js'] },
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js', 'modules/*.svg'],
+      workbox: {
+        // Recebe as notificações push (ver public/push-sw.js).
+        importScripts: ['push-sw.js'],
+        // Vozes gravadas: fora do pacote de atualização (são ~28 MB). O app baixa aos poucos, com
+        // progresso visível (src/lib/voiceStore.ts), no cache "alexandria-voices"; daqui elas tocam offline.
+        globIgnores: ['**/voices/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /\/voices\/(en|fr|it|pt)\/[0-9a-z]+\.mp3$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'alexandria-voices', cacheableResponse: { statuses: [200] } },
+          },
+        ],
+      },
       manifest: {
         name: 'Alexandria',
         short_name: 'Alexandria',

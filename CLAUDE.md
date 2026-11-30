@@ -20,7 +20,8 @@ francês, italiano, música, livros e trabalho. Plano e métodos em `docs/PLANO.
   dia). A estrutura é a mesma; só o tema muda. Curiosidades precisam ser fatos verificáveis.
 - Vozes (ElevenLabs, modelo e IDs em `voices.config.json`): geradas na publicação por
   `scripts/voices.mjs` para tudo que o app fala (`src/lib/voiceTexts.ts`) e guardadas no branch
-  `voices` (só se gera o que falta). Vão no cache offline. A chave fica só no segredo
+  `voices` (só se gera o que falta). Ficam fora do pacote de atualização: o app baixa aos poucos
+  (`src/lib/voiceStore.ts`, cache `alexandria-voices`) com progresso na central e status em Ajustes → Vozes. A chave fica só no segredo
   `ELEVENLABS_API_KEY` do GitHub, nunca no app nem no chat. Sem áudio gravado, usa a voz do celular.
   Texto falado novo precisa entrar em `voiceTexts()`.
 

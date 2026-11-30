@@ -5,7 +5,8 @@ import { registerSW } from 'virtual:pwa-register';
 import { Root } from './Root';
 import { STORAGE_KEY } from './lib/progress';
 import { installAudioUnlock } from './lib/sfx';
-import { installVoiceUnlock, loadVoiceIndex } from './lib/speech';
+import { installVoiceUnlock } from './lib/speech';
+import { installVoiceSync } from './lib/voiceStore';
 import { applyAppearance, getAppearance } from './lib/theme';
 import './styles.css';
 
@@ -17,8 +18,9 @@ registerSW({ immediate: true });
 // Mantém os efeitos sonoros funcionando depois de pausas do sistema (voz, microfone, segundo plano).
 installAudioUnlock();
 
-// Vozes gravadas (ElevenLabs): lista dos áudios guardados no aparelho e liberação no iPhone.
-void loadVoiceIndex();
+// Vozes gravadas (ElevenLabs): guardadas no aparelho; no iPhone, o player é liberado no 1º toque.
+// Baixa as vozes que faltam (com progresso na central) e retoma quando a internet volta.
+installVoiceSync();
 installVoiceUnlock();
 
 // Pede ao navegador para não apagar o progresso salvo quando faltar espaço.

@@ -186,6 +186,10 @@ Para voltar ao tema de Miller num módulo, basta trocar `flavor` no registro dos
   ~31.400 caracteres.
 - No app (`src/lib/speech.ts`): toca o áudio gravado (guardado offline pelo service worker); sem
   áudio (cartões seus, respostas da IA), usa a voz do celular.
+- v2.3: os áudios saíram do pacote de atualização (28 MB travavam a atualização em silêncio). O app
+  baixa as vozes que faltam a cada abertura com internet, 4 de cada vez, retomando de onde parou,
+  com aviso de progresso na central. Ajustes → Vozes mostra o que está no aparelho por idioma, tem
+  "Baixar vozes agora" e "Testar voz", e diz por que uma fala usou a voz do celular.
 
 ## Próximas fases
 
