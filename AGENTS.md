@@ -1,0 +1,132 @@
+# Alexandria: guia para agentes (Claude e Codex)
+
+Este é o guia ÚNICO para qualquer agente de IA que trabalhe aqui. O Codex lê este arquivo
+automaticamente; o Claude também (via `CLAUDE.md`). Regras específicas de cada ferramenta ficam no
+fim. Como os dois trabalham juntos: `docs/COLABORACAO.md`.
+
+## O projeto
+
+**Alexandria** é a central de aprendizado pessoal do João (pt-BR). É um PWA em React 19 + Vite +
+TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho.github.io/miller-minute/
+(o repositório ainda se chama `miller-minute`). Sem backend próprio; o progresso fica no celular.
+
+- Abre numa galeria de módulos (`src/screens/Hub.tsx`). O **Miller Minute** (inglês, tema
+  Interstellar) é o módulo principal; há também francês, italiano, música, livros (As 48 Leis do
+  Poder) e trabalho (cartões que o João cria).
+- **Meta do João:** conversar com estrangeiros em qualquer lugar em ~6 meses, estudando 1h a 1h30
+  por dia, 30 a 40 min offline no metrô. Ele usa o app no celular.
+- **O que ele valoriza:** aprender jogando (viagens, tarefas, galáxia, hangar), sem metas cobrando,
+  sem placar; sons e animações; tudo funcionando offline.
+- Plano, métodos e histórico de decisões: `docs/PLANO.md`. O `README.md` é histórico antigo.
+
+## Mapa do código
+
+| Onde | O quê |
+| --- | --- |
+| `src/Root.tsx` | Central: galeria (`Hub`), salvamentos (`Saves`) e o módulo aberto (`App`) |
+| `src/App.tsx` | Motor de um módulo: telas, sessão, plano do dia, IA, relógio de estudo |
+| `src/data/modules/index.ts` | Registro dos módulos (voz, formatos permitidos, pacotes, `storageKey`, `features`, `flavor`) |
+| `src/lib/subject.ts` | Textos e regras que mudam por disciplina (rótulos, saudação, formatos) |
+| `src/lib/flavor.ts` | Tema de cada módulo (Miller nos idiomas; ensaio, leitura e foco nos outros) |
+| `src/lib/srs.ts`, `session.ts`, `modes.ts`, `choices.ts`, `exercises.ts` | Revisão espaçada (FSRS), montagem da sessão, escada de formatos, alternativas, quebra-cabeças |
+| `src/lib/voyage.ts`, `galaxy.ts`, `hangar.ts`, `medals.ts` | Jogo: tarefas da viagem, estrelas, achados, medalhas |
+| `src/lib/progress.ts` | Formato do progresso, normalização e leitura/gravação |
+| `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
+| `src/lib/speech.ts`, `voiceStore.ts`, `voiceTexts.ts`, `sfx.ts` | Vozes gravadas (ElevenLabs), download offline, efeitos sonoros |
+| `src/data/*.ts` | Conteúdo: pacotes de palavras, situações, cenas, histórias, tripulação |
+| `worker/` | Servidor da IA (Cloudflare Worker + Claude) para conversa, diário e frases |
+| `scripts/voices.mjs`, `voices.config.json` | Geração das vozes na publicação |
+
+## Comandos
+
+Node.js 22.12 ou superior.
+
+```bash
+npm ci
+npm run check   # TypeScript
+npm test        # Vitest
+npm run build   # build de produção (PWA)
+npm run dev -- --host 127.0.0.1   # ver no navegador: http://127.0.0.1:5173/
+```
+
+Nunca declare testes aprovados sem executá-los. Testes automáticos não substituem o João testando no
+celular: todo PR diz o que ele precisa conferir na tela.
+
+## Fluxo de trabalho (autorizado pelo João)
+
+1. Parta da `main` atualizada, numa branch própria: `claude/<assunto>` ou `codex/<assunto>`.
+   Uma ideia = uma branch = um PR.
+2. Antes de começar, veja os PRs abertos para não pegar o mesmo assunto (`docs/COLABORACAO.md`).
+3. Commits convencionais em português (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), staging por
+   caminhos explícitos (nunca `git add -A`).
+4. Rode `npm run check`, `npm test` e `npm run build`. Mudou o visual? Confira no navegador em tela
+   de celular (390 px).
+5. Suba a versão em `package.json` (e `package-lock.json`): `minor` para novidade, `patch` para
+   correção (mudança só de documentação não sobe versão). Se outro PR entrou antes com o mesmo número, atualize a branch e use o próximo.
+6. Abra o PR para a `main` usando o modelo (`.github/pull_request_template.md`).
+7. O João autorizou: com o CI verde, o agente pode fazer **squash merge do próprio PR** e depois
+   disparar a publicação no GitHub Pages (workflow `Deploy`, acionado à mão na `main`). Confira se
+   ela terminou com sucesso e diga ao João o que conferir. Sem permissão para isso, deixe o PR pronto
+   e avise: o outro agente ou o João mergeia e publica.
+8. Nunca faça push direto na `main`, nunca force-push na branch de outro agente, nunca pule testes.
+
+## Regras do produto
+
+### Método compartilhado entre os módulos
+- Todos os módulos rodam o MESMO motor (`src/App.tsx` e `src/lib/`). Toda ideia de aprendizado
+  entra no motor e vale para todos; só fica num módulo o que é específico da disciplina, marcado em
+  `features` no registro.
+- Diferenças de texto por disciplina ficam em `src/lib/subject.ts`; não escreva "inglês" fixo em
+  telas do motor.
+
+### Filtro de metodologia (obrigatório para toda ideia nova)
+Toda funcionalidade nova precisa servir a pelo menos um destes métodos; se não servir, proponha um
+ajuste ou diga que não recomenda:
+1. **Repetição espaçada** (FSRS): rever no momento certo, antes de esquecer.
+2. **Prática de recuperação**: puxar da memória (digitar, falar, completar) vale mais que reconhecer.
+3. **Input compreensível**: muito conteúdo um pouco acima do nível (histórias, cenas, áudio).
+4. **Produção com correção**: falar e escrever, com feedback (chamada, diário, frases).
+5. **Prática variada e intercalada**: formatos e assuntos misturados.
+
+Gamificação: recompensa só para ações que fazem aprender (esforço vale mais que clique); errar nunca
+é punido; competir só consigo mesmo; nada que incentive "passar de fase" sem aprender.
+
+### Progresso e salvamentos (não perder dados)
+- Cada módulo tem o próprio progresso no `localStorage`. A chave do inglês (`loop-english:v1`) e as
+  dos outros módulos nunca mudam.
+- Toda mudança no formato do progresso passa por `normalizeProgress` e continua lendo dados e
+  salvamentos antigos (`src/lib/saves.ts`).
+- Nunca mudar o texto em inglês (ou no idioma estudado) de um item já publicado: ele forma o id do
+  progresso. Traduções e exemplos podem ser corrigidos. Pacotes novos entram no fim das listas.
+
+### Conteúdo
+- Livros: resumos com as nossas palavras, nunca trechos copiados da obra.
+- Curiosidades (`flavor.ts`) precisam ser fatos verificáveis.
+- Tema: idiomas usam o tema de Miller (Interstellar); música, livros e trabalho têm o seu.
+
+### Vozes, efeitos e offline
+- Vozes da ElevenLabs (modelo e IDs em `voices.config.json`) são geradas SÓ pela publicação
+  (`scripts/voices.mjs`) e guardadas no branch `voices`; só se gera o que falta. Todo texto falado
+  novo precisa entrar em `voiceTexts()` (`src/lib/voiceTexts.ts`).
+- O app baixa as vozes aos poucos (cache `alexandria-voices`); sem áudio gravado, usa a voz do celular.
+- Efeitos sonoros são renderizados no aparelho (`sfx.ts`) e tocam pelo mesmo tipo de player das vozes.
+
+### Segurança e segredos
+- Nunca peça, mostre, grave ou versione chaves. Segredos ficam só no GitHub (`ELEVENLABS_API_KEY`,
+  `CLOUDFLARE_*`, `VAPID_PRIVATE_KEY`, `PUSH_SUBSCRIPTION`) ou na Cloudflare (`ANTHROPIC_API_KEY`,
+  `APP_ACCESS_CODE`). O endereço e o código da IA ficam só no aparelho do João.
+- Nunca versionar `node_modules/`, `dist/`, `.env*`, `.voices/`, `public/voices/` ou logs.
+
+### Qualidade
+- Lógica de aprendizado em `src/lib/` como funções puras com testes.
+- Acessibilidade (foco visível, teclado, rótulos, `aria-*`) e `prefers-reduced-motion` preservados.
+- Funciona offline e no celular (Android e iPhone). Modo claro e escuro (`data-theme`).
+- Evitar dependências novas; se forem necessárias, explicar no PR.
+- Conversa, código, commits, PRs e documentação em português do Brasil.
+
+## Específico de cada ferramenta
+
+- **Codex:** siga este arquivo; ao terminar uma tarefa, abra o PR (ou deixe o diff pronto) com o
+  modelo de PR. Se o ambiente não tiver internet para baixar vozes ou chamar APIs, não simule
+  resultados: diga o que ficou para a publicação ou para o Claude.
+- **Claude:** veja também `CLAUDE.md` (publicação via `gh api`, lembretes agendados).
