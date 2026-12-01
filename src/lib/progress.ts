@@ -1,5 +1,6 @@
 import type { TaskKind } from './voyage';
 import type { Item, Pack } from '../data/types';
+import { normalizeCases, type CaseProgress } from './cases';
 import type { SituationRecord } from './chat';
 import { DAY, dayKey, isMastered, startOfDay, type CardState } from './srs';
 
@@ -49,6 +50,7 @@ export interface Progress {
   situations: Record<string, SituationRecord>;
   /** Histórias lidas: quantas vezes e melhor nota (acertos nas perguntas). */
   stories: Record<string, SituationRecord>;
+  cases: Record<string, CaseProgress>;
   /** Treino de ouvido: rodadas de ditado e de shadowing concluídas. */
   ear: { dictation: number; shadowing: number };
   /** Tempo total de estudo (ms). */
@@ -120,6 +122,7 @@ export function emptyProgress(): Progress {
     history: {},
     situations: {},
     stories: {},
+    cases: {},
     ear: { dictation: 0, shadowing: 0 },
     totalMs: 0,
     bestStreak: 0,
@@ -317,6 +320,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     history: { ...parsed.history },
     situations: { ...parsed.situations },
     stories: { ...parsed.stories },
+    cases: normalizeCases(parsed.cases),
     ear: { ...base.ear, ...parsed.ear },
     totalMs: typeof parsed.totalMs === 'number' ? parsed.totalMs : 0,
     bestStreak: Math.max(parsed.bestStreak ?? 0, parsed.streak ?? 0),

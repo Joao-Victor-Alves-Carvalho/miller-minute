@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { modules, type LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
 import { isMastered } from '../lib/srs';
+import { ModuleIcon } from '../components/ModuleIcon';
 import { VoiceBanner } from '../components/VoicePanel';
 import { collectSave, daysSinceExport, hasProgress } from '../lib/saves';
 import { readLastExport } from './Saves';
@@ -78,7 +79,7 @@ export function Hub({ onOpen, onSaves }: { onOpen: (id: string) => void; onSaves
           return (
             <motion.button key={m.id} type="button" className="hub-card glass" onClick={() => onOpen(m.id)} whileTap={{ scale: 0.97 }} {...enter(2 + i)}>
               <span className="hub-top">
-                <img className="module-icon" src={`./modules/${m.id}.svg`} alt="" width={52} height={52} />
+                <ModuleIcon module={m} size={52} />
                 <span className={`hub-status ${m.status}`}>{m.status === 'ativo' ? 'Ativo' : '🚧 Em construção'}</span>
               </span>
               <span className="hub-area">
@@ -87,7 +88,7 @@ export function Hub({ onOpen, onSaves }: { onOpen: (id: string) => void; onSaves
               <strong>{m.name}</strong>
               <span className="muted">{m.tagline}</span>
               <span className="hub-meta">
-                {s.total === 0 ? 'Comece criando seus cartões' : `${s.seen} de ${s.total} vistos · ${s.mastered} dominados`}
+                {m.cases?.length ? `${m.cases.length} casos · ${s.total} cartões de revisão` : s.total === 0 ? 'Comece criando seus cartões' : `${s.seen} de ${s.total} vistos · ${s.mastered} dominados`}
               </span>
             </motion.button>
           );

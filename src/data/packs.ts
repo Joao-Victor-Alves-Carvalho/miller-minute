@@ -5,13 +5,14 @@ import { frances1 } from './modules/frances';
 import { italiano1 } from './modules/italiano';
 import { leisDoPoder } from './modules/livros';
 import { musica1 } from './modules/musica';
+import { comunicacao1, estrategia1, psicologia1 } from './modules/casos';
 import type { Item, Pack } from './types';
 
 /** Pacotes em ordem de desbloqueio. Novos pacotes entram no fim desta lista. */
 export const packs: Pack[] = [pack1, pack2, ...themes];
 
 /** Pacotes das outras disciplinas da central (ids com prefixo próprio, sem colisão). */
-const otherPacks: Pack[] = [frances1, italiano1, musica1, leisDoPoder];
+const otherPacks: Pack[] = [frances1, italiano1, musica1, leisDoPoder, estrategia1, comunicacao1, psicologia1];
 
 export const itemsById: ReadonlyMap<string, Item> = new Map(
   [...packs, ...otherPacks].flatMap((pack) => pack.items.map((item) => [item.id, item] as const)),

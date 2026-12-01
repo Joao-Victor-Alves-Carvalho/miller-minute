@@ -8,7 +8,7 @@ import { subject } from './subject';
  *
  * Uma linha é uma lista de trechos: os de posição ímpar aparecem em negrito.
  */
-export type FlavorId = 'miller' | 'musica' | 'livros' | 'trabalho';
+export type FlavorId = 'miller' | 'musica' | 'livros' | 'trabalho' | 'casos';
 export type Line = { emoji: string; parts: string[] };
 
 export interface Flavor {
@@ -150,7 +150,20 @@ const TRABALHO: Flavor = {
   },
 };
 
-const FLAVORS: Record<FlavorId, Flavor> = { miller: MILLER, musica: MUSICA, livros: LIVROS, trabalho: TRABALHO };
+const CASOS: Flavor = {
+  title: 'Tempo de prática',
+  today: (ms) => [{ emoji: '🧭', parts: ['Você dedicou ', formatStudy(ms), ' à prática hoje.'] }],
+  total: (ms) => `No total: ${formatStudy(ms)} de prática`,
+  landing: (ms) => ({ emoji: '🧭', parts: ['Nesta viagem, você praticou por ', formatStudy(ms), '.'] }),
+  progress: (ms) => ({ emoji: '🧭', parts: ['Tempo de prática: ', formatStudy(ms)] }),
+  facts: [],
+  medals: {
+    hour: { title: 'Uma hora de prática', desc: '60 minutos de estudo' },
+    tenhours: { emoji: '🧭', title: 'Explorador', desc: '10 horas de estudo' },
+  },
+};
+
+const FLAVORS: Record<FlavorId, Flavor> = { miller: MILLER, musica: MUSICA, livros: LIVROS, trabalho: TRABALHO, casos: CASOS };
 
 export function flavorOf(id: FlavorId): Flavor {
   return FLAVORS[id];
