@@ -88,7 +88,7 @@ export function Hub({ onOpen, onSaves }: { onOpen: (id: string) => void; onSaves
               <strong>{m.name}</strong>
               <span className="muted">{m.tagline}</span>
               <span className="hub-meta">
-                {m.cases?.length ? `${m.cases.length} casos · ${s.total} cartões de revisão` : s.total === 0 ? 'Comece criando seus cartões' : `${s.seen} de ${s.total} vistos · ${s.mastered} dominados`}
+                {m.caseArchive ? `${m.caseArchive.scenarios.length} casos · ${s.total} cartões de revisão` : s.total === 0 ? 'Comece criando seus cartões' : `${s.seen} de ${s.total} vistos · ${s.mastered} dominados`}
               </span>
             </motion.button>
           );

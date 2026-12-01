@@ -16,6 +16,12 @@ export interface LearningCase {
   reflection: { prompt: string; example: string };
 }
 
+export interface CaseArchive {
+  title: string;
+  intro: string;
+  scenarios: readonly LearningCase[];
+}
+
 export interface CaseProgress {
   nodeId: string;
   response?: string;

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconArrowLeft } from '../components/Icons';
-import { resumeCase, type CaseProgress, type LearningCase } from '../lib/cases';
+import { resumeCase, type CaseArchive, type CaseProgress, type LearningCase } from '../lib/cases';
 
 interface Props {
-  scenarios: readonly LearningCase[];
+  archive: CaseArchive;
   progress: Readonly<Record<string, CaseProgress>>;
   onSave: (id: string, record: CaseProgress) => void;
   onBack: () => void;
 }
 
-export function Cases({ scenarios, progress, onSave, onBack }: Props) {
+export function Cases({ archive, progress, onSave, onBack }: Props) {
   const [active, setActive] = useState<LearningCase | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const nodeId = active ? resumeCase(active, progress[active.id]).nodeId : null;
@@ -24,12 +24,12 @@ export function Cases({ scenarios, progress, onSave, onBack }: Props) {
   }
 
   return (
-    <section className="screen" aria-label={active?.title ?? 'Casos'}>
+    <section className="screen" aria-label={active?.title ?? archive.title}>
       <div className="topbar">
         <button type="button" className="icon-btn" onClick={active ? () => setActive(null) : onBack} aria-label={active ? 'Voltar aos casos' : 'Voltar ao módulo'}>
           <IconArrowLeft />
         </button>
-        <h1 className="page-title">{active?.title ?? 'Casos'}</h1>
+        <h1 className="page-title">{active?.title ?? archive.title}</h1>
       </div>
 
       {active ? (
@@ -44,7 +44,7 @@ export function Cases({ scenarios, progress, onSave, onBack }: Props) {
       ) : (
         <div className="options">
           <h2 ref={heading} tabIndex={-1} className="case-heading">Escolha um caso</h2>
-          {scenarios.map((scenario) => {
+          {archive.scenarios.map((scenario) => {
             const saved = progress[scenario.id];
             const status = saved?.completed ? 'Revisitar' : saved ? 'Continuar' : 'Abrir';
             return (

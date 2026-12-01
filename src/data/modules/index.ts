@@ -1,4 +1,4 @@
-import type { LearningCase } from '../../lib/cases';
+import type { CaseArchive } from '../../lib/cases';
 import type { Mode } from '../../lib/modes';
 import { ENGLISH, type Subject } from '../../lib/subject';
 import { packs as englishPacks } from '../packs';
@@ -43,7 +43,7 @@ export interface LearningModule extends Subject {
   /** Onde o progresso do módulo fica salvo no aparelho. */
   storageKey: string;
   packs: Pack[];
-  cases?: readonly LearningCase[];
+  caseArchive?: CaseArchive;
   features: readonly Feature[];
   /** Nome do pacote com os cartões criados por você. */
   mineTitle: string;
@@ -175,38 +175,50 @@ export const modules: LearningModule[] = [
   {
     ...CASE_MODULE,
     id: 'estrategia',
-    name: 'Estratégia e tomada de decisão',
+    name: 'Minute Bússola',
     area: 'Estratégia',
     emoji: '🧭',
-    tagline: 'Investigue pistas e decida com informação incompleta',
+    tagline: 'Trace rotas e tome decisões com mapas incompletos',
     colors: ['#164e63', '#0891b2'],
     storageKey: 'miller-hub:estrategia:v1',
     packs: [estrategia1],
-    cases: estrategiaCasos,
+    caseArchive: {
+      title: 'Despachos de navegação',
+      intro: 'Em Meridiano, o posto de navegação da Alexandria, você recebe missões com mapas incompletos. Escolha qual pista investigar e mude de rota quando a informação mudar.',
+      scenarios: estrategiaCasos,
+    },
   },
   {
     ...CASE_MODULE,
     id: 'comunicacao',
-    name: 'Comunicação e relações humanas',
+    name: 'Minute Ágora',
     area: 'Comunicação',
     emoji: '💬',
-    tagline: 'Ensaie conversas difíceis e experimente respostas',
+    tagline: 'Abra canais de diálogo e negocie entre tripulações',
     colors: ['#6d28d9', '#a855f7'],
     storageKey: 'miller-hub:comunicacao:v1',
     packs: [comunicacao1],
-    cases: comunicacaoCasos,
+    caseArchive: {
+      title: 'Canal de negociações',
+      intro: 'Em Pórtico, tripulações de várias rotas dividem o mesmo porto orbital. Ensaie conversas difíceis para esclarecer erros, negociar prazos e chegar a acordos.',
+      scenarios: comunicacaoCasos,
+    },
   },
   {
     ...CASE_MODULE,
     id: 'psicologia',
-    name: 'Psicologia e investigação',
+    name: 'Minute Prisma',
     area: 'Psicologia',
     emoji: '🔎',
-    tagline: 'Compare evidências e revise suas hipóteses',
+    tagline: 'Cruze pistas e investigue versões contraditórias',
     colors: ['#92400e', '#d97706'],
     storageKey: 'miller-hub:psicologia:v1',
     packs: [psicologia1],
-    cases: psicologiaCasos,
+    caseArchive: {
+      title: 'Arquivos de investigação',
+      intro: 'Em Paralaxe, a equipe do observatório compara registros de diferentes postos. Investigue o que aconteceu, teste suas hipóteses e descubra o que as pistas ainda deixam em aberto.',
+      scenarios: psicologiaCasos,
+    },
   },
 ];
 

@@ -1,7 +1,7 @@
 import type { LearningModule } from '../data/modules';
 
 export function ModuleIcon({ module, size }: { module: LearningModule; size: number }) {
-  if (!module.cases?.length) {
+  if (!module.caseArchive) {
     return <img className="module-icon" src={`./modules/${module.id}.svg`} alt="" width={size} height={size} />;
   }
 

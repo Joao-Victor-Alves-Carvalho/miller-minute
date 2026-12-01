@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { App } from './App';
 import { Aurora } from './components/Aurora';
 import { moduleById } from './data/modules';
@@ -17,6 +17,10 @@ export function Root() {
   const [saves, setSaves] = useState(false);
   const [appearance, setAppearance] = useState<Appearance>(() => getAppearance(STORAGE_KEY));
   const active = moduleId ? moduleById(moduleId) : undefined;
+
+  useLayoutEffect(() => {
+    if (!active) window.scrollTo(0, 0);
+  }, [active, saves]);
 
   // Claro/escuro vale para a central inteira. No "Automático", acompanha o celular.
   useEffect(() => {
