@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { minePack, setCustomItems } from './data/packs';
 import type { LearningModule } from './data/modules';
 import { setSubject } from './lib/subject';
@@ -314,6 +314,10 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
   const theme = cosmetic(progress.hangar.theme, 'theme');
   const screenKey = 'key' in screen ? `${screen.name}-${screen.key}` : screen.name;
 
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screenKey]);
+
   return (
     <>
       <Aurora mood={mood} colors={theme.colors} />
@@ -361,7 +365,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 setMood={setMood}
                 onFinish={finish}
                 onExit={goHome}
-                showScore={!module.cases?.length}
+                showScore={!module.caseArchive}
                 planet={planetOf(screen.planetId)}
                 ship={ship}
               />
@@ -374,7 +378,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 ship={ship}
                 firstLanding={screen.firstLanding}
                 sound={soundOn}
-                showScore={!module.cases?.length}
+                showScore={!module.caseArchive}
                 onDone={goHome}
               />
             )}
@@ -426,9 +430,9 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 onBack={() => setScreen(inMetro ? { name: 'metro' } : screen.from === 'crew' ? { name: 'crew' } : { name: 'stories' })}
               />
             )}
-            {screen.name === 'cases' && module.cases && (
+            {screen.name === 'cases' && module.caseArchive && (
               <Cases
-                scenarios={module.cases}
+                archive={module.caseArchive}
                 progress={progress.cases}
                 onSave={(id, record) => setProgress((p) => ({ ...p, cases: { ...p.cases, [id]: record } }))}
                 onBack={goHome}
@@ -500,6 +504,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 progress={progress}
                 unlockedIds={new Set(plan.unlocked.map((p) => p.id))}
                 seenWords={seenWords}
+                concepts={module.target === null}
                 onExplore={explorePlanet}
                 onFocus={(id) => setProgress((p) => ({ ...p, settings: { ...p.settings, focusPack: id } }))}
                 onBack={goHome}

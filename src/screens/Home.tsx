@@ -110,7 +110,7 @@ export function Home(props: Props) {
       <motion.header className="row" {...enter(0)}>
         <button type="button" className="hub-back" onClick={onHub} aria-label="Voltar para a central de aprendizado">
           <ModuleIcon module={module} size={44} />
-          <span aria-hidden="true">‹</span>
+          <span className="hub-back-chevron" aria-hidden="true">‹</span>
         </button>
         {module.id === 'ingles' ? (
           <h1 className="logo">
@@ -118,7 +118,7 @@ export function Home(props: Props) {
           </h1>
         ) : (
           <h1 className="logo">
-            {module.area.toLowerCase()}<span>.</span>
+            {module.caseArchive ? module.name : module.area.toLowerCase()}<span>.</span>
           </h1>
         )}
         <span className="spacer" />
@@ -132,10 +132,13 @@ export function Home(props: Props) {
         </button>
       </motion.header>
 
-      {!!module.cases?.length && (
-        <button type="button" className="btn btn-primary btn-block" onClick={() => onNavigate('cases')}>
-          Abrir casos
-        </button>
+      {module.caseArchive && (
+        <div className="settings-card glass">
+          <p className="case-briefing">{module.caseArchive.intro}</p>
+          <button type="button" className="btn btn-primary btn-block" onClick={() => onNavigate('cases')}>
+            {module.caseArchive.title}
+          </button>
+        </div>
       )}
 
       <motion.div className="hero glass" {...enter(1)}>

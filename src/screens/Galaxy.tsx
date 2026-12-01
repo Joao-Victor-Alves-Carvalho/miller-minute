@@ -11,6 +11,7 @@ interface Props {
   progress: Progress;
   unlockedIds: ReadonlySet<string>;
   seenWords: number;
+  concepts: boolean;
   /** Viaja para o planeta: reacende as estrelas apagando e descobre palavras novas de lá. */
   onExplore: (packId: string) => void;
   onFocus: (packId: string | null) => void;
@@ -21,10 +22,11 @@ interface Props {
  * Mapa da galáxia: cada pacote é um planeta e cada palavra, uma estrela.
  * Estrela apagando = palavra pedindo revisão (a repetição espaçada por baixo do jogo).
  */
-export function Galaxy({ packs, progress, unlockedIds, seenWords, onExplore, onFocus, onBack }: Props) {
+export function Galaxy({ packs, progress, unlockedIds, seenWords, concepts, onExplore, onFocus, onBack }: Props) {
   const now = Date.now();
   const core = packs.filter((p) => p.kind === 'core');
   const focus = progress.settings.focusPack;
+  const items = concepts ? 'conceitos' : 'palavras';
 
   return (
     <section className="screen" aria-label="Galáxia">
@@ -35,7 +37,7 @@ export function Galaxy({ packs, progress, unlockedIds, seenWords, onExplore, onF
         <h1 className="page-title">Galáxia</h1>
       </div>
       <p className="muted" style={{ margin: 0 }}>
-        Cada planeta guarda palavras, e cada palavra é uma estrela. Estrelas piscando fraquinho estão apagando: uma viagem até lá acende de novo.
+        Cada planeta guarda {items}. Estrelas piscando fraquinho estão apagando: uma viagem até lá acende de novo.
       </p>
 
       {packs.map((pack, i) => {
@@ -46,7 +48,7 @@ export function Galaxy({ packs, progress, unlockedIds, seenWords, onExplore, onF
         const prev = core[core.indexOf(pack) - 1];
         const lockMsg =
           pack.kind === 'theme'
-            ? `Sinal aparece com ${THEME_UNLOCK_SEEN} palavras descobertas (faltam ${Math.max(0, THEME_UNLOCK_SEEN - seenWords)}).`
+            ? `Sinal aparece com ${THEME_UNLOCK_SEEN} ${items} ${concepts ? 'descobertos' : 'descobertas'} (faltam ${Math.max(0, THEME_UNLOCK_SEEN - seenWords)}).`
             : `Sinal aparece quando ${Math.round(UNLOCK_RATIO * 100)}% do planeta anterior estiver descoberto (agora: ${Math.round((prev ? seenRatio(prev, progress.cards) : 1) * 100)}%).`;
         const focused = focus === pack.id;
         return (
@@ -84,7 +86,7 @@ export function Galaxy({ packs, progress, unlockedIds, seenWords, onExplore, onF
                 )}
                 {sky.unseen > 0 && (
                   <button type="button" className={`focus-btn${focused ? ' on' : ''}`} onClick={() => onFocus(focused ? null : pack.id)} aria-pressed={focused}>
-                    {focused ? `🎯 Rota fixada: as descobertas vêm de ${planet.name} · tocar para soltar` : `Fixar rota: descobrir palavras de ${planet.name}`}
+                    {focused ? `🎯 Rota fixada: as descobertas vêm de ${planet.name} · tocar para soltar` : `Fixar rota: descobrir ${items} de ${planet.name}`}
                   </button>
                 )}
               </>

@@ -42,7 +42,7 @@ function caso(
 export const estrategiaCasos: LearningCase[] = [
   caso(
     'relatorio-duplicado', 'O relatório duplicado', 'Decidir com informação incompleta',
-    'Uma colega recebeu duas cópias do relatório enviado pela sua automação. A próxima execução está marcada para daqui a dois minutos. Você ainda só tem esse relato.',
+    'Em Meridiano, uma colega recebeu duas cópias do relatório enviado pela sua automação. A próxima execução está marcada para daqui a dois minutos. Você ainda só tem esse relato.',
     'Qual é seu primeiro passo?',
     [
       {
@@ -69,7 +69,7 @@ export const estrategiaCasos: LearningCase[] = [
   ),
   caso(
     'fila-de-pedidos', 'A fila continua crescendo', 'Investigar o gargalo antes de agir',
-    'Sua equipe recebe 24 pedidos por dia e conclui 18. Um colega sugere que todos trabalhem mais uma hora. Outro quer automatizar o cadastro.',
+    'Na central de suprimentos de Meridiano, sua equipe recebe 24 pedidos por dia e conclui 18. Um colega sugere que todos trabalhem mais uma hora. Outro quer automatizar o cadastro.',
     'O que você observa primeiro?',
     [
       {
@@ -96,7 +96,7 @@ export const estrategiaCasos: LearningCase[] = [
   ),
   caso(
     'dois-projetos', 'Dois projetos, uma semana', 'Custo de oportunidade e testes reversíveis',
-    'Você tem seis horas livres. Pode investigar uma integração para uma ferramenta de trabalho ou experimentar uma nova cena para um projeto criativo. Os dois caminhos parecem promissores.',
+    'Antes da próxima partida de Meridiano, você tem seis horas livres. Pode testar uma integração para o posto ou ensaiar uma cena para a noite de histórias da tripulação. Os dois caminhos parecem promissores.',
     'Que incerteza você quer esclarecer primeiro?',
     [
       {
@@ -126,7 +126,7 @@ export const estrategiaCasos: LearningCase[] = [
 export const comunicacaoCasos: LearningCase[] = [
   caso(
     'cinco-minutos', 'A conversa de cinco minutos', 'Explicar um erro e propor um próximo passo',
-    'Seu gestor pergunta por que uma planilha antiga foi usada numa entrega. Você aprovou o envio, mas ainda está verificando como a versão antiga chegou à pasta. Ele tem cinco minutos.',
+    'No cais de Pórtico, seu gestor pergunta por que uma planilha antiga foi usada numa entrega. Você aprovou o envio, mas ainda está verificando como a versão antiga chegou à pasta. Ele tem cinco minutos.',
     'Como você abre a conversa?',
     [
       {
@@ -153,7 +153,7 @@ export const comunicacaoCasos: LearningCase[] = [
   ),
   caso(
     'proposta-com-resistencia', 'A proposta que encontrou resistência', 'Fazer perguntas e construir um teste em conjunto',
-    'Você propõe automatizar a triagem. Uma colega responde: “Isso vai sobrar para mim quando der errado”. O grupo espera sua reação.',
+    'Na mesa de operações de Pórtico, você propõe automatizar a triagem dos pedidos de atracação. Uma colega responde: “Isso vai sobrar para mim quando der errado”. O grupo espera sua reação.',
     'Qual é sua primeira fala?',
     [
       {
@@ -180,7 +180,7 @@ export const comunicacaoCasos: LearningCase[] = [
   ),
   caso(
     'prazo-e-limite', 'Um pedido para hoje', 'Negociar prioridade sem assumir tudo',
-    'Uma colega pede um relatório para hoje. Você pode fazer um resumo em 30 minutos, mas a versão completa atrasaria outra entrega já combinada.',
+    'Em Pórtico, uma colega pede um relatório para a reunião das tripulações. Você pode fazer um resumo em 30 minutos, mas a versão completa atrasaria outra entrega já combinada.',
     'Como você responde primeiro?',
     [
       {
@@ -210,7 +210,7 @@ export const comunicacaoCasos: LearningCase[] = [
 export const psicologiaCasos: LearningCase[] = [
   caso(
     'silencio-na-reuniao', 'O silêncio na reunião', 'Comparar interpretações de um mesmo comportamento',
-    'Após ouvir uma objeção, Nina fica em silêncio e olha para o notebook. Um colega diz que ela se irritou. Outro diz que ela estava procurando um dado.',
+    'Numa reunião em Paralaxe, após ouvir uma objeção, Nina fica em silêncio e olha para o notebook. Um colega diz que ela se irritou. Outro diz que ela estava procurando um dado.',
     'Que informação você procura?',
     [
       {
@@ -237,7 +237,7 @@ export const psicologiaCasos: LearningCase[] = [
   ),
   caso(
     'arquivo-da-biblioteca', 'O arquivo da biblioteca', 'Buscar evidência que possa contrariar a hipótese',
-    'Uma biblioteca fictícia perdeu um arquivo digital após a chegada de uma estagiária. Um voluntário lembra que ela usou o computador naquela tarde e suspeita que o apagou.',
+    'A biblioteca do observatório de Paralaxe perdeu um arquivo digital após a chegada de uma estagiária. Um voluntário lembra que ela usou o computador naquela tarde e suspeita que o apagou.',
     'Qual pista você pede primeiro?',
     [
       {
@@ -264,7 +264,7 @@ export const psicologiaCasos: LearningCase[] = [
   ),
   caso(
     'o-aviso-na-parede', 'O aviso na parede', 'Distinguir correlação de causalidade',
-    'Uma oficina cola um aviso de boas práticas e os erros caem na mesma semana. Ao mesmo tempo, muda o horário e entram pedidos mais simples.',
+    'A oficina de Paralaxe cola um aviso de boas práticas e os erros caem na mesma semana. Ao mesmo tempo, muda o horário e entram pedidos mais simples.',
     'O que você verifica para entender a melhora?',
     [
       {
@@ -301,7 +301,7 @@ function conceitos(id: string, title: string, pairs: readonly [string, string][]
   };
 }
 
-export const estrategia1 = conceitos('est1', 'Decisões sob incerteza', [
+export const estrategia1 = conceitos('est1', 'Cartas de decisão', [
   ['Fato observado', 'Registro que você consegue verificar em uma fonte'],
   ['Hipótese testável', 'Explicação que pode enfraquecer se aparecer uma pista contrária'],
   ['Decisão reversível', 'Escolha cujo efeito pode ser desfeito a um custo aceitável'],
@@ -310,7 +310,7 @@ export const estrategia1 = conceitos('est1', 'Decisões sob incerteza', [
   ['Critério de parada', 'Condição definida para encerrar a investigação e agir'],
 ]);
 
-export const comunicacao1 = conceitos('com1', 'Conversas que avançam', [
+export const comunicacao1 = conceitos('com1', 'Protocolos de diálogo', [
   ['Pergunta aberta', 'Convite para a pessoa explicar sua visão com as próprias palavras'],
   ['Escuta reflexiva', 'Resumo provisório da fala do outro, seguido de um pedido de confirmação'],
   ['Responsabilidade delimitada', 'Reconhecer sua ação e explicar qual parte da causa ainda está em apuração'],
@@ -319,7 +319,7 @@ export const comunicacao1 = conceitos('com1', 'Conversas que avançam', [
   ['Compromisso verificável', 'Acordo com ação, responsável e momento de retorno definidos'],
 ]);
 
-export const psicologia1 = conceitos('psi1', 'Evidência e interpretação', [
+export const psicologia1 = conceitos('psi1', 'Caderno de pistas', [
   ['Viés de confirmação', 'Tendência a buscar ou valorizar mais as evidências favoráveis à hipótese inicial'],
   ['Hipótese alternativa', 'Outra explicação plausível para a mesma observação'],
   ['Erro de atribuição', 'Superestimar traços pessoais ao explicar uma ação e subestimar a situação'],

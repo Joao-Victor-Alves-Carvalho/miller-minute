@@ -27,6 +27,9 @@ const PLANETS: Record<string, Planet> = {
   it1: { id: 'it1', name: 'Vesúvia', emoji: '🍝', tagline: 'Praças, cafés e as primeiras frases em italiano', colors: ['#22c55e', '#ef4444'] },
   mu1: { id: 'mu1', name: 'Harmonia', emoji: '🎼', tagline: 'Onde as notas viram música', colors: ['#f59e0b', '#a855f7'] },
   lv48: { id: 'lv48', name: 'Corte', emoji: '♟️', tagline: 'Intrigas, estratégia e as leis do poder', colors: ['#b45309', '#1e3a8a'] },
+  est1: { id: 'est1', name: 'Meridiano', emoji: '🧭', tagline: 'Posto de navegação da Alexandria, onde cada nova pista pode mudar a rota', colors: ['#164e63', '#0891b2'] },
+  com1: { id: 'com1', name: 'Pórtico', emoji: '💬', tagline: 'Porto orbital onde tripulações se escutam e negociam acordos', colors: ['#6d28d9', '#a855f7'] },
+  psi1: { id: 'psi1', name: 'Paralaxe', emoji: '🔎', tagline: 'Observatório que cruza relatos e registros de toda a rede', colors: ['#92400e', '#d97706'] },
   mine: { id: 'mine', name: 'Eco', emoji: '🪞', tagline: 'Feito das suas próprias frases', colors: ['#ffc94d', '#22d3ee'] },
 };
 

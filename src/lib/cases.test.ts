@@ -9,8 +9,8 @@ const modules = ['estrategia', 'comunicacao', 'psicologia'].map((id) => moduleBy
 describe('casos interativos', () => {
   it('cada módulo tem três casos e cada escolha chega a um desfecho próprio', () => {
     for (const module of modules) {
-      expect(module.cases).toHaveLength(3);
-      for (const scenario of module.cases!) {
+      expect(module.caseArchive?.scenarios).toHaveLength(3);
+      for (const scenario of module.caseArchive!.scenarios) {
         const visited = new Set<string>();
         const visit = (nodeId: string) => {
           expect(Object.hasOwn(scenario.nodes, nodeId), nodeId).toBe(true);
@@ -32,7 +32,7 @@ describe('casos interativos', () => {
 
   it('inclui no backup o progresso de quem só praticou casos e restaura a resposta', () => {
     const module = modules[0]!;
-    const scenario = module.cases![0]!;
+    const scenario = module.caseArchive!.scenarios[0]!;
     const nodeId = 'pista-0-fim-0';
     const record = { nodeId, response: 'Eu testaria com dados fictícios.' };
     const older = normalizeProgress({});

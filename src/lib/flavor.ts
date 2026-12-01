@@ -151,7 +151,7 @@ const TRABALHO: Flavor = {
 };
 
 const CASOS: Flavor = {
-  title: 'Tempo de prática',
+  title: 'Tempo em missão',
   today: (ms) => [{ emoji: '🧭', parts: ['Você dedicou ', formatStudy(ms), ' à prática hoje.'] }],
   total: (ms) => `No total: ${formatStudy(ms)} de prática`,
   landing: (ms) => ({ emoji: '🧭', parts: ['Nesta viagem, você praticou por ', formatStudy(ms), '.'] }),

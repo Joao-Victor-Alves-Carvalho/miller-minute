@@ -3080,7 +3080,7 @@ input:focus-visible {
   border-radius: 12px;
 }
 
-.hub-back > span {
+.hub-back-chevron {
   position: absolute;
   left: -6px;
   top: 50%;
@@ -3267,6 +3267,7 @@ input:focus-visible {
   font-size: 23px;
 }
 
+.case-briefing,
 .case-heading,
 .case-step p {
   margin: 0;
