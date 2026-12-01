@@ -131,20 +131,36 @@ describe('hangar', () => {
 });
 
 describe('diário da tripulação', () => {
-  it('8 capítulos em ordem, com tradução e 3 perguntas com uma certa', () => {
-    expect(crewChapters).toHaveLength(8);
+  it('14 capítulos em ordem, com tradução e 3 perguntas com uma certa', () => {
+    expect(crewChapters).toHaveLength(14);
     const unlocks = crewChapters.map((c) => c.unlockAt);
     expect([...unlocks].sort((a, b) => a - b)).toEqual(unlocks);
-    for (const c of crewChapters) {
+    for (const [i, c] of crewChapters.entries()) {
+      expect(c.id).toBe(`crew-${i + 1}`);
       expect(c.sentences.every((s) => s.en && s.pt)).toBe(true);
       expect(c.questions).toHaveLength(3);
       for (const q of c.questions) expect(q.options.filter((o) => o.ok)).toHaveLength(1);
     }
   });
 
+  it('capítulos novos têm de 8 a 10 frases e citam o texto nas explicações', () => {
+    for (const chapter of crewChapters.slice(8)) {
+      expect(chapter.sentences.length).toBeGreaterThanOrEqual(8);
+      expect(chapter.sentences.length).toBeLessThanOrEqual(10);
+      for (const question of chapter.questions) {
+        expect(chapter.sentences.some((sentence) => question.why.includes(`"${sentence.en}"`))).toBe(true);
+      }
+    }
+  });
+
   it('capítulos liberam com as viagens', () => {
     expect(crewOpen(0)).toHaveLength(1);
     expect(crewOpen(4)).toHaveLength(3);
-    expect(crewOpen(100)).toHaveLength(8);
+    expect(crewOpen(23)).toHaveLength(8);
+    for (const [i, trips] of [27, 31, 35, 40, 45, 50].entries()) {
+      expect(crewOpen(trips - 1)).toHaveLength(8 + i);
+      expect(crewOpen(trips)).toHaveLength(9 + i);
+    }
+    expect(crewOpen(100)).toHaveLength(14);
   });
 });

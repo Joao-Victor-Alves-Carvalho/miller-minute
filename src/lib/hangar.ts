@@ -50,7 +50,7 @@ export const cosmetics: Cosmetic[] = [
   { id: 'verde', kind: 'theme', name: 'Aurora verde', emoji: '🟢', hint: 'Viaje bastante', colors: ['#34d399', '#22d3ee', '#a3e635'], found: (p) => p.voyage.trips >= 10 },
   { id: 'eclipse', kind: 'theme', name: 'Eclipse', emoji: '🌘', hint: 'Treine muito o ouvido', colors: ['#f59e0b', '#ef4444', '#6d28d9'], found: (p) => p.ear.dictation + p.ear.shadowing >= 10 },
   { id: 'oceano', kind: 'theme', name: 'Oceano de Miller', emoji: '🌊', hint: 'Passe uma hora a bordo', colors: ['#0ea5e9', '#14b8a6', '#1e40af'], found: (p) => p.totalMs >= 60 * 60_000 },
-  { id: 'sol', kind: 'theme', name: 'Sol dourado', emoji: '☀️', hint: 'Chegue ao fim do diário da tripulação', colors: ['#facc15', '#fb923c', '#f472b6'], found: (p) => !!p.stories['crew-8'] },
+  { id: 'sol', kind: 'theme', name: 'Sol dourado', emoji: '☀️', hint: 'Conclua o capítulo 8 do diário da tripulação', colors: ['#facc15', '#fb923c', '#f472b6'], found: (p) => !!p.stories['crew-8'] },
 ];
 
 export function cosmetic(id: string, kind: CosmeticKind): Cosmetic {
