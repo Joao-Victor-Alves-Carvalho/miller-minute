@@ -133,6 +133,15 @@ Gamificação: recompensa só para ações que fazem aprender (esforço vale mai
 - Curiosidades (`flavor.ts`) precisam ser fatos verificáveis.
 - Tema: idiomas usam o tema de Miller (Interstellar); música, livros e trabalho têm o seu.
 
+### Recursos em teste (beta)
+- **Técnicas de memória** (`src/lib/memory.ts`, tela `src/screens/Memory.tsx`): palácio da memória,
+  ganchos para palavras teimosas (3+ erros) e salas de gênero (francês e italiano). Valem para todos
+  os módulos. São reforço para criar a primeira lembrança; a revisão espaçada continua sendo o centro.
+- **Para tirar do app:** `MEMORY_BETA_AVAILABLE = false` em `src/lib/beta.ts` (some de todas as
+  telas; os dados `anchors` e `palace` do progresso ficam guardados). O João também pode desligar em
+  Ajustes → Recursos em teste.
+- Recurso beta novo segue o mesmo padrão: um interruptor em `beta.ts`, dados opcionais no progresso.
+
 ### Vozes, efeitos e offline
 - Vozes da ElevenLabs (modelo e IDs em `voices.config.json`) são geradas SÓ pela publicação
   (`scripts/voices.mjs`) e guardadas no branch `voices`; só se gera o que falta. Todo texto falado

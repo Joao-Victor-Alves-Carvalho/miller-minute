@@ -36,6 +36,11 @@ import { MAX_RETRIES_PER_ITEM, scheduleRetry, type Step } from '../lib/session';
 import { playCorrect, playLaunch, playTask, playWrong } from '../lib/sfx';
 import { canSpeak, speak, vibrate } from '../lib/speech';
 import { inTarget, labelFor } from '../lib/subject';
+import { memoryEnabled } from '../lib/beta';
+import { GENDER_ROOM, genderLang, genderOf, needsAnchor } from '../lib/memory';
+import { setAnchor } from '../lib/progress';
+import { subject } from '../lib/subject';
+import { AnchorEditor } from './Memory';
 import { autoRate, grade, newCard, previewDays, type CardState, type Rate } from '../lib/srs';
 
 export interface Summary {
@@ -91,6 +96,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
   const [title, setTitle] = useState('');
   const [listening, setListening] = useState(false);
   const [micMsg, setMicMsg] = useState<string | null>(null);
+  const [showAnchor, setShowAnchor] = useState(false);
   // Monte a frase: índices dos blocos escolhidos, na ordem.
   const [built, setBuilt] = useState<number[]>([]);
   const stats = useRef<Omit<Summary, 'tasks'>>({ answered: 0, correct: 0, bestCombo: 0, newLearned: 0 });
@@ -210,6 +216,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
     setOutcome(null);
     setTyped('');
     setBuilt([]);
+    setShowAnchor(false);
     if (index + 1 >= queue.length) finish();
     else setIndex(index + 1);
   }, [finish, index, queue.length, setMood]);
@@ -369,6 +376,12 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
   }, [advance, answer, choices, continueIntro, item, mode, outcome, step, briefed, showTasks]);
 
   if (!step || !item) return null;
+
+  // Técnicas de memória (beta): gênero em francês/italiano e ganchos para palavras teimosas.
+  const memoryOn = memoryEnabled();
+  const gender = memoryOn ? genderOf(item, genderLang(subject().speechLang)) : null;
+  const anchor = memoryOn ? progress.anchors[item.id] : undefined;
+  const askAnchor = memoryOn && outcome !== null && !outcome.correct && needsAnchor(progress.cards[item.id], anchor);
 
   const expected = item[answerField(mode)];
   const preview = outcome?.correct && graded.current ? previewDays(graded.current.before, graded.current.at) : null;
@@ -745,6 +758,11 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
                 {audioOn && <SpeakButton text={item.en} />}
               </div>
               <p className="translation">{item.pt}</p>
+              {memoryOn && gender && (
+                <p className="tip gender-tip">
+                  {GENDER_ROOM[gender].emoji} {GENDER_ROOM[gender].label}: imagine "{item.en}" na {GENDER_ROOM[gender].room.toLowerCase()}.
+                </p>
+              )}
               {item.ex && (
                 <div className="example">
                   <div style={{ flex: 1 }}>
@@ -857,6 +875,28 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
                     <p className="pt">{item.exPt}</p>
                   </div>
                   {audioOn && <SpeakButton text={item.ex} size="small" />}
+                </div>
+              )}
+              {memoryOn && (gender || anchor || askAnchor) && (
+                <div className="memory-hint">
+                  {gender && (
+                    <p style={{ margin: 0 }}>
+                      {GENDER_ROOM[gender].emoji} <strong>{GENDER_ROOM[gender].label}</strong> · {GENDER_ROOM[gender].room}
+                    </p>
+                  )}
+                  {anchor && (
+                    <p style={{ margin: 0 }}>
+                      🪝 <strong>Seu gancho:</strong> {anchor.text}
+                    </p>
+                  )}
+                  {askAnchor &&
+                    (showAnchor ? (
+                      <AnchorEditor item={item} value="" onSave={(text) => updateProgress((p) => setAnchor(p, item.id, text, Date.now()))} />
+                    ) : (
+                      <button type="button" className="link-btn" onClick={() => setShowAnchor(true)}>
+                        🪝 Essa palavra é teimosa: criar um gancho
+                      </button>
+                    ))}
                 </div>
               )}
               <button type="button" className={`btn btn-block ${outcome.correct ? 'btn-good' : 'btn-bad'}`} onClick={advance} autoFocus>

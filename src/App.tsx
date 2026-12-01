@@ -5,6 +5,7 @@ import type { LearningModule } from './data/modules';
 import { setSubject } from './lib/subject';
 import { takeSnapshot } from './lib/saves';
 import { Cards } from './screens/Cards';
+import { Memory } from './screens/Memory';
 import { scenes } from './data/scenes';
 import { situations } from './data/situations';
 import { stories } from './data/stories';
@@ -76,6 +77,7 @@ type Screen =
   | { name: 'hangar' }
   | { name: 'crew' }
   | { name: 'cards' }
+  | { name: 'memory' }
   | { name: 'cases' }
   | { name: 'ear' }
   | { name: 'progress' }
@@ -85,7 +87,7 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
 const STUDY_SCREENS = new Set<Screen['name']>(['cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
@@ -507,6 +509,15 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 concepts={module.target === null}
                 onExplore={explorePlanet}
                 onFocus={(id) => setProgress((p) => ({ ...p, settings: { ...p.settings, focusPack: id } }))}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'memory' && (
+              <Memory
+                module={module}
+                progress={progress}
+                packs={allPacks.filter((p) => p.items.length > 0)}
+                setProgress={setProgress}
                 onBack={goHome}
               />
             )}
