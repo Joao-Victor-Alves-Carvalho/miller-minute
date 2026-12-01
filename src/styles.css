@@ -1,4 +1,5 @@
 :root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
   --bg: #07070d;
   --surface: rgb(var(--fg-rgb) / 0.055);
   --surface-strong: rgb(var(--fg-rgb) / 0.09);
@@ -177,7 +178,7 @@ input:focus-visible {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: max(16px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  padding: calc(var(--safe-area-top) + 16px) 18px max(18px, env(safe-area-inset-bottom));
 }
 
 .screen {
@@ -1181,7 +1182,7 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  padding: calc(var(--safe-area-top) + 12px) 14px 12px;
   background: rgba(16, 14, 32, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1798,7 +1799,7 @@ input:focus-visible {
 /* Aviso de medalha */
 .toast-wrap {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top));
+  top: calc(var(--safe-area-top) + 12px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -2795,7 +2796,7 @@ input:focus-visible {
 .task-toast {
   position: fixed;
   left: 50%;
-  top: 76px;
+  top: calc(var(--safe-area-top) + 76px);
   z-index: 30;
   transform: translateX(-50%);
   padding: 10px 16px;
