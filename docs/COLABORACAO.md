@@ -85,6 +85,5 @@ daqui no mesmo PR.
 | Cenas do dia a dia em inglês acima do nível | Input compreensível | Não | Codex (conteúdo em lote) |
 | Música: treino de ouvido (intervalos e acordes gerados no aparelho) | Recuperação | Não | Codex |
 | Livros: leis 13 a 48 em resumos próprios; próximo livro escolhido pelo João | Repetição espaçada | Próximo livro | Codex |
-| Francês e italiano: próximos pacotes de palavras | Repetição espaçada | Não | Codex |
 | Trabalho: transformar trecho de manual em cartões com IA | Recuperação | Depende da IA ativa | Qualquer um |
 | Cópia automática do progresso na nuvem (usando o servidor da IA) | Proteção dos dados | Depende da IA ativa | Claude |

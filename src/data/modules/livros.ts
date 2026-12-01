@@ -27,3 +27,26 @@ export const leisDoPoder: Pack = {
   kind: 'core',
   items: rowsToItems('lv48', rows),
 };
+
+// Jack Schafer e Marvin Karlins. Ensinamentos reescritos e aplicações originais.
+// Edição brasileira: https://books.apple.com/br/book/manual-de-persuas%C3%A3o-do-fbi/id988652026
+export const manualPersuasaoFbi: Pack = {
+  id: 'lvfbi',
+  title: 'Manual de Persuasão do FBI',
+  subtitle: 'Jack Schafer e Marvin Karlins · vínculo, escuta e comunicação',
+  kind: 'standalone',
+  items: rowsToItems('lvfbi', [
+    ['Fórmula da amizade', 'Quatro fatores favorecem o vínculo: proximidade, frequência, duração e intensidade', 'frase'],
+    ['Proximidade', 'Compartilhar um ambiente cria oportunidades de conversar e se conhecer', 'frase'],
+    ['Frequência de contato', 'Deixe o convívio crescer com interações breves que podem voltar a acontecer naturalmente', 'frase'],
+    ['Duração do contato', 'O tempo que passam juntos dá espaço para a conversa ir além do primeiro cumprimento', 'frase'],
+    ['Intensidade da interação', 'Uma atividade que importa para ambos tende a marcar mais do que um encontro automático', 'frase'],
+    ['Deixe a pessoa falar de si', 'Pergunte sobre algo que ela valoriza e escute antes de trazer sua própria história', 'frase'],
+    ['Declaração empática', 'Alguém diz que refez a tarefa. Reconheça o efeito com “Parece que refazer tudo tomou sua manhã”', 'frase'],
+    ['Procure um interesse em comum', 'Use um assunto de interesse mútuo para começar uma conversa que faça sentido para os dois', 'frase'],
+    ['Convite pequeno para conversar', 'Num ambiente novo, experimente cumprimentar e deixe a outra pessoa decidir se quer continuar', 'frase'],
+    ['Atenção à linguagem corporal', 'Use postura receptiva e espaço confortável para facilitar a aproximação', 'frase'],
+    ['Sinais de desconforto', 'Se a pessoa recua ou encurta as respostas, dê espaço e observe o contexto antes de interpretar', 'frase'],
+    ['Vínculo ao longo do tempo', 'Volte a um assunto que a pessoa contou, com curiosidade genuína e espaço para ela mudar de tema', 'frase'],
+  ]),
+};

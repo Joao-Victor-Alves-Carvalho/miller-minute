@@ -157,7 +157,7 @@ export function seenRatio(pack: Pack, cards: Readonly<Record<string, CardState>>
 /**
  * Pacotes liberados: o primeiro principal sempre; cada principal seguinte quando 80% do
  * anterior já foi VISTO (as revisões continuam pelo FSRS, sem travar as palavras novas).
- * Os temáticos liberam com 60 palavras vistas.
+ * Pacotes independentes ficam abertos e os temáticos liberam com 60 palavras vistas.
  */
 export function unlockedPacks(packs: readonly Pack[], cards: Readonly<Record<string, CardState>>): Pack[] {
   const out: Pack[] = [];
@@ -167,6 +167,7 @@ export function unlockedPacks(packs: readonly Pack[], cards: Readonly<Record<str
     out.push(pack);
     open = seenRatio(pack, cards) >= UNLOCK_RATIO;
   }
+  out.push(...packs.filter((p) => p.kind === 'standalone'));
   if (Object.keys(cards).length >= THEME_UNLOCK_SEEN) out.push(...packs.filter((p) => p.kind === 'theme'));
   // "Minhas frases" fica sempre liberado quando tiver itens.
   out.push(...packs.filter((p) => p.kind === 'mine' && p.items.length > 0));

@@ -218,7 +218,9 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
   /** Viagem a um planeta da galáxia: reacende as estrelas apagando e descobre palavras de lá. */
   const explorePlanet = (packId: string) => {
     const due = plan.due.filter((i) => i.id.startsWith(`${packId}:`));
-    const fresh = plan.unseen.filter((i) => i.id.startsWith(`${packId}:`)).slice(0, Math.min(plan.newCount, DEFAULT_SESSION.maxNew));
+    const independentPack = allPacks.some((pack) => pack.id === packId && pack.kind === 'standalone');
+    const limit = independentPack ? DEFAULT_SESSION.maxNew : Math.min(plan.newCount, DEFAULT_SESSION.maxNew);
+    const fresh = plan.unseen.filter((i) => i.id.startsWith(`${packId}:`)).slice(0, limit);
     if (due.length + fresh.length === 0) {
       // Sem novas liberadas hoje: treina as palavras que já conhece de lá.
       const known = plan.pool.filter((i) => i.id.startsWith(`${packId}:`) && progress.cards[i.id]);

@@ -25,9 +25,9 @@ export interface Pack {
   id: string;
   title: string;
   subtitle: string;
-  /** core: sequência principal (libera com 80% do anterior); theme: temático (libera com palavras vistas). */
+  /** core: sequência principal; standalone: aberto desde o início; theme: libera com palavras vistas. */
   /** mine: frases suas, criadas a partir das conversas, do diário e das frases capturadas. */
-  kind: 'core' | 'theme' | 'mine';
+  kind: 'core' | 'standalone' | 'theme' | 'mine';
   items: Item[];
 }
 

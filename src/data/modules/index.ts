@@ -3,9 +3,9 @@ import type { Mode } from '../../lib/modes';
 import { ENGLISH, type Subject } from '../../lib/subject';
 import { packs as englishPacks } from '../packs';
 import type { Pack } from '../types';
-import { frances1 } from './frances';
-import { italiano1 } from './italiano';
-import { leisDoPoder } from './livros';
+import { frances1, frances2 } from './frances';
+import { italiano1, italiano2 } from './italiano';
+import { leisDoPoder, manualPersuasaoFbi } from './livros';
 import { musica1 } from './musica';
 import { comunicacao1, comunicacaoCasos, estrategia1, estrategiaCasos, psicologia1, psicologiaCasos } from './casos';
 
@@ -92,7 +92,7 @@ export const modules: LearningModule[] = [
     greeting: ['Bonjour', 'Bon après-midi', 'Bonsoir'],
     modes: null,
     flavor: 'miller',
-    packs: [frances1],
+    packs: [frances1, frances2],
     features: [...CORE, 'ear'],
     mineTitle: 'Minhas frases',
   },
@@ -110,7 +110,7 @@ export const modules: LearningModule[] = [
     greeting: ['Buongiorno', 'Buon pomeriggio', 'Buonasera'],
     modes: null,
     flavor: 'miller',
-    packs: [italiano1],
+    packs: [italiano1, italiano2],
     features: [...CORE, 'ear'],
     mineTitle: 'Minhas frases',
   },
@@ -138,7 +138,7 @@ export const modules: LearningModule[] = [
     name: 'Minute Biblioteca',
     area: 'Livros',
     emoji: '📚',
-    tagline: 'Conceitos de livros, começando por As 48 Leis do Poder',
+    tagline: 'Ideias de livros sobre poder, persuasão e comunicação',
     status: 'construcao',
     colors: ['#b45309', '#1e3a8a'],
     storageKey: 'miller-hub:livros:v1',
@@ -149,7 +149,7 @@ export const modules: LearningModule[] = [
     // Leis são frases longas: escolher (nos dois sentidos) em vez de digitar.
     modes: ['en-pt-choice', 'pt-en-choice'],
     flavor: 'livros',
-    packs: [leisDoPoder],
+    packs: [leisDoPoder, manualPersuasaoFbi],
     features: CORE,
     mineTitle: 'Meus cartões',
   },
