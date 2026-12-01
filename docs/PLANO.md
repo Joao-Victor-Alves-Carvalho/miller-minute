@@ -204,6 +204,20 @@ dados) ou os dados do navegador forem apagados, ele some. Por isso:
   o estado atual, então dá para desfazer.
 - **Proteção do navegador**: pedido de armazenamento persistente, com o status na tela.
 
+## Técnicas de memória (beta, v2.8)
+
+Reforço para criar a primeira lembrança do que é difícil; quem segura no longo prazo é a revisão.
+
+- **Palácio da memória:** o João monta um caminho que conhece (estações do metrô, cômodos de casa ou
+  outro); cada lugar guarda um item de um pacote, em ordem (ideal para As 48 Leis, sequências de
+  música e procedimentos do trabalho). Escreve a cena de cada lugar e "percorre o palácio": em cada
+  parada, escolhe o que está guardado ali (sem o número da lei, para não entregar).
+- **Ganchos:** palavra errada 3 vezes ou mais vira "teimosa" e a viagem oferece criar um gancho (som
+  parecido + cena). O gancho aparece no resultado das próximas vezes.
+- **Salas de gênero (francês e italiano):** masculino na sala de máquinas em chamas 🔥, feminino na
+  estufa gelada ❄️; dica nas palavras novas e no resultado, e um treino rápido de 10 palavras.
+- Interruptor: Ajustes → Recursos em teste, ou `src/lib/beta.ts` para tirar do app.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

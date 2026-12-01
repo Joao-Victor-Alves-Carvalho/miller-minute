@@ -3288,3 +3288,90 @@ input:focus-visible {
   text-align: start;
   font-size: 16px;
 }
+
+/* Estação da Memória (beta) */
+.beta-tag {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  border: 1px dashed var(--gold);
+}
+
+.memory-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.palace-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.palace-list li {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+}
+
+.palace-list li > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.palace-list em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 13px;
+}
+
+.palace-num {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 800;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+}
+
+.small-input {
+  min-height: 44px;
+  font-size: 15px;
+  padding: 8px 12px;
+}
+
+.anchor-editor {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+}
+
+.memory-hint {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px dashed var(--gold);
+  background: var(--surface);
+  font-size: 15px;
+}
+
+.gender-btn {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}

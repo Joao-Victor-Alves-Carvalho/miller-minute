@@ -8,6 +8,7 @@ import type { Appearance, Progress, Settings as SettingsT } from '../lib/progres
 import { disablePush, enablePush, pushStatus, testNotification, type PushStatus } from '../lib/push';
 import { inTarget } from '../lib/subject';
 import { VoicePanel } from '../components/VoicePanel';
+import { MEMORY_BETA_AVAILABLE, memoryEnabled, setMemoryEnabled } from '../lib/beta';
 import { playCorrect } from '../lib/sfx';
 
 const APP_URL = 'https://joao-victor-alves-carvalho.github.io/miller-minute/';
@@ -51,6 +52,7 @@ interface SettingsProps {
 }
 
 export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, appearance, onAppearance, voiceSample }: SettingsProps) {
+  const [memoryOn, setMemoryOn] = useState(memoryEnabled);
   const [msg, setMsg] = useState<string | null>(null);
   const [aiUrl, setAiUrl] = useState(aiConfig?.url ?? '');
   const [aiCode, setAiCode] = useState(aiConfig?.code ?? '');
@@ -144,6 +146,23 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
       </div>
 
       <VoicePanel sample={voiceSample} />
+
+      {MEMORY_BETA_AVAILABLE && (
+        <div className="settings-card glass">
+          <p className="eyebrow">Recursos em teste (beta)</p>
+          <Toggle
+            label="Técnicas de memória"
+            on={memoryOn}
+            onChange={() => {
+              setMemoryEnabled(!memoryOn);
+              setMemoryOn(!memoryOn);
+            }}
+          />
+          <p className="muted small" style={{ margin: 0 }}>
+            Estação da Memória (palácio, ganchos, salas de gênero) e as dicas de gancho e gênero nas viagens, em todos os módulos. Desligar só esconde: o que você criou fica guardado.
+          </p>
+        </div>
+      )}
 
       <div className="settings-card glass">
         <p className="eyebrow">Aparência</p>

@@ -1,4 +1,5 @@
 import type { TaskKind } from './voyage';
+import type { Anchor, Palace } from './memory';
 import type { Item, Pack } from '../data/types';
 import { normalizeCases, type CaseProgress } from './cases';
 import type { SituationRecord } from './chat';
@@ -77,6 +78,10 @@ export interface Progress {
   voyage: { trips: number; tasks: Partial<Record<TaskKind, number>>; landed: Record<string, number> };
   /** Hangar: achados (id → quando) e o que está em uso. */
   hangar: { found: Record<string, number>; ship: string; suit: string; theme: string };
+  /** Técnicas de memória (beta): ganchos das palavras teimosas (id → gancho). */
+  anchors: Record<string, Anchor>;
+  /** Palácio da memória do módulo (beta). */
+  palace: Palace | null;
 }
 
 export interface AiMistake {
@@ -136,6 +141,8 @@ export function emptyProgress(): Progress {
     confusions: {},
     voyage: { trips: 0, tasks: {}, landed: {} },
     hangar: { found: {}, ship: 'endurance', suit: 'classico', theme: 'espaco' },
+    anchors: {},
+    palace: null,
   };
 }
 
@@ -337,6 +344,8 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     confusions: { ...parsed.confusions },
     voyage: { ...base.voyage, ...parsed.voyage, tasks: { ...parsed.voyage?.tasks }, landed: { ...parsed.voyage?.landed } },
     hangar: { ...base.hangar, ...parsed.hangar, found: { ...parsed.hangar?.found } },
+    anchors: { ...parsed.anchors },
+    palace: parsed.palace && Array.isArray(parsed.palace.places) ? { ...parsed.palace, images: { ...parsed.palace.images } } : null,
   };
 }
 
@@ -417,4 +426,19 @@ export function addCustomItems(
   }
   if (fresh.length === 0) return progress;
   return { ...progress, custom: [...progress.custom, ...fresh], cards };
+}
+
+/** Grava (ou apaga, com texto vazio) o gancho de uma palavra. */
+export function setAnchor(p: Progress, itemId: string, text: string, now: number): Progress {
+  const anchors = { ...p.anchors };
+  const clean = text.trim();
+  if (clean) anchors[itemId] = { text: clean.slice(0, 200), at: now };
+  else delete anchors[itemId];
+  return { ...p, anchors };
+}
+
+/** Resultado de uma caminhada pelo palácio. */
+export function recordWalk(p: Progress, score: number): Progress {
+  if (!p.palace) return p;
+  return { ...p, palace: { ...p.palace, best: Math.max(p.palace.best, score), walks: p.palace.walks + 1 } };
 }

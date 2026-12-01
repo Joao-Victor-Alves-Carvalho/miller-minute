@@ -18,6 +18,7 @@ import { FlavorLine } from '../components/FlavorLine';
 import { factOfDay, flavor } from '../lib/flavor';
 import { formatStudy } from '../lib/miller';
 import { cosmetics, owned, type Cosmetic } from '../lib/hangar';
+import { memoryEnabled } from '../lib/beta';
 import { pausedMinutes, todayMs, BONUS_STEP, doneToday, type PauseKind, type Progress } from '../lib/progress';
 
 interface Props {
@@ -78,6 +79,7 @@ export function Home(props: Props) {
     { id: 'galaxy', emoji: '🌌', title: 'Galáxia', sub: dimStars > 0 ? `${dimStars} estrelas apagando` : `${planetsVisited} ${planetsVisited === 1 ? 'planeta visitado' : 'planetas visitados'}`, onClick: () => onNavigate('galaxy') },
     { id: 'crew', emoji: '🧑‍🚀', title: 'Diário da tripulação', sub: `Capítulo ${crewOpen.length} de ${crewChapters.length}`, onClick: () => onNavigate('crew'), badge: crewNew },
     { id: 'hangar', emoji: '🛠️', title: 'Hangar', sub: `${found} de ${cosmetics.length} achados`, onClick: () => onNavigate('hangar') },
+    { id: 'memory', emoji: '🧠', title: 'Estação da Memória', sub: 'Palácio, ganchos e gênero · beta', onClick: () => onNavigate('memory') },
     { id: 'cards', emoji: '🗒️', title: module.mineTitle, sub: `${progress.custom.length} ${progress.custom.length === 1 ? 'criado' : 'criados'} por você`, onClick: () => onNavigate('cards') },
     { id: 'endurance', emoji: '📞', title: 'Chamada da Endurance', sub: aiReady ? 'Conversa por voz com a IA' : 'Configure em Ajustes', onClick: () => onNavigate('endurance') },
     { id: 'journal', emoji: '✍️', title: 'Diário e frases', sub: pendingAi > 0 ? `${pendingAi} na fila` : 'Funciona offline', onClick: () => onNavigate('journal'), badge: pendingAi },
@@ -240,7 +242,7 @@ export function Home(props: Props) {
       )}
 
       <motion.div className="tiles" {...enter(4)}>
-        {tiles.filter((t) => (module.features as readonly string[]).includes(t.id)).map((t) => (
+        {tiles.filter((t) => (t.id === 'memory' ? memoryEnabled() : (module.features as readonly string[]).includes(t.id))).map((t) => (
           <motion.button key={t.id} type="button" className="tile glass" onClick={t.onClick} whileTap={{ scale: 0.96 }} disabled={t.id === 'mistakes' && !mistakesCount}>
             <span className="tile-emoji" aria-hidden="true">
               {t.emoji}
