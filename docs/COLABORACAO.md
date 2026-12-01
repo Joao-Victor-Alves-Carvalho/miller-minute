@@ -26,6 +26,8 @@ passar o bastão.
 
 ## Regras para não dar conflito
 
+0. **Siga as rotinas do `AGENTS.md`** (início e antes do merge). O GitHub é a fonte da verdade: a
+   memória de cada agente não sabe o que o outro fez.
 1. **PR aberto = tarefa reservada.** Antes de começar, veja os PRs abertos. Ao começar algo que
    demora, abra cedo um PR em rascunho com o título do que você está fazendo.
 2. **Branches:** `claude/<assunto>` e `codex/<assunto>`. Nunca faça push na branch do outro; sugira

@@ -54,21 +54,50 @@ celular: todo PR diz o que ele precisa conferir na tela.
 
 ## Fluxo de trabalho (autorizado pelo João)
 
-1. Parta da `main` atualizada, numa branch própria: `claude/<assunto>` ou `codex/<assunto>`.
-   Uma ideia = uma branch = um PR.
-2. Antes de começar, veja os PRs abertos para não pegar o mesmo assunto (`docs/COLABORACAO.md`).
-3. Commits convencionais em português (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), staging por
+Dois agentes (Claude e Codex) trabalham neste repositório. Nenhum deles sabe o que o outro fez
+desde a última vez: **o GitHub é a única fonte da verdade**, não a memória da conversa.
+
+### Rotina de início (sempre, antes de mudar qualquer coisa)
+
+1. **Atualize:** `git fetch origin` e parta da `origin/main` (nunca de uma `main` local antiga).
+2. **Veja o que está em andamento:** liste os PRs abertos (título, branch e autor). Se algum já
+   trata do mesmo assunto, não comece outro: avise o João e combine (revisar, continuar ou esperar).
+3. **Leia o que mudou:** os commits da `main` desde a sua última tarefa
+   (`git log --oneline -15 origin/main`). Se o `AGENTS.md` ou os docs mudaram, releia antes de agir.
+4. **Reserve a tarefa:** crie a branch (`claude/<assunto>` ou `codex/<assunto>`; uma ideia = uma
+   branch = um PR) e, se o trabalho for demorar, abra logo um PR em rascunho com o título do que
+   está fazendo.
+
+### Durante o trabalho
+
+5. Commits convencionais em português (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), staging por
    caminhos explícitos (nunca `git add -A`).
-4. Rode `npm run check`, `npm test` e `npm run build`. Mudou o visual? Confira no navegador em tela
+6. Rode `npm run check`, `npm test` e `npm run build`. Mudou o visual? Confira no navegador em tela
    de celular (390 px).
-5. Suba a versão em `package.json` (e `package-lock.json`): `minor` para novidade, `patch` para
-   correção (mudança só de documentação não sobe versão). Se outro PR entrou antes com o mesmo número, atualize a branch e use o próximo.
-6. Abra o PR para a `main` usando o modelo (`.github/pull_request_template.md`).
-7. O João autorizou: com o CI verde, o agente pode fazer **squash merge do próprio PR** e depois
-   disparar a publicação no GitHub Pages (workflow `Deploy`, acionado à mão na `main`). Confira se
-   ela terminou com sucesso e diga ao João o que conferir. Sem permissão para isso, deixe o PR pronto
-   e avise: o outro agente ou o João mergeia e publica.
-8. Nunca faça push direto na `main`, nunca force-push na branch de outro agente, nunca pule testes.
+7. Suba a versão em `package.json` (e `package-lock.json`): `minor` para novidade, `patch` para
+   correção (mudança só de documentação não sobe versão).
+8. Abra (ou tire do rascunho) o PR para a `main` usando o modelo (`.github/pull_request_template.md`).
+
+### Rotina antes do merge
+
+9. **A `main` mudou desde que você começou?** Traga as mudanças para a sua branch (merge da
+   `origin/main` na branch, ou "Update branch" no GitHub), resolva conflitos, rode os testes de novo
+   e **espere o CI passar outra vez**. Dois PRs verdes separados podem quebrar juntos.
+10. Versão repetida (outro PR entrou com o mesmo número): suba para o próximo número.
+11. O João autorizou: com o CI verde e a branch atualizada, o agente pode fazer **squash merge do
+    próprio PR** e depois disparar a publicação no GitHub Pages (workflow `Deploy`, acionado à mão
+    na `main`). Confira se ela terminou com sucesso e diga ao João o que conferir. Sem permissão
+    para isso, deixe o PR pronto e avise: o outro agente ou o João mergeia e publica.
+12. Nunca faça push direto na `main`, nunca force-push na branch de outro agente, nunca pule testes.
+
+### Proteção da `main` (configurada pelo João no GitHub)
+
+Configuração em Settings → Branches (regra para `main`). Mesmo antes de ela estar ativa, siga as
+mesmas regras. A `main` só aceita mudanças por PR, com o CI (`check`) verde **e a branch atualizada** com a `main`;
+push direto, force-push e apagar a branch são bloqueados. Se o merge for recusado por "branch
+desatualizada", faça o passo 9 (no GitHub: "Update branch"; pela API:
+`PUT /repos/{owner}/{repo}/pulls/{n}/update-branch`), espere o CI e tente de novo. Não desligue a
+proteção para passar uma mudança.
 
 ## Regras do produto
 
