@@ -33,7 +33,7 @@ export default defineConfig({
       manifest: {
         name: 'Alexandria',
         short_name: 'Alexandria',
-        description: 'Central de aprendizado com repetição espaçada: inglês (Miller Minute), francês, italiano, música, livros e trabalho.',
+        description: 'Central de aprendizado offline com revisão espaçada, idiomas e casos interativos.',
         lang: 'pt-BR',
         start_url: '.',
         scope: '.',

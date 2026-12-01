@@ -8,6 +8,8 @@ import { buildPuzzle, checkTranslation } from './exercises';
 import { modeFor, resolveMode } from './modes';
 import { allowedMode, ENGLISH, greetingFor, labelFor, setSubject } from './subject';
 import { buildSession } from './session';
+import { unlockedPacks } from './progress';
+import { voiceTexts } from './voiceTexts';
 
 function seeded(seed = 11): () => number {
   let s = seed;
@@ -48,6 +50,22 @@ describe('central de módulos', () => {
     expect(musica1.items.length).toBeGreaterThanOrEqual(30);
     expect(leisDoPoder.items).toHaveLength(12);
     expect(moduleById('trabalho')!.features).toContain('cards');
+  });
+
+  it('novos pacotes estão disponíveis desde o início e têm vozes no idioma do módulo', () => {
+    const voices = voiceTexts();
+    for (const [moduleId, packId, voice, count] of [
+      ['frances', 'fr2', 'fr', 24],
+      ['italiano', 'it2', 'it', 24],
+      ['livros', 'lvfbi', 'pt', 12],
+    ] as const) {
+      const module = moduleById(moduleId)!;
+      const pack = unlockedPacks(module.packs, {}).find((entry) => entry.id === packId);
+      expect(pack?.items).toHaveLength(count);
+      for (const item of pack!.items) {
+        expect(voices).toContainEqual({ key: voice, text: item.en });
+      }
+    }
   });
 
   it('todo módulo tem cartões próprios, galáxia e hangar (ideias compartilhadas)', () => {
