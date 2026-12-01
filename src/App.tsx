@@ -52,6 +52,7 @@ import { Settings } from './screens/Settings';
 import { Situations } from './screens/Situations';
 import { Stories } from './screens/Stories';
 import { StoryReader } from './screens/StoryReader';
+import { Cases } from './screens/Cases';
 import { Words } from './screens/Words';
 import { Endurance } from './screens/Endurance';
 import { Journal } from './screens/Journal';
@@ -75,6 +76,7 @@ type Screen =
   | { name: 'hangar' }
   | { name: 'crew' }
   | { name: 'cards' }
+  | { name: 'cases' }
   | { name: 'ear' }
   | { name: 'progress' }
   | { name: 'settings' }
@@ -83,10 +85,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -357,6 +359,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 setMood={setMood}
                 onFinish={finish}
                 onExit={goHome}
+                showScore={!module.cases?.length}
                 planet={planetOf(screen.planetId)}
                 ship={ship}
               />
@@ -369,6 +372,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 ship={ship}
                 firstLanding={screen.firstLanding}
                 sound={soundOn}
+                showScore={!module.cases?.length}
                 onDone={goHome}
               />
             )}
@@ -418,6 +422,14 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 progress={progress}
                 onComplete={(score) => setProgress((p) => completeStory(p, story.id, score, Date.now()))}
                 onBack={() => setScreen(inMetro ? { name: 'metro' } : screen.from === 'crew' ? { name: 'crew' } : { name: 'stories' })}
+              />
+            )}
+            {screen.name === 'cases' && module.cases && (
+              <Cases
+                scenarios={module.cases}
+                progress={progress.cases}
+                onSave={(id, record) => setProgress((p) => ({ ...p, cases: { ...p.cases, [id]: record } }))}
+                onBack={goHome}
               />
             )}
             {screen.name === 'ear' && (

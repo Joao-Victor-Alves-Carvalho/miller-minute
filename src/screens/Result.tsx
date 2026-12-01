@@ -19,11 +19,12 @@ interface Props {
   /** Primeira vez neste planeta. */
   firstLanding: boolean;
   sound: boolean;
+  showScore: boolean;
   onDone: () => void;
 }
 
 /** Pouso no planeta: fim da viagem, com as tarefas feitas. Sem nota nem sequência na tela. */
-export function Result({ summary, ms, planet, ship, firstLanding, sound, onDone }: Props) {
+export function Result({ summary, ms, planet, ship, firstLanding, sound, showScore, onDone }: Props) {
   useEffect(() => {
     // O som acompanha a nave tocando o chão.
     if (!sound) return;
@@ -56,20 +57,22 @@ export function Result({ summary, ms, planet, ship, firstLanding, sound, onDone 
         <TaskList lines={summary.tasks} />
       </motion.div>
 
-      <motion.div className="stats" style={{ width: '100%' }} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
-        <div className="stat">
-          <strong>{summary.newLearned}</strong>
-          <span>descobertas</span>
-        </div>
-        <div className="stat">
-          <strong>{summary.correct}</strong>
-          <span>acertos</span>
-        </div>
-        <div className="stat">
-          <strong>x{summary.bestCombo}</strong>
-          <span>melhor combo</span>
-        </div>
-      </motion.div>
+      {showScore && (
+        <motion.div className="stats" style={{ width: '100%' }} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
+          <div className="stat">
+            <strong>{summary.newLearned}</strong>
+            <span>descobertas</span>
+          </div>
+          <div className="stat">
+            <strong>{summary.correct}</strong>
+            <span>acertos</span>
+          </div>
+          <div className="stat">
+            <strong>x{summary.bestCombo}</strong>
+            <span>melhor combo</span>
+          </div>
+        </motion.div>
+      )}
 
       {ms > 0 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }}>

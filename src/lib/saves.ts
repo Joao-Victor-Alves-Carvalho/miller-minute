@@ -58,6 +58,7 @@ export interface ModuleSummary {
   area: string;
   seen: number;
   mastered: number;
+  cases: number;
 }
 
 /** Quanto tem em cada módulo (para conferir antes de restaurar). */
@@ -67,8 +68,9 @@ export function summarizeSave(data: SaveData): ModuleSummary[] {
     const p = asProgress(data.modules[m.storageKey]);
     if (!p) continue;
     const cards = Object.values(p.cards);
-    if (cards.length === 0 && p.totalAnswers === 0) continue;
-    out.push({ id: m.id, area: m.area, seen: cards.length, mastered: cards.filter((c) => isMastered(c)).length });
+    const cases = Object.keys(p.cases).length;
+    if (cards.length === 0 && p.totalAnswers === 0 && cases === 0) continue;
+    out.push({ id: m.id, area: m.area, seen: cards.length, mastered: cards.filter((c) => isMastered(c)).length, cases });
   }
   return out;
 }
@@ -76,7 +78,11 @@ export function summarizeSave(data: SaveData): ModuleSummary[] {
 export function describeSave(data: SaveData): string {
   const s = summarizeSave(data);
   if (s.length === 0) return 'sem progresso';
-  return s.map((m) => `${m.area}: ${m.seen} ${m.seen === 1 ? 'palavra' : 'palavras'}`).join(' · ');
+  return s.map((m) => {
+    const cards = !m.cases || m.seen > 0 ? `${m.seen} ${m.seen === 1 ? 'palavra' : 'palavras'}` : '';
+    const cases = m.cases ? `${m.cases} ${m.cases === 1 ? 'caso' : 'casos'}` : '';
+    return `${m.area}: ${[cards, cases].filter(Boolean).join(', ')}`;
+  }).join(' · ');
 }
 
 /** Tem algum progresso para salvar? */

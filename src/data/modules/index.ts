@@ -1,3 +1,4 @@
+import type { LearningCase } from '../../lib/cases';
 import type { Mode } from '../../lib/modes';
 import { ENGLISH, type Subject } from '../../lib/subject';
 import { packs as englishPacks } from '../packs';
@@ -6,6 +7,7 @@ import { frances1 } from './frances';
 import { italiano1 } from './italiano';
 import { leisDoPoder } from './livros';
 import { musica1 } from './musica';
+import { comunicacao1, comunicacaoCasos, estrategia1, estrategiaCasos, psicologia1, psicologiaCasos } from './casos';
 
 /**
  * Central de aprendizado: cada disciplina é um módulo que usa o MESMO motor do Miller Minute
@@ -41,6 +43,7 @@ export interface LearningModule extends Subject {
   /** Onde o progresso do módulo fica salvo no aparelho. */
   storageKey: string;
   packs: Pack[];
+  cases?: readonly LearningCase[];
   features: readonly Feature[];
   /** Nome do pacote com os cartões criados por você. */
   mineTitle: string;
@@ -48,6 +51,17 @@ export interface LearningModule extends Subject {
 
 const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
+
+const CASE_MODULE = {
+  status: 'ativo',
+  speechLang: null,
+  target: null,
+  greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
+  modes: CONCEPT_MODES,
+  flavor: 'casos',
+  features: CORE.filter((feature) => feature !== 'progress'),
+  mineTitle: 'Meus cartões',
+} as const satisfies Partial<LearningModule>;
 
 export const modules: LearningModule[] = [
   {
@@ -157,6 +171,42 @@ export const modules: LearningModule[] = [
     packs: [],
     features: CORE,
     mineTitle: 'Meus cartões',
+  },
+  {
+    ...CASE_MODULE,
+    id: 'estrategia',
+    name: 'Estratégia e tomada de decisão',
+    area: 'Estratégia',
+    emoji: '🧭',
+    tagline: 'Investigue pistas e decida com informação incompleta',
+    colors: ['#164e63', '#0891b2'],
+    storageKey: 'miller-hub:estrategia:v1',
+    packs: [estrategia1],
+    cases: estrategiaCasos,
+  },
+  {
+    ...CASE_MODULE,
+    id: 'comunicacao',
+    name: 'Comunicação e relações humanas',
+    area: 'Comunicação',
+    emoji: '💬',
+    tagline: 'Ensaie conversas difíceis e experimente respostas',
+    colors: ['#6d28d9', '#a855f7'],
+    storageKey: 'miller-hub:comunicacao:v1',
+    packs: [comunicacao1],
+    cases: comunicacaoCasos,
+  },
+  {
+    ...CASE_MODULE,
+    id: 'psicologia',
+    name: 'Psicologia e investigação',
+    area: 'Psicologia',
+    emoji: '🔎',
+    tagline: 'Compare evidências e revise suas hipóteses',
+    colors: ['#92400e', '#d97706'],
+    storageKey: 'miller-hub:psicologia:v1',
+    packs: [psicologia1],
+    cases: psicologiaCasos,
   },
 ];
 

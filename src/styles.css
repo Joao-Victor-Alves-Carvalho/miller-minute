@@ -3258,3 +3258,31 @@ input:focus-visible {
   display: flex;
   gap: 8px;
 }
+
+.module-emoji {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  font-size: 23px;
+}
+
+.case-heading,
+.case-step p {
+  margin: 0;
+}
+
+.case-step details p {
+  margin-top: 8px;
+}
+
+.case-option {
+  display: grid;
+  gap: 4px;
+}
+
+.case-step textarea {
+  min-height: 96px;
+  resize: vertical;
+  text-align: start;
+  font-size: 16px;
+}

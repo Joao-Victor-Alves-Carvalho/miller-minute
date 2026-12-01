@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import type { NavTarget } from '../App';
+import { ModuleIcon } from '../components/ModuleIcon';
 import { Astronaut } from '../components/Astronaut';
 import { PlanetOrb } from '../components/PlanetOrb';
 import { Ship } from '../components/Ship';
@@ -108,7 +109,7 @@ export function Home(props: Props) {
     <section className="screen" aria-label="Início">
       <motion.header className="row" {...enter(0)}>
         <button type="button" className="hub-back" onClick={onHub} aria-label="Voltar para a central de aprendizado">
-          <img className="logo-mark" src={`./modules/${module.id}.svg`} alt="" width={44} height={44} />
+          <ModuleIcon module={module} size={44} />
           <span aria-hidden="true">‹</span>
         </button>
         {module.id === 'ingles' ? (
@@ -130,6 +131,12 @@ export function Home(props: Props) {
           </span>
         </button>
       </motion.header>
+
+      {!!module.cases?.length && (
+        <button type="button" className="btn btn-primary btn-block" onClick={() => onNavigate('cases')}>
+          Abrir casos
+        </button>
+      )}
 
       <motion.div className="hero glass" {...enter(1)}>
         <div>
@@ -164,19 +171,21 @@ export function Home(props: Props) {
         ) : (
           <>
             <p className="muted" style={{ margin: 0 }}>
-              Revisões em dia e as palavras novas de hoje já foram. Quer continuar? Aprenda mais palavras ou pratique de outro jeito.
+              Revisões em dia. Você pode descobrir mais ou praticar de outro jeito.
             </p>
             {unseenLeft > 0 && (
               <motion.button type="button" className="btn btn-primary btn-block" onClick={onMoreWords} whileTap={{ scale: 0.96 }}>
                 ✨ Descobrir mais palavras (+{Math.min(BONUS_STEP, unseenLeft)})
               </motion.button>
             )}
-            <div className="suggest-row" role="group" aria-label="Outras formas de praticar">
-              <button type="button" className="suggest" onClick={() => onNavigate('situations')}>💬 Situação</button>
-              <button type="button" className="suggest" onClick={() => onNavigate('scenes')}>🎬 Cena</button>
-              <button type="button" className="suggest" onClick={() => onNavigate('stories')}>📖 História</button>
-              <button type="button" className="suggest" onClick={() => onNavigate('ear')}>🎧 Ditado</button>
-            </div>
+            {module.features.includes('situations') && (
+              <div className="suggest-row" role="group" aria-label="Outras formas de praticar">
+                <button type="button" className="suggest" onClick={() => onNavigate('situations')}>💬 Situação</button>
+                <button type="button" className="suggest" onClick={() => onNavigate('scenes')}>🎬 Cena</button>
+                <button type="button" className="suggest" onClick={() => onNavigate('stories')}>📖 História</button>
+                <button type="button" className="suggest" onClick={() => onNavigate('ear')}>🎧 Ditado</button>
+              </div>
+            )}
             {seenAny && (
               <button type="button" className="btn btn-ghost btn-block" onClick={onExtra}>
                 Voo livre (treino que não mexe nas revisões)
