@@ -7,9 +7,9 @@ import { resumeCase } from './cases';
 const modules = ['estrategia', 'comunicacao', 'psicologia'].map((id) => moduleById(id)!);
 
 describe('casos interativos', () => {
-  it('cada módulo tem três casos e cada escolha chega a um desfecho próprio', () => {
+  it('cada módulo tem cinco casos e cada escolha chega a um desfecho próprio', () => {
     for (const module of modules) {
-      expect(module.caseArchive?.scenarios).toHaveLength(3);
+      expect(module.caseArchive?.scenarios).toHaveLength(5);
       for (const scenario of module.caseArchive!.scenarios) {
         const visited = new Set<string>();
         const visit = (nodeId: string) => {

@@ -121,6 +121,60 @@ export const estrategiaCasos: LearningCase[] = [
     'Escolha um teste de até uma hora para um projeto seu e escreva qual resultado mudaria sua próxima ação.',
     'Vou testar um fluxo com cinco exemplos fictícios. Se as duas exceções mais frequentes ainda exigirem o mesmo trabalho manual, vou atacar a conferência primeiro.',
   ),
+  caso(
+    "janela-maint", "A janela de vinte minutos", "Planejar uma recuperação reversível",
+    "Em Meridiano, a equipe tem vinte minutos para testar um painel novo. O painel atual abre todos os mapas, mas demora.",
+    "O que você verifica primeiro?",
+    [
+      {
+        escolha: "Quanto tempo leva para voltar à versão anterior",
+        pista: "A volta leva quatro minutos. Ainda há margem para testar.",
+        pergunta: "Que limite você combina?",
+        finais: [
+          ["Voltar se um mapa falhar ou restarem seis minutos","Um mapa falha e o painel anterior volta a tempo.","Um critério de parada reserva tempo para a reversão."],
+          ["Corrigir falhas até o último minuto","O último mapa falha. Já não dá tempo de restaurar o painel.","Uma saída só ajuda se ainda puder ser executada."],
+        ],
+      },
+      {
+        escolha: "Quanto custa esperar pela próxima parada",
+        pista: "O painel atual demora vinte segundos a mais por mapa. Amanhã há uma parada longa.",
+        pergunta: "Como você usa esse dado?",
+        finais: [
+          ["Testar numa cópia e adiar a troca","A equipe encontra um mapa incompatível sem afetar a partida.","Compare o custo de adiar ao de uma falha em uso."],
+          ["Atualizar todos os painéis agora","Só alguns painéis conseguem abrir o mapa antigo.","Um teste limitado preserva opções quando o resultado é incerto."],
+        ],
+      },
+    ],
+    "Que sinal faria você interromper uma mudança com uma janela curta?",
+    "Se o mapa de teste falhar ou restarem seis minutos, volto ao painel anterior.",
+  ),
+  caso(
+    "previsao-de-atraso", "Duas previsões para a mesma rota", "Estimar com dados e revisar a previsão",
+    "Duas equipes de Meridiano discordam sobre a chegada de uma carga. Uma prevê um dia. A outra prevê uma semana por causa do vento.",
+    "Que informação você pede?",
+    [
+      {
+        escolha: "Dados de rotas semelhantes",
+        pista: "Sete das últimas dez rotas com vento parecido chegaram em até dois dias. Três atrasaram mais de quatro.",
+        pergunta: "O que você informa ao posto?",
+        finais: [
+          ["Previsão com margem e horário de atualização","O posto prepara a escala provável e tem um plano para um atraso maior.","Dados anteriores ajudam a comunicar incerteza."],
+          ["Promessa de chegada em dois dias","Um novo alerta obriga o posto a refazer a escala.","Uma frequência histórica deixa casos fora do padrão."],
+        ],
+      },
+      {
+        escolha: "O que cada equipe esperaria ver se estivesse certa",
+        pista: "A equipe que prevê atraso espera um fechamento do corredor. O boletim sai em uma hora.",
+        pergunta: "Como você usa a informação?",
+        finais: [
+          ["Prepare a rota padrão e revise após o boletim","O corredor segue aberto. A equipe confirma as preparações.","Uma verificação que distingue previsões torna o desacordo produtivo."],
+          ["Espere sem combinar nenhuma ação","Mesmo com a rota aberta, a carga perde uma hora de preparação.","Defina o que já pode ser feito enquanto espera."],
+        ],
+      },
+    ],
+    "Escreva uma previsão com um sinal que faria você revê-la.",
+    "Pelos trajetos recentes, a carga provavelmente chega em até dois dias. Se o corredor fechar, refaço a previsão.",
+  ),
 ];
 
 export const comunicacaoCasos: LearningCase[] = [
@@ -205,6 +259,60 @@ export const comunicacaoCasos: LearningCase[] = [
     'Escreva uma resposta que reconheça o pedido, indique seu limite e ofereça uma alternativa.',
     'Consigo te entregar os números principais hoje. A análise completa conflita com uma entrega combinada. Se ela for indispensável para a reunião, podemos decidir juntos a prioridade até as 14h.',
   ),
+  caso(
+    "passagem-de-turno", "Dois horários na passagem de turno", "Confirmar entendimento",
+    "Em Pórtico, o turno que sai anotou um horário de atracação. O turno que entra entendeu outro.",
+    "Como você começa?",
+    [
+      {
+        escolha: "Peça os horários e as fontes",
+        pista: "Um turno leu a mensagem da manhã e o outro ouviu uma atualização à tarde.",
+        pergunta: "Como fecha a passagem?",
+        finais: [
+          ["Diga o horário atual e peça que a equipe o repita junto com o cais","Na repetição aparece uma diferença de cinco minutos, corrigida na hora.","A confirmação de volta revela divergências antes da ação."],
+          ["Presuma que ficou claro após descobrir a fonte","O novo turno usa o horário certo, mas espera no cais errado.","Acordo sobre uma parte pode esconder dúvida sobre as demais."],
+        ],
+      },
+      {
+        escolha: "Proponha conferir o registro juntos",
+        pista: "O registro confirma a atualização, mas ainda falta saber quem avisa as naves.",
+        pergunta: "Qual é o próximo passo?",
+        finais: [
+          ["Defina responsável e onde registrar o aviso","Os dois turnos podem conferir se o aviso foi enviado.","Um acordo verificável tem ação, responsável e registro."],
+          ["Deixe o registro no canal e espere","Cada turno acha que o outro vai avisar as naves.","Uma ação compartilhada pode ficar sem dono."],
+        ],
+      },
+    ],
+    "Formule uma passagem de turno que inclua horário, responsável e checagem.",
+    "Atracação às 16h10 no cais três. Joana avisa as naves. Pode repetir horário e cais antes de transmitir?",
+  ),
+  caso(
+    "mensagem-de-duas-palavras", "Uma mensagem de duas palavras", "Esclarecer intenção e escopo",
+    "Você propõe um teste para Pórtico e recebe apenas “tá bom”. Você lê a mensagem como irritação, mas precisa saber se o teste pode começar.",
+    "O que você responde?",
+    [
+      {
+        escolha: "Pergunte se o teste está aprovado ou precisa de ajuste",
+        pista: "A colega estava com pressa e aprovou o teste com uma nave.",
+        pergunta: "O que você faz com esse limite?",
+        finais: [
+          ["Confirme o escopo e combine quando rever","O teste começa com uma nave e fica agendada uma avaliação.","Perguntar pela ação resolve a ambiguidade sem presumir a intenção."],
+          ["Estenda o teste a toda a frota","A segunda nave chega antes de o procedimento estar preparado.","Confirme o alcance de uma autorização breve."],
+        ],
+      },
+      {
+        escolha: "Peça uma conversa curta",
+        pista: "A colega diz que ainda tem uma dúvida sobre o prazo.",
+        pergunta: "Como você termina a conversa?",
+        finais: [
+          ["Resuma a dúvida e diga quando retorna","Ela confirma seu entendimento e sabe quando haverá resposta.","Escuta reflexiva permite corrigir o que ficou ambíguo."],
+          ["Discuta o tom e adie a pergunta sobre prazo","A equipe ainda não sabe quando começar.","Separe o efeito da mensagem da decisão operacional."],
+        ],
+      },
+    ],
+    "Escreva uma pergunta que esclareça o escopo sem atribuir uma intenção.",
+    "Você está aprovando o teste com uma nave agora ou quer que eu ajuste algo antes de começar?",
+  ),
 ];
 
 export const psicologiaCasos: LearningCase[] = [
@@ -288,6 +396,60 @@ export const psicologiaCasos: LearningCase[] = [
     ],
     'Escreva uma conclusão provisória que preserve o que foi observado e cite uma alternativa plausível.',
     'Os erros diminuíram na semana em que o aviso entrou. A mudança de horário e o tipo de pedido também podem explicar parte da melhora.',
+  ),
+  caso(
+    "memoria-da-luz", "Duas lembranças do mesmo sinal", "Reconhecer a influência de relatos sobre a memória",
+    "Em Paralaxe, duas pessoas viram uma luz. Uma disse que era azul. Depois de ouvi-la, a outra passou a lembrar também de azul.",
+    "Que evidência você procura?",
+    [
+      {
+        escolha: "O registro feito antes da conversa",
+        pista: "A segunda pessoa anotou “luz clara” na hora, sem mencionar cor.",
+        pergunta: "Como você usa as versões?",
+        finais: [
+          ["Mantenha a cor em aberto e procure um registro independente","Uma câmera confirma a duração, mas grava em preto e branco.","Um registro anterior ajuda a avaliar a influência posterior sem resolver todos os detalhes."],
+          ["Trate a segunda lembrança como confirmação independente","O relatório conta duas confirmações, embora uma possa ter influenciado a outra.","Concordar depois de conversar não garante independência."],
+        ],
+      },
+      {
+        escolha: "Pergunte onde cada pessoa estava",
+        pista: "Uma via o sinal direto. A outra via um reflexo no vidro.",
+        pergunta: "O que entra no relatório?",
+        finais: [
+          ["Separe as condições de observação e o que cada uma viu","A equipe identifica em quais detalhes cada relato pode ajudar.","O contexto da observação informa o peso da pista."],
+          ["Escolha o relato de quem parece mais seguro","A maior certeza vem do relato de quem viu o reflexo.","Segurança ao lembrar não equivale à qualidade do registro."],
+        ],
+      },
+    ],
+    "Que evidência poderia esclarecer a cor sem depender de quem conversou?",
+    "Eu procuraria uma imagem em cores ou uma anotação feita antes da conversa.",
+  ),
+  caso(
+    "saidas-do-observatorio", "A saída que todos escolheram", "Distinguir influência social de efeito da sinalização",
+    "Quase todos os visitantes de Paralaxe saem à esquerda. A equipe acredita que a maioria leu a placa, mas um guia sempre conduz o primeiro à esquerda.",
+    "Qual comparação ajudaria?",
+    [
+      {
+        escolha: "Observe grupos em que ninguém foi guiado",
+        pista: "Nesses grupos, metade sai à direita. A placa continua igual.",
+        pergunta: "O que o resultado sugere?",
+        finais: [
+          ["O guia pode influenciar as escolhas","A equipe decide comparar placas com orientação inicial equivalente.","Mudar uma condição ajuda a separar possíveis influências."],
+          ["A placa nunca afeta ninguém","O teste mudou a presença do guia. Ainda falta testar a contribuição da placa.","Evidência sobre um fator não exclui o efeito de outro."],
+        ],
+      },
+      {
+        escolha: "Pergunte aos visitantes o que observaram",
+        pista: "Alguns citam a placa. Outros dizem que seguiram quem ia à frente.",
+        pergunta: "Como você testa essas explicações?",
+        finais: [
+          ["Compare observações em grupos que começam de forma semelhante","O posto passa a medir o comportamento junto com os relatos.","Relatos sugerem hipóteses que observações independentes podem testar."],
+          ["Escolha a explicação mais citada","A equipe encontra consenso, mas ainda não sabe o que mudaria a rota.","Popularidade de uma explicação não mede seu efeito."],
+        ],
+      },
+    ],
+    "Troque “a maioria leu a placa” por uma observação verificável.",
+    "A maioria saiu pela esquerda. Ainda precisamos verificar quantas pessoas leram a placa.",
   ),
 ];
 
