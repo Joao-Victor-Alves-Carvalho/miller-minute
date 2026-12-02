@@ -437,6 +437,11 @@ describe('situações (chat)', () => {
     expect(unlocked(hotel, hotel.unlockAt - 1)).toBe(false);
     expect(unlocked(hotel, hotel.unlockAt)).toBe(true);
     expect(phrasesOf(hotel).length).toBeGreaterThan(3);
+    const restaurant = situations.find((s) => s.id === 'restaurante')!;
+    const practice = phrasesOf(restaurant, true).map((phrase) => phrase.text);
+    expect(practice).toContain("I'd like some water, please.");
+    expect(practice).toContain('Water, please.');
+    expect(practice).not.toContain('I want drink water.');
     let p = completeSituation(emptyProgress(), 'hotel', 2, NOW);
     p = completeSituation(p, 'hotel', 3, NOW);
     p = completeSituation(p, 'hotel', 1, NOW);

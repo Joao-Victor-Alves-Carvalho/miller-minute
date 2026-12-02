@@ -414,6 +414,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
             {screen.name === 'chat' && chatSituation && (
               <Chat
                 situation={chatSituation}
+                repeatLines={screen.from === 'situations' && module.features.includes('repeat-lines') && experimentEnabled('repeat-lines')}
                 progress={progress}
                 updateProgress={updateProgress}
                 onComplete={(stars) => setProgress((p) => completeSituation(p, chatSituation.id, stars, Date.now()))}

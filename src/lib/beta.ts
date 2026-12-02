@@ -27,6 +27,7 @@ export function setMemoryEnabled(on: boolean): void {
 
 export const RADIO_BETA_AVAILABLE = true;
 export const MUSIC_EAR_BETA_AVAILABLE = true;
+export const REPEAT_LINES_BETA_AVAILABLE = true;
 
 export const EXPERIMENTS = [
   {
@@ -42,6 +43,13 @@ export const EXPERIMENTS = [
     storageKey: 'alexandria:beta-ouvido-musical',
     label: 'Treino de ouvido',
     description: 'Identifique intervalos e acordes em rodadas de dez. Os sons são gerados no celular e funcionam offline.',
+  },
+  {
+    id: 'repeat-lines',
+    available: REPEAT_LINES_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-repetir-falas',
+    label: 'Repetir as falas das situações',
+    description: 'Ouça a gravação e pratique cada fala. Com o microfone disponível, veja quais palavras o aparelho reconheceu.',
   },
 ] as const;
 

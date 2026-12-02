@@ -3375,3 +3375,12 @@ input:focus-visible {
   justify-content: center;
   text-align: center;
 }
+
+.repeat-line {
+  display: grid;
+  gap: 8px;
+}
+
+.repeat-line p {
+  margin: 0;
+}

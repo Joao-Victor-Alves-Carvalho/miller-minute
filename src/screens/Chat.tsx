@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { RepeatLine } from './RepeatLine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Confetti } from '../components/Confetti';
 import { IconArrowLeft, IconMic, IconSpeaker } from '../components/Icons';
@@ -20,6 +21,7 @@ interface Bubble {
 
 interface Props {
   situation: Situation;
+  repeatLines: boolean;
   progress: Progress;
   updateProgress: (fn: (p: Progress) => Progress) => void;
   onComplete: (stars: number) => void;
@@ -29,8 +31,9 @@ interface Props {
 /** Recalculado a cada uso: sem internet no Android, o microfone sai de cena. */
 const support = () => speechSupport(canSpeak());
 
-export function Chat({ situation, progress, updateProgress, onComplete, onBack }: Props) {
+export function Chat({ situation, repeatLines, progress, updateProgress, onComplete, onBack }: Props) {
   const [pos, setPos] = useState(0);
+  const [practice, setPractice] = useState<string | null>(null);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [typing, setTyping] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -63,6 +66,7 @@ export function Chat({ situation, progress, updateProgress, onComplete, onBack }
 
   // Falas da outra pessoa: "digitando…" e depois a mensagem (com voz).
   useEffect(() => {
+    if (practice !== null) return;
     if (!step) {
       if (!finished && pos > 0) {
         setFinished(true);
@@ -91,7 +95,7 @@ export function Chat({ situation, progress, updateProgress, onComplete, onBack }
       setPos((p) => p + 1);
     }, delay);
     return () => clearTimeout(timer);
-  }, [pos]);
+  }, [pos, practice]);
 
   useEffect(() => {
     // No fim, mostra o começo do cartão de conclusão (estrelas); antes, acompanha a última mensagem.
@@ -181,6 +185,20 @@ export function Chat({ situation, progress, updateProgress, onComplete, onBack }
       return next;
     });
 
+  function playLine(text: string) {
+    if (!repeatLines) {
+      speak(text);
+      return;
+    }
+    const session = recognition.current;
+    recognition.current = null;
+    session?.stop();
+    setListening(false);
+    setTyping(false);
+    setPractice(text);
+  }
+
+  const lineLabel = (text: string) => repeatLines ? `Ouvir e repetir: ${text}` : `Ouvir: ${text}`;
   const myTurn = isMyTurn(step) && !typing;
   const earned = starsFor(missed.size);
 
@@ -204,7 +222,7 @@ export function Chat({ situation, progress, updateProgress, onComplete, onBack }
 
       <div className="chat-log" role="log" aria-live="polite">
         <p className="chat-scene">
-          {situation.emoji} {situation.title}: {situation.subtitle}. Toque numa mensagem para ver a tradução.
+          {situation.emoji} {situation.title}: {situation.subtitle}. Toque numa mensagem para ver a tradução.{repeatLines && " Use o botão de áudio de uma fala para ouvir e repetir."}
         </p>
         {bubbles.map((b) =>
           b.from === 'scene' ? (
@@ -234,7 +252,7 @@ export function Chat({ situation, progress, updateProgress, onComplete, onBack }
               {revealed.has(b.id) && <small>{b.pt}</small>}
             </button>
             {audioOn && (
-              <button type="button" className="bubble-audio" onClick={() => speak(b.text)} aria-label={`Ouvir: ${b.text}`}>
+              <button type="button" className="bubble-audio" onClick={() => playLine(b.text)} aria-label={lineLabel(b.text)}>
                 <IconSpeaker />
               </button>
             )}
@@ -269,14 +287,14 @@ export function Chat({ situation, progress, updateProgress, onComplete, onBack }
               Frases desta conversa
             </p>
             <ul className="phrase-list">
-              {phrasesOf(situation).map((p) => (
+              {phrasesOf(situation, repeatLines).map((p) => (
                 <li key={p.text}>
                   <div>
                     <strong>{p.text}</strong>
                     <span>{p.pt}</span>
                   </div>
                   {audioOn && (
-                    <button type="button" className="bubble-audio" onClick={() => speak(p.text)} aria-label={`Ouvir: ${p.text}`}>
+                    <button type="button" className="bubble-audio" onClick={() => playLine(p.text)} aria-label={lineLabel(p.text)}>
                       <IconSpeaker />
                     </button>
                   )}
@@ -289,7 +307,9 @@ export function Chat({ situation, progress, updateProgress, onComplete, onBack }
       </div>
 
       <div className="composer">
-        {finished ? (
+        {practice !== null ? (
+          <RepeatLine key={practice} text={practice} microphone={caps.mic} onBack={() => setPractice(null)} />
+        ) : finished ? (
           <div className="row">
             <button type="button" className="btn btn-ghost" style={{ flex: 1 }} onClick={onBack}>
               Voltar
