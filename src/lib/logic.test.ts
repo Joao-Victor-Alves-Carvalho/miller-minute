@@ -386,7 +386,7 @@ describe('situações (chat)', () => {
     const { situations: real } = await import('../data/situations');
     const { scenes } = await import('../data/scenes');
     const situations = [...real, ...scenes];
-    expect(scenes.length).toBe(4);
+    expect(scenes.length).toBe(7);
     expect(scenes[0]?.unlockAt).toBe(0);
     for (let i = 1; i < scenes.length; i++) expect(scenes[i]!.unlockAt).toBeGreaterThanOrEqual(scenes[i - 1]!.unlockAt);
     const { tokens: toks } = await import('./chat');
