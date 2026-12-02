@@ -236,27 +236,26 @@ export function tonesDuration(tones: readonly Tone[]): number {
   return Math.max(...tones.map((t) => t.at + t.dur)) + 0.12;
 }
 
+async function renderToneFile(tones: readonly Tone[]): Promise<Blob | null> {
+  const Offline =
+    window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+  if (!Offline) return null;
+
+  const ac = new Offline(1, Math.ceil(SAMPLE_RATE * tonesDuration(tones)), SAMPLE_RATE);
+  schedule(ac, tones, 0.01);
+  const buffer = await ac.startRendering();
+  const wav = encodeWav(buffer.getChannelData(0), SAMPLE_RATE);
+  return new Blob([wav], { type: 'audio/wav' });
+}
+
 /** Renderiza todos os efeitos uma vez (não precisa de toque na tela nem de internet). */
 export function prepareSounds(): void {
   if (renderingStarted || typeof window === 'undefined') return;
   renderingStarted = true;
-  const Offline =
-    window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
-  if (!Offline) return;
   for (const [name, tones] of Object.entries(SOUNDS) as [SoundName, readonly Tone[]][]) {
-    try {
-      const ac = new Offline(1, Math.ceil(SAMPLE_RATE * tonesDuration(tones)), SAMPLE_RATE);
-      schedule(ac, tones, 0.01);
-      void ac
-        .startRendering()
-        .then((buf) => {
-          const wav = encodeWav(buf.getChannelData(0), SAMPLE_RATE);
-          rendered.set(name, URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })));
-        })
-        .catch(() => undefined);
-    } catch {
-      // sem renderização: usa o motor ao vivo
-    }
+    void renderToneFile(tones).then((wav) => {
+      if (wav) rendered.set(name, URL.createObjectURL(wav));
+    }).catch(() => undefined);
   }
 }
 
@@ -338,4 +337,39 @@ export function playLanding(): void {
 }
 export function playFind(): void {
   void playSound('find');
+}
+
+/** Toca notas do exercício renderizadas no aparelho. O mesmo player destravado dos efeitos
+ * permite repetir sem criar um motor ao vivo nem depender de download. */
+export async function playPracticeTones(tones: readonly Tone[], signal: AbortSignal): Promise<boolean> {
+  const wav = await renderToneFile(tones).catch(() => null);
+  if (!wav || signal.aborted) return false;
+
+  const url = URL.createObjectURL(wav);
+  const audio = poolEl();
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    clearTimeout(timer);
+    signal.removeEventListener('abort', release);
+    audio.removeEventListener('ended', release);
+    audio.removeEventListener('error', release);
+    if (audio.src === url) audio.pause();
+    URL.revokeObjectURL(url);
+  };
+  const timer = setTimeout(release, 5000);
+  signal.addEventListener('abort', release, { once: true });
+  audio.addEventListener('ended', release, { once: true });
+  audio.addEventListener('error', release, { once: true });
+  try {
+    audio.pause();
+    audio.src = url;
+    audio.playbackRate = 1;
+    await audio.play();
+    return !released;
+  } catch {
+    release();
+    return false;
+  }
 }
