@@ -118,7 +118,7 @@ async function blobUrl(url: string): Promise<string> {
 }
 
 /** Toca um áudio gravado. `rate` segue a escala da voz do celular (0,9 = normal). */
-async function playClip(url: string, rate: number, my: number, onEnd?: () => void): Promise<true | string> {
+async function playClip(url: string, rate: number, my: number, onEnd?: () => void, onError?: () => void): Promise<true | string> {
   try {
     const src = await blobUrl(url);
     if (my !== token) return true;
@@ -127,6 +127,7 @@ async function playClip(url: string, rate: number, my: number, onEnd?: () => voi
     a.src = src;
     a.playbackRate = Math.min(1.5, Math.max(0.5, rate / 0.9));
     a.onended = onEnd ?? null;
+    a.onerror = onError ?? null;
     await a.play();
     return true;
   } catch (err) {
@@ -270,4 +271,70 @@ export function stopSpeaking(): void {
   } catch {
     // ignora
   }
+}
+
+/** Fala uma etapa da rádio, com término real e cancelamento. Português da pergunta usa voz local. */
+export function speakForRadio(text: string, devicePortuguese: boolean, signal: AbortSignal): Promise<boolean> {
+  const language = devicePortuguese ? 'pt-BR' : lang();
+  if (!language || signal.aborted) return Promise.resolve(false);
+
+  stopSpeaking();
+  const my = token;
+  const localLanguage = language;
+  const clip = voiceKeyFor(language) === 'pt' ? null : clipFor(text);
+  return new Promise((resolve) => {
+    let finished = false;
+    let triedLocal = false;
+
+    function finish(ok: boolean) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      signal.removeEventListener('abort', abort);
+      if (!ok && token === my) stopSpeaking();
+      resolve(ok);
+    }
+
+    function fallback() {
+      if (finished || triedLocal) return;
+      triedLocal = true;
+      if (!hasSynth() || token !== my) {
+        finish(false);
+        return;
+      }
+      try {
+        const synth = window.speechSynthesis;
+        const base = localLanguage.toLowerCase().split('-')[0];
+        const voices = synth.getVoices().filter((v) => v.localService);
+        const voice = voices.find((v) => v.lang.toLowerCase() === localLanguage.toLowerCase())
+          ?? voices.find((v) => v.lang.toLowerCase().split('-')[0] === base);
+        if (!voice) {
+          finish(false);
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = localLanguage;
+        utterance.voice = voice;
+        utterance.rate = 0.9;
+        utterance.onend = () => finish(token === my);
+        utterance.onerror = () => finish(false);
+        note(text, 'celular', 'voz offline da rádio');
+        synth.speak(utterance);
+      } catch {
+        finish(false);
+      }
+    }
+
+    const abort = () => finish(false);
+    const timer = setTimeout(abort, 30_000);
+    signal.addEventListener('abort', abort, { once: true });
+    if (clip) {
+      void playClip(clip, 0.9, my, () => finish(token === my), fallback).then((ok) => {
+        if (ok === true && token === my && !triedLocal) note(text, 'gravada');
+        if (ok !== true) fallback();
+      });
+    } else {
+      fallback();
+    }
+  });
 }

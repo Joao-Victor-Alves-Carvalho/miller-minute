@@ -8,7 +8,8 @@ import type { Appearance, Progress, Settings as SettingsT } from '../lib/progres
 import { disablePush, enablePush, pushStatus, testNotification, type PushStatus } from '../lib/push';
 import { inTarget } from '../lib/subject';
 import { VoicePanel } from '../components/VoicePanel';
-import { MEMORY_BETA_AVAILABLE, memoryEnabled, setMemoryEnabled } from '../lib/beta';
+import { EXPERIMENTS, MEMORY_BETA_AVAILABLE, experimentEnabled, memoryEnabled, setExperimentEnabled, setMemoryEnabled } from '../lib/beta';
+import type { Feature } from '../data/modules';
 import { playCorrect } from '../lib/sfx';
 
 const APP_URL = 'https://joao-victor-alves-carvalho.github.io/miller-minute/';
@@ -47,12 +48,17 @@ interface SettingsProps {
   onAppearance: (a: Appearance) => void;
   /** Texto de exemplo para o botão "Testar voz" (null = módulo sem voz). */
   voiceSample: string | null;
+  features: readonly Feature[];
   onAiConfig: (cfg: AiConfig | null) => void;
   onBack: () => void;
 }
 
-export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, appearance, onAppearance, voiceSample }: SettingsProps) {
+export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, appearance, onAppearance, voiceSample, features }: SettingsProps) {
   const [memoryOn, setMemoryOn] = useState(memoryEnabled);
+  const [experimentState, setExperimentState] = useState(() =>
+    Object.fromEntries(EXPERIMENTS.map(({ id }) => [id, experimentEnabled(id)])),
+  );
+  const experiments = EXPERIMENTS.filter(({ id, available }) => available && features.includes(id));
   const [msg, setMsg] = useState<string | null>(null);
   const [aiUrl, setAiUrl] = useState(aiConfig?.url ?? '');
   const [aiCode, setAiCode] = useState(aiConfig?.code ?? '');
@@ -147,9 +153,10 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
 
       <VoicePanel sample={voiceSample} />
 
-      {MEMORY_BETA_AVAILABLE && (
+      {(MEMORY_BETA_AVAILABLE || experiments.length > 0) && (
         <div className="settings-card glass">
           <p className="eyebrow">Recursos em teste (beta)</p>
+          {MEMORY_BETA_AVAILABLE && <>
           <Toggle
             label="Técnicas de memória"
             on={memoryOn}
@@ -161,6 +168,21 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
           <p className="muted small" style={{ margin: 0 }}>
             Estação da Memória (palácio, ganchos, salas de gênero) e as dicas de gancho e gênero nas viagens, em todos os módulos. Desligar só esconde: o que você criou fica guardado.
           </p>
+          </>}
+          {experiments.map((experiment) => (
+            <div key={experiment.id}>
+              <Toggle
+                label={experiment.label}
+                on={experimentState[experiment.id] ?? false}
+                onChange={() => {
+                  const on = !experimentState[experiment.id];
+                  setExperimentEnabled(experiment.id, on);
+                  setExperimentState((previous) => ({ ...previous, [experiment.id]: on }));
+                }}
+              />
+              <p className="muted small" style={{ margin: 0 }}>{experiment.description}</p>
+            </div>
+          ))}
         </div>
       )}
 
