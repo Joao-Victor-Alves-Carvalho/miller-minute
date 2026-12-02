@@ -71,16 +71,18 @@ export function stars(missedTurns: number): 1 | 2 | 3 {
 }
 
 /** Frases úteis da conversa (as respostas certas), para revisar no fim. */
-export function phrasesOf(situation: Situation): { text: string; pt: string }[] {
+export function phrasesOf(situation: Situation, includeAlternatives = false): { text: string; pt: string }[] {
   const out: { text: string; pt: string }[] = [];
   for (const step of situation.steps) {
     if (step.kind === 'build') out.push({ text: step.text, pt: step.pt });
     if (step.kind === 'choose') {
-      const best = step.options.find((o) => o.ok);
-      if (best) out.push({ text: best.text, pt: best.pt });
+      const correct = step.options.filter((option) => option.ok);
+      for (const option of includeAlternatives ? correct : correct.slice(0, 1)) {
+        out.push({ text: option.text, pt: option.pt });
+      }
     }
   }
-  return out;
+  return includeAlternatives ? [...new Map(out.map((phrase) => [phrase.text, phrase])).values()] : out;
 }
 
 /** Explicação quando a frase montada não está certa. */
