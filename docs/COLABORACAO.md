@@ -106,3 +106,16 @@ O que saiu do padrão nos módulos de estratégia, comunicação e psicologia (c
 | `module.caseArchive` testado em várias telas e botão grande no topo da tela inicial | Recurso específico vira `Feature` e cartão | Recurso `cases` e cartão na tela inicial; a apresentação foi para a tela dos casos |
 | Módulos novos marcados como "Ativo" | "Ativo" só quando o João aprovar | `status: 'construcao'` |
 | `AGENTS.md` sem os módulos novos | Docs atualizados no mesmo PR | Projeto, mapa e checklist atualizados |
+
+### Revisão de 03/12/2026 (PRs #31 a #42, do Codex)
+
+Leva noturna de 11 tarefas: tudo mergeado e publicado, CI verde, padrões respeitados (nenhum id
+publicado mudou, conteúdo novo no fim das listas, 495 vozes novas sem falhas, recursos novos
+registrados em `features` e com interruptor próprio, sem exceções por módulo nas telas).
+
+Dois desvios (corrigidos pelo Claude):
+
+| Problema | Regra | Correção |
+| --- | --- | --- |
+| Rádio Miller, treino de ouvido e repetir falas nasciam desligados (o João nem via) | Beta nasce ligado, com selo, e desliga em Ajustes (como as técnicas de memória) | `experimentEnabled` liga por padrão |
+| Rádio usava a voz do celular para todo texto em português, mesmo os que têm voz gravada | Voz do celular só onde não há áudio gravado (aqui: a tradução em português) | Gravação usada sempre que existir |

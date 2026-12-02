@@ -281,7 +281,8 @@ export function speakForRadio(text: string, devicePortuguese: boolean, signal: A
   stopSpeaking();
   const my = token;
   const localLanguage = language;
-  const clip = voiceKeyFor(language) === 'pt' ? null : clipFor(text);
+  // Só a pergunta em português (tradução) usa a voz do celular; termos com áudio gravado usam a gravação.
+  const clip = devicePortuguese ? null : clipFor(text);
   return new Promise((resolve) => {
     let finished = false;
     let triedLocal = false;

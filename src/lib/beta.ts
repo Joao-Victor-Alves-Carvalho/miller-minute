@@ -55,13 +55,14 @@ export const EXPERIMENTS = [
 
 export type ExperimentId = (typeof EXPERIMENTS)[number]['id'];
 
+/** Recurso beta nasce LIGADO (com selo "beta"); o João desliga em Ajustes → Recursos em teste. */
 export function experimentEnabled(id: ExperimentId): boolean {
   const experiment = EXPERIMENTS.find((option) => option.id === id);
   if (!experiment?.available) return false;
   try {
-    return localStorage.getItem(experiment.storageKey) === 'on';
+    return localStorage.getItem(experiment.storageKey) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 }
 

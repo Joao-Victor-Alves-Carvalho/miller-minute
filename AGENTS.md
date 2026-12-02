@@ -175,7 +175,8 @@ Gamificação: recompensa só para ações que fazem aprender (esforço vale mai
 - **Para tirar do app:** `MEMORY_BETA_AVAILABLE = false` em `src/lib/beta.ts` (some de todas as
   telas; os dados `anchors` e `palace` do progresso ficam guardados). O João também pode desligar em
   Ajustes → Recursos em teste.
-- Recurso beta novo segue o mesmo padrão: um interruptor em `beta.ts`, dados opcionais no progresso.
+- Recurso beta novo segue o mesmo padrão: um interruptor em `beta.ts`, dados opcionais no progresso,
+  **nasce ligado** (com selo "beta" no cartão) e o João desliga em Ajustes → Recursos em teste.
 
 ### Vozes, efeitos e offline
 - Vozes da ElevenLabs (modelo e IDs em `voices.config.json`) são geradas SÓ pela publicação
