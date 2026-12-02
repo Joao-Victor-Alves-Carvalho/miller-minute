@@ -3,8 +3,8 @@ import type { Mode } from '../../lib/modes';
 import { ENGLISH, type Subject } from '../../lib/subject';
 import { packs as englishPacks } from '../packs';
 import type { Pack } from '../types';
-import { frances1, frances2 } from './frances';
-import { italiano1, italiano2 } from './italiano';
+import { frances1, frances2, frances3 } from './frances';
+import { italiano1, italiano2, italiano3 } from './italiano';
 import { leisDoPoder, manualPersuasaoFbi } from './livros';
 import { musica1 } from './musica';
 import { comunicacao1, comunicacaoCasos, estrategia1, estrategiaCasos, psicologia1, psicologiaCasos } from './casos';
@@ -95,7 +95,7 @@ export const modules: LearningModule[] = [
     greeting: ['Bonjour', 'Bon après-midi', 'Bonsoir'],
     modes: null,
     flavor: 'miller',
-    packs: [frances1, frances2],
+    packs: [frances1, frances2, frances3],
     features: [...CORE, 'ear'],
     mineTitle: 'Minhas frases',
   },
@@ -113,7 +113,7 @@ export const modules: LearningModule[] = [
     greeting: ['Buongiorno', 'Buon pomeriggio', 'Buonasera'],
     modes: null,
     flavor: 'miller',
-    packs: [italiano1, italiano2],
+    packs: [italiano1, italiano2, italiano3],
     features: [...CORE, 'ear'],
     mineTitle: 'Minhas frases',
   },

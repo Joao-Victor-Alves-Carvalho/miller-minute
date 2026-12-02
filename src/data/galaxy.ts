@@ -31,6 +31,8 @@ const PLANETS: Record<string, Planet> = {
   com1: { id: 'com1', name: 'Pórtico', emoji: '💬', tagline: 'Porto orbital onde tripulações se escutam e negociam acordos', colors: ['#6d28d9', '#a855f7'] },
   psi1: { id: 'psi1', name: 'Paralaxe', emoji: '🔎', tagline: 'Observatório que cruza relatos e registros de toda a rede', colors: ['#92400e', '#d97706'] },
   conversa: { id: 'conversa', name: 'Entreposto', emoji: '🎙️', tagline: 'Na praça de encontro das tripulações, sempre há um jeito de continuar a conversa', colors: ['#0ea5e9', '#a855f7'] },
+  fr3: { id: 'fr3', name: 'Saint-Malo', emoji: '⛴️', tagline: 'Reservas, bagagens e encontros num porto de passagem', colors: ['#0369a1', '#fb7185'] },
+  it3: { id: 'it3', name: 'Trastevere', emoji: '🧳', tagline: 'Faça uma reserva, peça uma recomendação e puxe conversa na praça', colors: ['#b45309', '#65a30d'] },
   mine: { id: 'mine', name: 'Eco', emoji: '🪞', tagline: 'Feito das suas próprias frases', colors: ['#ffc94d', '#22d3ee'] },
 };
 
