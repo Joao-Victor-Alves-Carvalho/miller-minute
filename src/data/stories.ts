@@ -296,4 +296,280 @@ export const stories: Story[] = [
       },
     ],
   },
+  {
+    id: "conexao-curta",
+    title: "A tight connection",
+    subtitle: "Rafa tem poucos minutos para trocar de trem",
+    emoji: "🚆",
+    unlockAt: 220,
+    sentences: [
+      { en: "Rafa flew from Recife to London for a short holiday.", pt: "O Rafa voou do Recife para Londres para passar uns dias de férias." },
+      { en: "He took a train from the airport to a busy station.", pt: "Ele pegou um trem do aeroporto até uma estação movimentada." },
+      { en: "A sign said his next train would leave from platform seven.", pt: "Uma placa dizia que o próximo trem dele sairia da plataforma sete." },
+      { en: "Then the platform changed to twelve.", pt: "Então a plataforma mudou para a doze." },
+      { en: "Rafa asked a station worker for the quickest way there.", pt: "O Rafa perguntou a um funcionário da estação qual era o caminho mais rápido até lá." },
+      { en: "She pointed to a lift behind the ticket machines.", pt: "Ela apontou para um elevador atrás das máquinas de passagens." },
+      { en: "He reached the platform just before the doors closed.", pt: "Ele chegou à plataforma pouco antes de as portas se fecharem." },
+      { en: "On the train, he set his phone to alert him about changes.", pt: "No trem, ele configurou o celular para avisá-lo sobre mudanças." },
+    ],
+    questions: [
+      {
+        q: "Para qual plataforma o trem mudou?",
+        options: [
+          { text: "Para a doze", ok: true },
+          { text: "Para a sete", ok: false },
+          { text: "Para a dez", ok: false },
+        ],
+        why: "“Then the platform changed to twelve.”",
+      },
+      {
+        q: "Onde ficava o elevador?",
+        options: [
+          { text: "Atrás das máquinas de passagens", ok: true },
+          { text: "Dentro do trem", ok: false },
+          { text: "Ao lado das portas da rua", ok: false },
+        ],
+        why: "“She pointed to a lift behind the ticket machines.”",
+      },
+      {
+        q: "O que o Rafa configurou no celular?",
+        options: [
+          { text: "Avisos sobre mudanças", ok: true },
+          { text: "A passagem de volta", ok: false },
+          { text: "Um mapa do aeroporto", ok: false },
+        ],
+        why: "“On the train, he set his phone to alert him about changes.”",
+      },
+    ],
+  },
+  {
+    id: "cafe-entre-reunioes",
+    title: "Coffee between meetings",
+    subtitle: "Lívia puxa assunto no intervalo do trabalho",
+    emoji: "☕",
+    unlockAt: 240,
+    sentences: [
+      { en: "Lívia from Curitiba joined a team in Toronto for a week.", pt: "A Lívia, de Curitiba, se juntou a uma equipe em Toronto por uma semana." },
+      { en: "On Tuesday, she had ten minutes between meetings.", pt: "Na terça, ela tinha dez minutos entre reuniões." },
+      { en: "She went to the kitchen and found a colleague making coffee.", pt: "Ela foi até a cozinha e encontrou um colega preparando café." },
+      { en: "He asked how she was settling in.", pt: "Ele perguntou como ela estava se adaptando." },
+      { en: "Lívia said she liked the city but missed coffee from home.", pt: "A Lívia disse que gostava da cidade, mas sentia falta do café de casa." },
+      { en: "Her colleague asked how people made it in her family.", pt: "O colega perguntou como as pessoas da família dela preparavam o café." },
+      { en: "They agreed to bring different coffees to share the next day.", pt: "Eles combinaram de trazer cafés diferentes para compartilhar no dia seguinte." },
+      { en: "Back at her desk, Lívia felt more comfortable with the team.", pt: "De volta à mesa, a Lívia se sentiu mais à vontade com a equipe." },
+    ],
+    questions: [
+      {
+        q: "Quanto tempo a Lívia tinha entre reuniões?",
+        options: [
+          { text: "Dez minutos", ok: true },
+          { text: "Meia hora", ok: false },
+          { text: "Uma hora", ok: false },
+        ],
+        why: "“On Tuesday, she had ten minutes between meetings.”",
+      },
+      {
+        q: "Do que ela sentia falta?",
+        options: [
+          { text: "Do café de casa", ok: true },
+          { text: "Do ônibus", ok: false },
+          { text: "Da sala de reuniões", ok: false },
+        ],
+        why: "“Lívia said she liked the city but missed coffee from home.”",
+      },
+      {
+        q: "O que decidiram fazer no dia seguinte?",
+        options: [
+          { text: "Trazer cafés diferentes", ok: true },
+          { text: "Almoçar fora", ok: false },
+          { text: "Fazer outra reunião", ok: false },
+        ],
+        why: "“They agreed to bring different coffees to share the next day.”",
+      },
+    ],
+  },
+  {
+    id: "chuva-na-feira",
+    title: "Rain at the market",
+    subtitle: "Bia improvisa quando começa a chover",
+    emoji: "🌧️",
+    unlockAt: 260,
+    sentences: [
+      { en: "Bia was visiting Edinburgh with a friend from Brazil.", pt: "A Bia estava visitando Edimburgo com uma amiga do Brasil." },
+      { en: "They planned to buy lunch at an outdoor market.", pt: "Elas planejaram comprar almoço numa feira ao ar livre." },
+      { en: "Just as they arrived, it started pouring.", pt: "Assim que chegaram, começou a chover forte." },
+      { en: "A vendor waved them over to a stall with a cover.", pt: "Uma feirante fez sinal para elas irem até uma barraca coberta." },
+      { en: "Bia asked whether they could wait there for a few minutes.", pt: "A Bia perguntou se elas poderiam esperar ali por alguns minutos." },
+      { en: "The vendor said yes and offered them a sample of her soup.", pt: "A feirante disse que sim e ofereceu um pouco de sopa para elas experimentarem." },
+      { en: "They enjoyed it so much that they ordered two bowls.", pt: "Elas gostaram tanto que pediram duas tigelas." },
+      { en: "By the time they finished lunch, the rain had stopped.", pt: "Quando terminaram de almoçar, a chuva já tinha parado." },
+    ],
+    questions: [
+      {
+        q: "O que começou quando elas chegaram?",
+        options: [
+          { text: "Uma chuva forte", ok: true },
+          { text: "Uma apresentação", ok: false },
+          { text: "Uma fila para entrar", ok: false },
+        ],
+        why: "“Just as they arrived, it started pouring.”",
+      },
+      {
+        q: "O que a feirante deu para provarem?",
+        options: [
+          { text: "Sopa", ok: true },
+          { text: "Suco", ok: false },
+          { text: "Pão", ok: false },
+        ],
+        why: "“The vendor said yes and offered them a sample of her soup.”",
+      },
+      {
+        q: "Como estava o tempo ao terminarem o almoço?",
+        options: [
+          { text: "A chuva tinha parado", ok: true },
+          { text: "Começava a nevar", ok: false },
+          { text: "Ainda chovia forte", ok: false },
+        ],
+        why: "“By the time they finished lunch, the rain had stopped.”",
+      },
+    ],
+  },
+  {
+    id: "arquivo-incorreto",
+    title: "The wrong attachment",
+    subtitle: "Caio corrige um arquivo antes de uma reunião",
+    emoji: "📎",
+    unlockAt: 280,
+    sentences: [
+      { en: "Caio worked in Belo Horizonte with colleagues in three countries.", pt: "O Caio trabalhava em Belo Horizonte com colegas em três países." },
+      { en: "He sent a short report before a video call.", pt: "Ele enviou um relatório curto antes de uma videochamada." },
+      { en: "A colleague in Dublin asked why one number looked different.", pt: "Uma colega em Dublin perguntou por que um número parecia diferente." },
+      { en: "Caio checked his email and saw that he had attached an old file.", pt: "O Caio conferiu o e-mail e viu que tinha anexado um arquivo antigo." },
+      { en: "He wrote a quick message to explain what had happened.", pt: "Ele escreveu uma mensagem rápida para explicar o que tinha acontecido." },
+      { en: "He attached the latest version and highlighted the updated row.", pt: "Ele anexou a versão mais recente e destacou a linha atualizada." },
+      { en: "The team used the new file during the call.", pt: "A equipe usou o novo arquivo durante a chamada." },
+      { en: "Afterward, Caio added the date to each filename.", pt: "Depois, o Caio passou a colocar a data no nome de cada arquivo." },
+    ],
+    questions: [
+      {
+        q: "O que ele tinha anexado primeiro?",
+        options: [
+          { text: "Um arquivo antigo", ok: true },
+          { text: "Uma imagem", ok: false },
+          { text: "O arquivo mais recente", ok: false },
+        ],
+        why: "“Caio checked his email and saw that he had attached an old file.”",
+      },
+      {
+        q: "Como ele facilitou achar a mudança?",
+        options: [
+          { text: "Destacou a linha atualizada", ok: true },
+          { text: "Mandou outro link de reunião", ok: false },
+          { text: "Mudou o título do relatório", ok: false },
+        ],
+        why: "“He attached the latest version and highlighted the updated row.”",
+      },
+      {
+        q: "O que mudou na organização dos arquivos?",
+        options: [
+          { text: "Ele passou a incluir a data no nome", ok: true },
+          { text: "Ele passou a apagar os relatórios", ok: false },
+          { text: "Ele passou a reunir todos em um arquivo", ok: false },
+        ],
+        why: "“Afterward, Caio added the date to each filename.”",
+      },
+    ],
+  },
+  {
+    id: "quarto-elevador",
+    title: "A room by the lift",
+    subtitle: "Joana pede a troca de um quarto barulhento",
+    emoji: "🛎️",
+    unlockAt: 300,
+    sentences: [
+      { en: "Joana from Salvador checked into a small hotel in Sydney.", pt: "A Joana, de Salvador, fez check-in num hotel pequeno em Sydney." },
+      { en: "Her room was right next to the lift.", pt: "O quarto dela ficava bem ao lado do elevador." },
+      { en: "She could hear the doors opening every few minutes.", pt: "Ela ouvia as portas abrirem a cada poucos minutos." },
+      { en: "At the front desk, she explained that she needed a quiet room.", pt: "Na recepção, ela explicou que precisava de um quarto silencioso." },
+      { en: "The clerk offered a room on the top floor.", pt: "O recepcionista ofereceu um quarto no último andar." },
+      { en: "It would be ready in half an hour.", pt: "Ele estaria pronto em meia hora." },
+      { en: "Joana left her bag at the desk and went out for a walk.", pt: "A Joana deixou a bolsa na recepção e saiu para caminhar." },
+      { en: "When she came back, the new key was waiting for her.", pt: "Quando voltou, a nova chave estava esperando por ela." },
+    ],
+    questions: [
+      {
+        q: "O que fazia barulho perto do quarto?",
+        options: [
+          { text: "O elevador", ok: true },
+          { text: "O ar-condicionado", ok: false },
+          { text: "A rua", ok: false },
+        ],
+        why: "“Her room was right next to the lift.”",
+      },
+      {
+        q: "Onde ficava o novo quarto?",
+        options: [
+          { text: "No último andar", ok: true },
+          { text: "No térreo", ok: false },
+          { text: "No mesmo andar", ok: false },
+        ],
+        why: "“The clerk offered a room on the top floor.”",
+      },
+      {
+        q: "O que ela fez enquanto esperava?",
+        options: [
+          { text: "Saiu para caminhar", ok: true },
+          { text: "Esperou no quarto antigo", ok: false },
+          { text: "Foi direto ao aeroporto", ok: false },
+        ],
+        why: "“Joana left her bag at the desk and went out for a walk.”",
+      },
+    ],
+  },
+  {
+    id: "trabalho-fusos",
+    title: "Two time zones",
+    subtitle: "Nando resolve uma confusão de horários",
+    emoji: "🕒",
+    unlockAt: 320,
+    sentences: [
+      { en: "Nando from Goiânia arranged a call with a colleague in Vancouver.", pt: "O Nando, de Goiânia, marcou uma chamada com uma colega em Vancouver." },
+      { en: "His calendar showed the call at four in the afternoon.", pt: "O calendário dele mostrava a chamada às quatro da tarde." },
+      { en: "His colleague wrote that the same time was too early for her.", pt: "A colega escreveu que aquele horário era cedo demais para ela." },
+      { en: "Nando noticed that he had not included a time zone in his message.", pt: "O Nando percebeu que não tinha incluído o fuso horário na mensagem." },
+      { en: "He sent two options and wrote both local times beside each one.", pt: "Ele enviou duas opções e escreveu os dois horários locais ao lado de cada uma." },
+      { en: "She picked the later slot because it fit her workday.", pt: "Ela escolheu o horário mais tarde porque encaixava no expediente dela." },
+      { en: "They added the choice to a calendar invitation.", pt: "Eles colocaram a escolha num convite de calendário." },
+      { en: "This time, both joined the call at the same moment.", pt: "Dessa vez, os dois entraram na chamada no mesmo momento." },
+    ],
+    questions: [
+      {
+        q: "Que informação faltava na mensagem inicial?",
+        options: [
+          { text: "O fuso horário", ok: true },
+          { text: "O nome dela", ok: false },
+          { text: "O assunto da chamada", ok: false },
+        ],
+        why: "“Nando noticed that he had not included a time zone in his message.”",
+      },
+      {
+        q: "Qual opção ela escolheu?",
+        options: [
+          { text: "A mais tarde", ok: true },
+          { text: "A mais cedo", ok: false },
+          { text: "Nenhuma das duas", ok: false },
+        ],
+        why: "“She picked the later slot because it fit her workday.”",
+      },
+      {
+        q: "Onde registraram o horário escolhido?",
+        options: [
+          { text: "Num convite de calendário", ok: true },
+          { text: "Num relatório", ok: false },
+          { text: "No chat durante a chamada", ok: false },
+        ],
+        why: "“They added the choice to a calendar invitation.”",
+      },
+    ],
+  },
 ];
