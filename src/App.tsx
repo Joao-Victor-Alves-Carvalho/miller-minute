@@ -43,6 +43,9 @@ import {
   type Progress,
 } from './lib/progress';
 import { buildSession, DEFAULT_SESSION, dueItems, mistakeItems, shuffle, unseenItems, type Step } from './lib/session';
+import { Radio } from './screens/Radio';
+import { experimentEnabled } from './lib/beta';
+import { recordRadioMiss } from './lib/radio';
 import { Chat } from './screens/Chat';
 import { Ear } from './screens/Ear';
 import { Home } from './screens/Home';
@@ -78,6 +81,7 @@ type Screen =
   | { name: 'crew' }
   | { name: 'cards' }
   | { name: 'memory' }
+  | { name: 'radio' }
   | { name: 'cases' }
   | { name: 'ear' }
   | { name: 'progress' }
@@ -87,10 +91,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -447,7 +451,15 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 onBack={goHome}
               />
             )}
-            {screen.name === 'progress' && <ProgressScreen progress={progress} onBack={goHome} onWords={() => setScreen({ name: 'words' })} />}
+            {screen.name === 'radio' && module.features.includes('radio') && experimentEnabled('radio') && (
+              <Radio
+                due={plan.due}
+                audioPaused={pausedMinutes(progress, 'audio', Date.now()) > 0}
+                onMiss={(id) => setProgress((previous) => recordRadioMiss(previous, id, Date.now()))}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'progress'  && <ProgressScreen progress={progress} onBack={goHome} onWords={() => setScreen({ name: 'words' })} />}
             {screen.name === 'settings' && (
               <Settings
                 progress={progress}
@@ -455,6 +467,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 aiConfig={aiConfig}
                 appearance={appearance}
                 onAppearance={onAppearance}
+                features={module.features}
                 voiceSample={module.speechLang ? (module.packs[0]?.items[0]?.en ?? null) : null}
                 onAiConfig={(cfg) => {
                   saveAiConfig(cfg);

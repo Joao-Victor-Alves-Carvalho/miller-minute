@@ -24,3 +24,37 @@ export function setMemoryEnabled(on: boolean): void {
     // ignora
   }
 }
+
+export const RADIO_BETA_AVAILABLE = true;
+
+export const EXPERIMENTS = [
+  {
+    id: 'radio',
+    available: RADIO_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-radio',
+    label: 'Rádio Miller',
+    description: 'Faça revisões com áudio, pausa para lembrar e resposta automática. As falas em português precisam da voz offline do celular.',
+  },
+] as const;
+
+export type ExperimentId = (typeof EXPERIMENTS)[number]['id'];
+
+export function experimentEnabled(id: ExperimentId): boolean {
+  const experiment = EXPERIMENTS.find((option) => option.id === id);
+  if (!experiment?.available) return false;
+  try {
+    return localStorage.getItem(experiment.storageKey) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function setExperimentEnabled(id: ExperimentId, on: boolean): void {
+  const experiment = EXPERIMENTS.find((option) => option.id === id);
+  if (!experiment?.available) return;
+  try {
+    localStorage.setItem(experiment.storageKey, on ? 'on' : 'off');
+  } catch {
+    // O navegador pode bloquear armazenamento.
+  }
+}
