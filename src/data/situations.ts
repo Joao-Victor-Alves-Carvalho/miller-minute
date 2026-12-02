@@ -747,7 +747,7 @@ export const situations: Situation[] = [
           { text: 'Could you show me the price tag?', pt: 'Você poderia me mostrar a etiqueta de preço?', ok: false, why: 'Price tag indica preço, não validade.' },
         ],
       },
-      { kind: 'build', goal: 'Agradeça por ela ter dedicado tempo para explicar.', text: 'Thanks for taking the time to explain.', pt: 'Obrigado por dedicar um tempo para explicar.', extra: ['of', 'for'] },
+      { kind: 'build', goal: 'Agradeça por ela ter dedicado tempo para explicar.', text: 'Thanks for taking the time to explain.', pt: 'Obrigado por dedicar um tempo para explicar.', extra: ['of', 'from'] },
       { kind: 'them', text: 'You\'re welcome. Come back if you have more questions.', pt: 'De nada. Volte se tiver mais perguntas.' },
     ],
   },
