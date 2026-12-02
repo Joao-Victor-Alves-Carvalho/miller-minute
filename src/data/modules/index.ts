@@ -6,7 +6,7 @@ import type { Pack } from '../types';
 import { frances1, frances2, frances3 } from './frances';
 import { italiano1, italiano2, italiano3 } from './italiano';
 import { leisDoPoder, manualPersuasaoFbi } from './livros';
-import { musica1 } from './musica';
+import { musica1, musica2 } from './musica';
 import { comunicacao1, comunicacaoCasos, estrategia1, estrategiaCasos, psicologia1, psicologiaCasos } from './casos';
 
 /**
@@ -132,7 +132,7 @@ export const modules: LearningModule[] = [
     greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
     modes: CONCEPT_MODES,
     flavor: 'musica',
-    packs: [musica1],
+    packs: [musica1, musica2],
     features: CORE,
     mineTitle: 'Meus cartões',
   },
