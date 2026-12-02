@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { planetFor } from '../data/galaxy';
 import { modules } from '../data/modules';
+import { EXPERIMENTS, experimentEnabled } from './beta';
 import { flavorOf } from './flavor';
 import { voiceKeyFor } from './voiceKeys';
 
@@ -51,5 +52,9 @@ describe('padrões de todo módulo', () => {
       const all = [f.title, f.total(3_600_000), ...f.today(3_600_000).map((l) => l.parts.join('')), f.landing(600_000).parts.join(''), f.medals.hour.title, f.medals.tenhours.title, ...f.facts].join(' ');
       expect(all, m.id).not.toMatch(/Miller|Gargantua/);
     }
+  });
+
+  it('recursos beta nascem ligados (o João desliga em Ajustes)', () => {
+    for (const e of EXPERIMENTS) if (e.available) expect(experimentEnabled(e.id), `${e.id} deveria nascer ligado`).toBe(true);
   });
 });
