@@ -76,6 +76,9 @@ export function Home(props: Props) {
   const planetsVisited = Object.keys(progress.voyage.landed).length;
 
   const tiles: { id: string; emoji: string; title: string; sub: string; onClick: () => void; badge?: number }[] = [
+    ...(module.caseArchive
+      ? [{ id: 'cases', emoji: module.emoji, title: module.caseArchive.title, sub: `${module.caseArchive.scenarios.length} casos para decidir`, onClick: () => onNavigate('cases') }]
+      : []),
     { id: 'galaxy', emoji: '🌌', title: 'Galáxia', sub: dimStars > 0 ? `${dimStars} estrelas apagando` : `${planetsVisited} ${planetsVisited === 1 ? 'planeta visitado' : 'planetas visitados'}`, onClick: () => onNavigate('galaxy') },
     { id: 'crew', emoji: '🧑‍🚀', title: 'Diário da tripulação', sub: `Capítulo ${crewOpen.length} de ${crewChapters.length}`, onClick: () => onNavigate('crew'), badge: crewNew },
     { id: 'hangar', emoji: '🛠️', title: 'Hangar', sub: `${found} de ${cosmetics.length} achados`, onClick: () => onNavigate('hangar') },
@@ -120,7 +123,7 @@ export function Home(props: Props) {
           </h1>
         ) : (
           <h1 className="logo">
-            {module.caseArchive ? module.name : module.area.toLowerCase()}<span>.</span>
+            {module.area.toLowerCase()}<span>.</span>
           </h1>
         )}
         <span className="spacer" />
@@ -133,15 +136,6 @@ export function Home(props: Props) {
           </span>
         </button>
       </motion.header>
-
-      {module.caseArchive && (
-        <div className="settings-card glass">
-          <p className="case-briefing">{module.caseArchive.intro}</p>
-          <button type="button" className="btn btn-primary btn-block" onClick={() => onNavigate('cases')}>
-            {module.caseArchive.title}
-          </button>
-        </div>
-      )}
 
       <motion.div className="hero glass" {...enter(1)}>
         <div>

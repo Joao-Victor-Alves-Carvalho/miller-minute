@@ -367,7 +367,6 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 setMood={setMood}
                 onFinish={finish}
                 onExit={goHome}
-                showScore={!module.caseArchive}
                 planet={planetOf(screen.planetId)}
                 ship={ship}
               />
@@ -380,7 +379,6 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 ship={ship}
                 firstLanding={screen.firstLanding}
                 sound={soundOn}
-                showScore={!module.caseArchive}
                 onDone={goHome}
               />
             )}

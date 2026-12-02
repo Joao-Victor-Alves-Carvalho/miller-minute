@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="estrategia-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#164e63"/><stop offset="1" stop-color="#0891b2"/></linearGradient>
+    <radialGradient id="estrategia-shine" cx="0.3" cy="0.2" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#estrategia-bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#estrategia-shine)"/>
+  <g fill="#ffffff" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round"><circle cx="256" cy="256" r="150" fill="none" stroke-width="22"/><path d="M256 136 L292 256 L256 376 L220 256 Z" stroke="none" opacity="0.35"/><path d="M256 136 L292 256 L220 256 Z" stroke="none"/><circle cx="256" cy="256" r="18" stroke="none" fill="#164e63"/><g stroke-width="14"><path d="M256 96 L256 116"/><path d="M256 396 L256 416"/><path d="M96 256 L116 256"/><path d="M396 256 L416 256"/></g></g>
+</svg>

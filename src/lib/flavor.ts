@@ -8,7 +8,7 @@ import { subject } from './subject';
  *
  * Uma linha é uma lista de trechos: os de posição ímpar aparecem em negrito.
  */
-export type FlavorId = 'miller' | 'musica' | 'livros' | 'trabalho' | 'casos';
+export type FlavorId = 'miller' | 'musica' | 'livros' | 'trabalho' | 'estrategia' | 'comunicacao' | 'psicologia';
 export type Line = { emoji: string; parts: string[] };
 
 export interface Flavor {
@@ -35,10 +35,11 @@ export function num(value: number, digits = 1): string {
 
 const minutes = (ms: number) => ms / 60_000;
 
-/** "0,4 pomodoro", "1 pomodoro", "2 pomodoros" (em português, menos de 2 fica no singular). */
+/** "0 pomodoros", "0,4 pomodoro", "1 pomodoro", "2 pomodoros" (de 0 a 2, exclusive, fica no singular; zero é plural). */
 export function count(value: number, singular: string, pluralWord: string): string {
   const shown = num(value);
-  return `${shown} ${Number(shown.replace(/\./g, '').replace(',', '.')) < 2 ? singular : pluralWord}`;
+  const n = Number(shown.replace(/\./g, '').replace(',', '.'));
+  return `${shown} ${n > 0 && n < 2 ? singular : pluralWord}`;
 }
 
 const MILLER: Flavor = {
@@ -150,20 +151,82 @@ const TRABALHO: Flavor = {
   },
 };
 
-const CASOS: Flavor = {
-  title: 'Tempo em missão',
-  today: (ms) => [{ emoji: '🧭', parts: ['Você dedicou ', formatStudy(ms), ' à prática hoje.'] }],
-  total: (ms) => `No total: ${formatStudy(ms)} de prática`,
-  landing: (ms) => ({ emoji: '🧭', parts: ['Nesta viagem, você praticou por ', formatStudy(ms), '.'] }),
-  progress: (ms) => ({ emoji: '🧭', parts: ['Tempo de prática: ', formatStudy(ms)] }),
-  facts: [],
+/** Partida de xadrez rápido: 5 minutos para cada jogador (10 no total). */
+const BLITZ_MIN = 10;
+
+const ESTRATEGIA: Flavor = {
+  title: 'Tempo de navegação',
+  today: (ms) => [
+    { emoji: '♟️', parts: ['Seus ', formatStudy(ms), ' de estudo hoje dariam para ', count(minutes(ms) / BLITZ_MIN, 'partida', 'partidas'), ' de xadrez rápido (5 minutos para cada lado).'] },
+    { emoji: '🧭', parts: ['Decidir bem é treinar: cada caso revisado é uma rota a mais no seu mapa.'] },
+  ],
+  total: (ms) => `No total: ${formatStudy(ms)} de estudo · ${count(minutes(ms) / BLITZ_MIN, 'partida', 'partidas')} de xadrez rápido`,
+  landing: (ms) => ({ emoji: '🧭', parts: ['Nessa viagem de ', formatStudy(ms), ', daria para jogar ', count(minutes(ms) / BLITZ_MIN, 'partida', 'partidas'), ' de xadrez rápido.'] }),
+  progress: (ms) => ({ emoji: '♟️', parts: [`Em ${formatStudy(ms)} de estudo, daria para jogar ${count(minutes(ms) / BLITZ_MIN, 'partida', 'partidas')} de xadrez rápido.`] }),
+  facts: [
+    'A Arte da Guerra, atribuída a Sun Tzu, foi escrita há cerca de 2.500 anos e ainda é estudada em estratégia e negócios.',
+    'O ciclo OODA (observar, orientar, decidir, agir) foi criado pelo coronel John Boyd, da Força Aérea dos EUA.',
+    'O "pré-mortem", proposto pelo psicólogo Gary Klein, imagina que o plano já fracassou para descobrir os motivos antes de começar.',
+    'Herbert Simon chamou de "racionalidade limitada" o fato de decidirmos com tempo e informação limitados; ele ganhou o Nobel de Economia em 1978.',
+    'A análise SWOT organiza forças, fraquezas, oportunidades e ameaças: é uma das ferramentas de planejamento mais usadas.',
+    'No xadrez, o número de partidas possíveis é tão grande que nem computadores calculam todas: por isso os jogadores usam princípios.',
+  ],
   medals: {
-    hour: { title: 'Uma hora de prática', desc: '60 minutos de estudo' },
-    tenhours: { emoji: '🧭', title: 'Explorador', desc: '10 horas de estudo' },
+    hour: { title: 'Uma hora de navegação', desc: '60 min de estudo (umas 6 partidas de xadrez rápido)' },
+    tenhours: { emoji: '♟️', title: 'Estrategista', desc: '10 horas de estudo' },
   },
 };
 
-const FLAVORS: Record<FlavorId, Flavor> = { miller: MILLER, musica: MUSICA, livros: LIVROS, trabalho: TRABALHO, casos: CASOS };
+/** Ritmo médio de fala numa conversa: cerca de 150 palavras por minuto. */
+const SPOKEN_WPM = 150;
+
+const COMUNICACAO: Flavor = {
+  title: 'Tempo de diálogo',
+  today: (ms) => [
+    { emoji: '🗣️', parts: ['Falando no ritmo de uma conversa (umas 150 palavras por minuto), seus ', formatStudy(ms), ' de hoje seriam ', count((minutes(ms) * SPOKEN_WPM), 'palavra', 'palavras'), '.'] },
+    { emoji: '👂', parts: ['Antes de responder, repita com suas palavras o que entendeu: é o jeito mais rápido de evitar mal-entendido.'] },
+  ],
+  total: (ms) => `No total: ${formatStudy(ms)} de estudo · ${count(minutes(ms) * SPOKEN_WPM, 'palavra', 'palavras')} de conversa`,
+  landing: (ms) => ({ emoji: '💬', parts: ['Nessa viagem de ', formatStudy(ms), ', caberia uma conversa de ', count(minutes(ms) * SPOKEN_WPM, 'palavra', 'palavras'), '.'] }),
+  progress: (ms) => ({ emoji: '🗣️', parts: [`Em ${formatStudy(ms)} de estudo, caberiam ${count(minutes(ms) * SPOKEN_WPM, 'palavra', 'palavras')} de conversa.`] }),
+  facts: [
+    'Ágora era a praça pública das cidades gregas antigas, onde as pessoas se reuniam para debater.',
+    'A Comunicação Não Violenta, criada pelo psicólogo Marshall Rosenberg, organiza a fala em observação, sentimento, necessidade e pedido.',
+    'A expressão "escuta ativa" foi popularizada por Carl Rogers e Richard Farson num texto de 1957.',
+    'Como Fazer Amigos e Influenciar Pessoas, de Dale Carnegie, foi lançado em 1936 e segue entre os livros mais vendidos do tema.',
+    'Como Chegar ao Sim, de Roger Fisher e William Ury (1981), popularizou negociar por interesses, e não por posições.',
+    'Parafrasear o que o outro disse antes de responder mostra que você ouviu e confirma se entendeu certo.',
+  ],
+  medals: {
+    hour: { title: 'Uma hora de diálogo', desc: '60 min de estudo' },
+    tenhours: { emoji: '🤝', title: 'Diplomata', desc: '10 horas de estudo' },
+  },
+};
+
+const PSICOLOGIA: Flavor = {
+  title: 'Tempo de investigação',
+  today: (ms) => [
+    { emoji: '🔎', parts: ['Você investigou por ', formatStudy(ms), ' hoje.'] },
+    { emoji: '🧠', parts: ['A memória de trabalho segura só ', 'uns 4 itens', ' por vez: anote as pistas em vez de guardar tudo de cabeça.'] },
+  ],
+  total: (ms) => `No total: ${formatStudy(ms)} de investigação`,
+  landing: (ms) => ({ emoji: '🔎', parts: ['Nessa viagem, você investigou por ', formatStudy(ms), '.'] }),
+  progress: (ms) => ({ emoji: '🔎', parts: [`Em ${formatStudy(ms)} de estudo, você cruzou pistas e revisou hipóteses.`] }),
+  facts: [
+    'Paralaxe é a mudança aparente de posição de um objeto visto de dois pontos diferentes; astrônomos a usam para medir a distância de estrelas próximas.',
+    'Viés de confirmação é a tendência de buscar e lembrar o que confirma o que já pensamos.',
+    'O psicólogo Daniel Kahneman ganhou o Nobel de Economia em 2002 por estudos sobre julgamento e decisão.',
+    'Pesquisas de Elizabeth Loftus mostram que a lembrança de uma testemunha pode mudar conforme as perguntas feitas depois.',
+    'O efeito Dunning-Kruger, descrito em 1999, mostra que pouca habilidade numa área pode vir com confiança demais.',
+    'Na ciência, procurar o que derrubaria uma hipótese testa mais do que juntar exemplos a favor dela.',
+  ],
+  medals: {
+    hour: { title: 'Uma hora de investigação', desc: '60 min de estudo' },
+    tenhours: { emoji: '🕵️', title: 'Detetive', desc: '10 horas de estudo' },
+  },
+};
+
+const FLAVORS: Record<FlavorId, Flavor> = { miller: MILLER, musica: MUSICA, livros: LIVROS, trabalho: TRABALHO, estrategia: ESTRATEGIA, comunicacao: COMUNICACAO, psicologia: PSICOLOGIA };
 
 export function flavorOf(id: FlavorId): Flavor {
   return FLAVORS[id];
