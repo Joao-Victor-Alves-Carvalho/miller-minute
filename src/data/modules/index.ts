@@ -15,6 +15,7 @@ import { comunicacao1, comunicacaoCasos, estrategia1, estrategiaCasos, psicologi
  * Melhoria de metodologia entra no motor e vale para todos os módulos.
  */
 export type Feature =
+  | 'music-ear'
   | 'radio'
   | 'galaxy'
   | 'crew'
@@ -134,7 +135,7 @@ export const modules: LearningModule[] = [
     modes: CONCEPT_MODES,
     flavor: 'musica',
     packs: [musica1, musica2],
-    features: CORE,
+    features: [...CORE, 'music-ear'],
     mineTitle: 'Meus cartões',
   },
   {

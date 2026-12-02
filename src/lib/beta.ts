@@ -26,6 +26,7 @@ export function setMemoryEnabled(on: boolean): void {
 }
 
 export const RADIO_BETA_AVAILABLE = true;
+export const MUSIC_EAR_BETA_AVAILABLE = true;
 
 export const EXPERIMENTS = [
   {
@@ -34,6 +35,13 @@ export const EXPERIMENTS = [
     storageKey: 'alexandria:beta-radio',
     label: 'Rádio Miller',
     description: 'Faça revisões com áudio, pausa para lembrar e resposta automática. As falas em português precisam da voz offline do celular.',
+  },
+  {
+    id: 'music-ear',
+    available: MUSIC_EAR_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-ouvido-musical',
+    label: 'Treino de ouvido',
+    description: 'Identifique intervalos e acordes em rodadas de dez. Os sons são gerados no celular e funcionam offline.',
   },
 ] as const;
 

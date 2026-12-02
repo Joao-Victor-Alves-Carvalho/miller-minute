@@ -82,6 +82,7 @@ export function Home(props: Props) {
     { id: 'galaxy', emoji: '🌌', title: 'Galáxia', sub: dimStars > 0 ? `${dimStars} estrelas apagando` : `${planetsVisited} ${planetsVisited === 1 ? 'planeta visitado' : 'planetas visitados'}`, onClick: () => onNavigate('galaxy') },
     { id: 'crew', emoji: '🧑‍🚀', title: 'Diário da tripulação', sub: `Capítulo ${crewOpen.length} de ${crewChapters.length}`, onClick: () => onNavigate('crew'), badge: crewNew },
     { id: 'hangar', emoji: '🛠️', title: 'Hangar', sub: `${found} de ${cosmetics.length} achados`, onClick: () => onNavigate('hangar') },
+    { id: 'music-ear', beta: 'music-ear', emoji: '🎹', title: 'Treino de ouvido', sub: 'Intervalos e acordes · beta', onClick: () => onNavigate('music-ear') },
     { id: 'radio', beta: 'radio', emoji: '📻', title: 'Rádio Miller', sub: 'Revisão só de áudio · beta', onClick: () => onNavigate('radio') },
     { id: 'memory', emoji: '🧠', title: 'Estação da Memória', sub: 'Palácio, ganchos e gênero · beta', onClick: () => onNavigate('memory') },
     { id: 'cards', emoji: '🗒️', title: module.mineTitle, sub: `${progress.custom.length} ${progress.custom.length === 1 ? 'criado' : 'criados'} por você`, onClick: () => onNavigate('cards') },

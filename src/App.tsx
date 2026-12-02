@@ -43,6 +43,7 @@ import {
   type Progress,
 } from './lib/progress';
 import { buildSession, DEFAULT_SESSION, dueItems, mistakeItems, shuffle, unseenItems, type Step } from './lib/session';
+import { MusicEar } from './screens/MusicEar';
 import { Radio } from './screens/Radio';
 import { experimentEnabled } from './lib/beta';
 import { recordRadioMiss } from './lib/radio';
@@ -82,6 +83,7 @@ type Screen =
   | { name: 'cards' }
   | { name: 'memory' }
   | { name: 'radio' }
+  | { name: 'music-ear' }
   | { name: 'cases' }
   | { name: 'ear' }
   | { name: 'progress' }
@@ -91,10 +93,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -451,7 +453,10 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 onBack={goHome}
               />
             )}
-            {screen.name === 'radio' && module.features.includes('radio') && experimentEnabled('radio') && (
+            {screen.name === 'music-ear' && module.features.includes('music-ear') && experimentEnabled('music-ear') && (
+              <MusicEar audioPaused={pausedMinutes(progress, 'audio', Date.now()) > 0} onBack={goHome} />
+            )}
+            {screen.name === 'radio'  && module.features.includes('radio') && experimentEnabled('radio') && (
               <Radio
                 due={plan.due}
                 audioPaused={pausedMinutes(progress, 'audio', Date.now()) > 0}
