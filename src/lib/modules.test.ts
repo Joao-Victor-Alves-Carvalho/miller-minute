@@ -48,7 +48,9 @@ describe('central de módulos', () => {
     expect(moduleById('frances')!.packs[0]!.items.length).toBeGreaterThanOrEqual(50);
     expect(moduleById('italiano')!.packs[0]!.items.length).toBeGreaterThanOrEqual(50);
     expect(musica1.items.length).toBeGreaterThanOrEqual(30);
-    expect(leisDoPoder.items).toHaveLength(12);
+    expect(leisDoPoder.items).toHaveLength(48);
+    expect(leisDoPoder.items.map((item) => Number(/^Lei (\d+)/.exec(item.en)?.[1])))
+      .toEqual(Array.from({ length: 48 }, (_, i) => i + 1));
     expect(moduleById('trabalho')!.features).toContain('cards');
   });
 
