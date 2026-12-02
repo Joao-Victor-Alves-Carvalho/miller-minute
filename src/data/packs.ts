@@ -2,8 +2,8 @@ import { pack1 } from './pack1';
 import { pack2 } from './pack2';
 import { themes } from './themes';
 import { conversa } from './conversa';
-import { frances1, frances2 } from './modules/frances';
-import { italiano1, italiano2 } from './modules/italiano';
+import { frances1, frances2, frances3 } from './modules/frances';
+import { italiano1, italiano2, italiano3 } from './modules/italiano';
 import { leisDoPoder, manualPersuasaoFbi } from './modules/livros';
 import { musica1 } from './modules/musica';
 import { comunicacao1, estrategia1, psicologia1 } from './modules/casos';
@@ -13,7 +13,7 @@ import type { Item, Pack } from './types';
 export const packs: Pack[] = [pack1, pack2, ...themes, conversa];
 
 /** Pacotes das outras disciplinas da central (ids com prefixo próprio, sem colisão). */
-const otherPacks: Pack[] = [frances1, italiano1, musica1, leisDoPoder, estrategia1, comunicacao1, psicologia1, frances2, italiano2, manualPersuasaoFbi];
+const otherPacks: Pack[] = [frances1, italiano1, musica1, leisDoPoder, estrategia1, comunicacao1, psicologia1, frances2, italiano2, manualPersuasaoFbi, frances3, italiano3];
 
 export const itemsById: ReadonlyMap<string, Item> = new Map(
   [...packs, ...otherPacks].flatMap((pack) => pack.items.map((item) => [item.id, item] as const)),
