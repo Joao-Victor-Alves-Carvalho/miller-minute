@@ -43,6 +43,7 @@ export function Cases({ archive, progress, onSave, onBack }: Props) {
         />
       ) : (
         <div className="options">
+          <p className="case-briefing">{archive.intro}</p>
           <h2 ref={heading} tabIndex={-1} className="case-heading">Escolha um caso</h2>
           {archive.scenarios.map((scenario) => {
             const saved = progress[scenario.id];

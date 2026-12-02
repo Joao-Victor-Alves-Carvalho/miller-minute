@@ -87,3 +87,25 @@ daqui no mesmo PR.
 | Livros: leis 13 a 48 em resumos próprios; próximo livro escolhido pelo João | Repetição espaçada | Próximo livro | Codex |
 | Trabalho: transformar trecho de manual em cartões com IA | Recuperação | Depende da IA ativa | Qualquer um |
 | Cópia automática do progresso na nuvem (usando o servidor da IA) | Proteção dos dados | Depende da IA ativa | Claude |
+
+## Lições das revisões
+
+Registro do que saiu do padrão e como evitar. Cada item virou regra no "Checklist de padrões" do
+`AGENTS.md` e, quando possível, teste em `src/lib/standards.test.ts`.
+
+### Revisão de 02/12/2026 (PRs #24 a #28, do Codex)
+
+O que estava certo: modelo de PR, versão, testes, PRs separados por assunto, rotina antes do merge e
+publicação conferida. O conteúdo de livros respeitou a regra de resumos com nossas palavras.
+
+O que saiu do padrão nos módulos de estratégia, comunicação e psicologia (corrigido pelo Claude):
+
+| Problema | Regra | Correção |
+| --- | --- | --- |
+| Sem voz (`speechLang: null`) | Disciplinas sem idioma falam em português | `speechLang: 'pt-BR'` |
+| Emoji com gradiente no lugar do ícone (`ModuleIcon` com exceção) | Todo módulo tem SVG desenhado | 3 ícones em `public/modules/` e `ModuleIcon` sem exceção |
+| Tema genérico "casos" sem curiosidades | Disciplina sem idioma tem tema próprio com curiosidades verificáveis | Temas `estrategia`, `comunicacao` e `psicologia` |
+| Placar, combo e Progresso escondidos só nesses módulos (`showScore`, `features` sem `progress`) | Motor igual para todos; diferença só pelo registro | `showScore` removido; `progress` de volta |
+| `module.caseArchive` testado em várias telas e botão grande no topo da tela inicial | Recurso específico vira `Feature` e cartão | Recurso `cases` e cartão na tela inicial; a apresentação foi para a tela dos casos |
+| Módulos novos marcados como "Ativo" | "Ativo" só quando o João aprovar | `status: 'construcao'` |
+| `AGENTS.md` sem os módulos novos | Docs atualizados no mesmo PR | Projeto, mapa e checklist atualizados |

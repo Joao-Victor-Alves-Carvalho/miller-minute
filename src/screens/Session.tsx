@@ -67,7 +67,6 @@ interface Props {
   /** Destino da viagem e nave em uso. */
   planet: Planet;
   ship: Cosmetic;
-  showScore: boolean;
 }
 
 interface Outcome {
@@ -86,7 +85,7 @@ const BAD = ['Quase!', 'Não foi dessa vez', 'Bora de novo'];
 const support = () => speechSupport(canSpeak());
 const pick = (list: readonly string[]) => list[Math.floor(Math.random() * list.length)] ?? '';
 
-export function Session({ steps, kind, pool, progress, updateProgress, setMood, onFinish, onExit, planet, ship, showScore }: Props) {
+export function Session({ steps, kind, pool, progress, updateProgress, setMood, onFinish, onExit, planet, ship }: Props) {
   const [queue, setQueue] = useState(steps);
   const [index, setIndex] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -704,7 +703,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
         </button>
         <div className="combo" aria-live="polite">
           <AnimatePresence>
-            {showScore && combo >= 2 && (
+            {combo >= 2 && (
               <motion.span
                 key={combo}
                 className="row"

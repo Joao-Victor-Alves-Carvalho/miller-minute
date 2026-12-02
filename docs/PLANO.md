@@ -218,6 +218,15 @@ Reforço para criar a primeira lembrança do que é difícil; quem segura no lon
   estufa gelada ❄️; dica nas palavras novas e no resultado, e um treino rápido de 10 palavras.
 - Interruptor: Ajustes → Recursos em teste, ou `src/lib/beta.ts` para tirar do app.
 
+## Módulos com casos interativos (v2.6, revisados na v2.9)
+
+Estratégia (Minute Bússola, planeta Meridiano), comunicação (Minute Ágora, Pórtico) e psicologia
+(Minute Prisma, Paralaxe), criados pelo Codex: além dos cartões de revisão, têm **casos** em que o João
+escolhe o que investigar, vê a consequência e escreve uma reflexão (recurso `cases`). Na revisão de
+02/12 entraram no padrão dos outros módulos: voz em português, ícones, tema próprio com curiosidades,
+placar e Progresso iguais aos outros módulos e casos como cartão da tela inicial. O teste
+`src/lib/standards.test.ts` passou a cobrar esses padrões de todo módulo.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

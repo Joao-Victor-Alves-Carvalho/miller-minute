@@ -28,7 +28,9 @@ export type Feature =
   | 'mistakes'
   | 'metro'
   | 'capsule'
-  | 'progress';
+  | 'progress'
+  /** Casos interativos (decisões com consequências) dos módulos de estratégia, comunicação e psicologia. */
+  | 'cases';
 
 export interface LearningModule extends Subject {
   name: string;
@@ -53,13 +55,14 @@ const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'prog
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
 const CASE_MODULE = {
-  status: 'ativo',
-  speechLang: null,
+  // Como os outros módulos novos: "ativo" só quando o João aprovar.
+  status: 'construcao',
+  // Como música, livros e trabalho: os cartões são lidos em português.
+  speechLang: 'pt-BR',
   target: null,
   greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
   modes: CONCEPT_MODES,
-  flavor: 'casos',
-  features: CORE.filter((feature) => feature !== 'progress'),
+  features: [...CORE, 'cases'],
   mineTitle: 'Meus cartões',
 } as const satisfies Partial<LearningModule>;
 
@@ -181,6 +184,7 @@ export const modules: LearningModule[] = [
     tagline: 'Trace rotas e tome decisões com mapas incompletos',
     colors: ['#164e63', '#0891b2'],
     storageKey: 'miller-hub:estrategia:v1',
+    flavor: 'estrategia',
     packs: [estrategia1],
     caseArchive: {
       title: 'Despachos de navegação',
@@ -197,6 +201,7 @@ export const modules: LearningModule[] = [
     tagline: 'Abra canais de diálogo e negocie entre tripulações',
     colors: ['#6d28d9', '#a855f7'],
     storageKey: 'miller-hub:comunicacao:v1',
+    flavor: 'comunicacao',
     packs: [comunicacao1],
     caseArchive: {
       title: 'Canal de negociações',
@@ -213,6 +218,7 @@ export const modules: LearningModule[] = [
     tagline: 'Cruze pistas e investigue versões contraditórias',
     colors: ['#92400e', '#d97706'],
     storageKey: 'miller-hub:psicologia:v1',
+    flavor: 'psicologia',
     packs: [psicologia1],
     caseArchive: {
       title: 'Arquivos de investigação',

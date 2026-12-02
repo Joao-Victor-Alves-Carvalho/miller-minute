@@ -12,7 +12,9 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 
 - Abre numa galeria de módulos (`src/screens/Hub.tsx`). O **Miller Minute** (inglês, tema
   Interstellar) é o módulo principal; há também francês, italiano, música, livros (As 48 Leis do
-  Poder) e trabalho (cartões que o João cria).
+  Poder e Manual de Persuasão do FBI), trabalho (cartões que o João cria) e três módulos com
+  **casos interativos**: estratégia (Minute Bússola), comunicação (Minute Ágora) e psicologia
+  (Minute Prisma).
 - **Meta do João:** conversar com estrangeiros em qualquer lugar em ~6 meses, estudando 1h a 1h30
   por dia, 30 a 40 min offline no metrô. Ele usa o app no celular.
 - **O que ele valoriza:** aprender jogando (viagens, tarefas, galáxia, hangar), sem metas cobrando,
@@ -32,6 +34,9 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/voyage.ts`, `galaxy.ts`, `hangar.ts`, `medals.ts` | Jogo: tarefas da viagem, estrelas, achados, medalhas |
 | `src/lib/progress.ts` | Formato do progresso, normalização e leitura/gravação |
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
+| `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
+| `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |
+| `src/lib/standards.test.ts` | Padrões cobrados pelo CI (ícone, voz, tema, núcleo, recursos, planetas) |
 | `src/lib/speech.ts`, `voiceStore.ts`, `voiceTexts.ts`, `sfx.ts` | Vozes gravadas (ElevenLabs), download offline, efeitos sonoros |
 | `src/data/*.ts` | Conteúdo: pacotes de palavras, situações, cenas, histórias, tripulação |
 | `worker/` | Servidor da IA (Cloudflare Worker + Claude) para conversa, diário e frases |
@@ -98,6 +103,36 @@ push direto, force-push e apagar a branch são bloqueados. Se o merge for recusa
 desatualizada", faça o passo 9 (no GitHub: "Update branch"; pela API:
 `PUT /repos/{owner}/{repo}/pulls/{n}/update-branch`), espere o CI e tente de novo. Não desligue a
 proteção para passar uma mudança.
+
+## Checklist de padrões (antes de abrir o PR)
+
+Muitos destes itens são cobrados pelo CI em `src/lib/standards.test.ts`. Se o teste falhar, corrija o
+módulo; não mude o teste para passar.
+
+**Módulo novo:**
+- [ ] Entrada em `src/data/modules/index.ts` com `storageKey` própria (`miller-hub:<id>:v1`), que
+      nunca muda depois de publicada, e `status: 'construcao'` ("ativo" só quando o João aprovar).
+- [ ] Ícone desenhado em `public/modules/<id>.svg`, no estilo dos outros: quadrado arredondado com
+      gradiente nas cores do módulo e símbolo branco. Nada de emoji no lugar do ícone.
+- [ ] **Voz:** idiomas usam a voz do idioma; todas as outras disciplinas usam `speechLang: 'pt-BR'`
+      (decisão do João: tudo o que é falado também é falado nos outros módulos, em português).
+- [ ] **Tema próprio** em `src/lib/flavor.ts`: idiomas usam `miller`; as outras disciplinas têm
+      título do cartão do tempo, linhas com uma conta curiosa, pouso, medalhas de 1 h e 10 h e pelo
+      menos 6 curiosidades **verificáveis** (nada inventado; na dúvida, deixe de fora).
+- [ ] Núcleo do motor: `galaxy`, `hangar`, `cards`, `mistakes` e `progress` em `features`.
+- [ ] Planeta com nome próprio para cada pacote em `src/data/galaxy.ts`.
+- [ ] Docs: o módulo aparece em "O projeto" e no mapa deste arquivo, e numa seção de `docs/PLANO.md`.
+
+**Motor compartilhado (vale para qualquer mudança):**
+- [ ] O que muda por módulo é decidido no **registro** (`features`, `flavor`, `modes`, `speechLang`),
+      nunca com `if (module.id === …)` ou `if (module.algumaCoisa)` espalhado pelas telas. Recurso
+      só de alguns módulos vira um `Feature` novo e um cartão filtrado por `features` na tela inicial.
+- [ ] Mesmo visual e mesmas regras de jogo em todos os módulos: não esconda placar, combo ou
+      telas só num módulo. Se a ideia for boa, ela vale para todos; se for específica, vira `Feature`.
+- [ ] Nada de botões grandes fora do padrão na tela inicial: o botão principal é o de decolar; o
+      resto são cartões.
+- [ ] Textos por disciplina em `src/lib/subject.ts` ou no tema; nada de "inglês" fixo no motor.
+- [ ] Texto falado novo entra em `voiceTexts()` para ganhar voz gravada.
 
 ## Regras do produto
 

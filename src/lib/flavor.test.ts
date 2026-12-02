@@ -58,6 +58,7 @@ describe('tema de cada módulo', () => {
     expect(count(1, 'pomodoro', 'pomodoros')).toBe('1 pomodoro');
     expect(count(1.4, 'pomodoro', 'pomodoros')).toBe('1,4 pomodoro');
     expect(count(2, 'pomodoro', 'pomodoros')).toBe('2 pomodoros');
+    expect(count(0, 'partida', 'partidas')).toBe('0 partidas');
     expect(count(1500, 'semínima', 'semínimas')).toBe('1.500 semínimas');
     expect(text(flavorOf('trabalho').today(25 * 60_000)[0]!.parts)).toContain('1 pomodoro de 25');
   });
