@@ -30,6 +30,7 @@ const PLANETS: Record<string, Planet> = {
   est1: { id: 'est1', name: 'Meridiano', emoji: '🧭', tagline: 'Posto de navegação da Alexandria, onde cada nova pista pode mudar a rota', colors: ['#164e63', '#0891b2'] },
   com1: { id: 'com1', name: 'Pórtico', emoji: '💬', tagline: 'Porto orbital onde tripulações se escutam e negociam acordos', colors: ['#6d28d9', '#a855f7'] },
   psi1: { id: 'psi1', name: 'Paralaxe', emoji: '🔎', tagline: 'Observatório que cruza relatos e registros de toda a rede', colors: ['#92400e', '#d97706'] },
+  conversa: { id: 'conversa', name: 'Entreposto', emoji: '🎙️', tagline: 'Na praça de encontro das tripulações, sempre há um jeito de continuar a conversa', colors: ['#0ea5e9', '#a855f7'] },
   mine: { id: 'mine', name: 'Eco', emoji: '🪞', tagline: 'Feito das suas próprias frases', colors: ['#ffc94d', '#22d3ee'] },
 };
 
