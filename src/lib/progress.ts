@@ -3,6 +3,7 @@ import type { Anchor, Palace } from './memory';
 import type { Item, Pack } from '../data/types';
 import { normalizeCases, type CaseProgress } from './cases';
 import { normalizeNotes, restoreNoteOrigins, type Note } from './notes';
+import { normalizeWriting, type WritingDay } from './dailyWriting';
 import type { SituationRecord } from './chat';
 import { DAY, dayKey, isMastered, startOfDay, type CardState } from './srs';
 
@@ -71,6 +72,7 @@ export interface Progress {
   custom: Item[];
   /** Caixa de entrada local. Ausente em salvamentos antigos. */
   notes?: Note[];
+  writing?: Record<string, WritingDay>;
   /** Fila da IA: textos escritos (inclusive offline) esperando correção. */
   aiQueue: AiJob[];
   /** Chamadas da Endurance concluídas. */
@@ -344,6 +346,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     capsules: Array.isArray(parsed.capsules) ? parsed.capsules : [],
     custom: Array.isArray(parsed.custom) ? restoreNoteOrigins(parsed.custom, notes) : [],
     notes,
+    writing: normalizeWriting(parsed.writing),
     aiQueue: Array.isArray(parsed.aiQueue) ? parsed.aiQueue : [],
     calls: { ...base.calls, ...parsed.calls },
     confusions: { ...parsed.confusions },

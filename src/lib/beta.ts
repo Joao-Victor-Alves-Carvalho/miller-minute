@@ -39,7 +39,16 @@ export const PHRASE_NEEDS_BETA_AVAILABLE = true;
 
 export const NOTEBOOK_IMPORT_BETA_AVAILABLE = true;
 
+export const DAILY_WRITING_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'daily-writing',
+    available: DAILY_WRITING_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-desafio-escrita',
+    label: 'Desafio do dia',
+    description: 'Escreva sobre um tema do cotidiano e tente usar o vocabulário que está estudando.',
+  },
   {
     id: 'notebook-import',
     available: NOTEBOOK_IMPORT_BETA_AVAILABLE,
