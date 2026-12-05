@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { IconArrowLeft } from '../components/Icons';
 import { saveFile } from '../lib/files';
+import { cloudBackup, cloudConfigured, cloudGet, lastCloudBackup } from '../lib/cloud';
 import {
   applySave,
   collectSave,
@@ -32,6 +33,26 @@ export function Saves({ onBack }: { onBack: () => void }) {
   const [snapshots, setSnapshots] = useState<Snapshot[] | null>(null);
   const [lastExport, setLastExport] = useState<number | null>(readLastExport);
   const [pending, setPending] = useState<{ data: SaveData; from: string } | null>(null);
+  const [cloudLast, setCloudLast] = useState<number | null>(lastCloudBackup);
+  const [cloudBusy, setCloudBusy] = useState(false);
+
+  const sendCloud = async () => {
+    setCloudBusy(true);
+    const r = await cloudBackup();
+    setCloudBusy(false);
+    if (r.ok) {
+      setCloudLast(r.at);
+      setMsg('✅ Cópia enviada para a nuvem.');
+    } else setMsg(`⚠️ ${r.error}`);
+  };
+
+  const restoreCloud = async () => {
+    setCloudBusy(true);
+    const r = await cloudGet();
+    setCloudBusy(false);
+    if (!r.ok) setMsg(`⚠️ ${r.error}`);
+    else setPending({ data: r.data, from: `a cópia da nuvem de ${when(r.data.at)}` });
+  };
   const [msg, setMsg] = useState<string | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -160,6 +181,30 @@ export function Saves({ onBack }: { onBack: () => void }) {
               </li>
             ))}
           </ul>
+        )}
+      </div>
+
+      <div className="settings-card glass">
+        <p className="eyebrow">Cópia na nuvem (automática)</p>
+        {cloudConfigured() ? (
+          <>
+            <p className="muted small" style={{ margin: 0 }}>
+              O app manda sozinho uma cópia de todos os módulos para o seu servidor da IA (Cloudflare), no máximo a cada 6 horas, quando há internet. Ficam as 10 mais recentes.
+            </p>
+            <p className="small" style={{ margin: 0 }}>{cloudLast ? `✅ Última cópia na nuvem: ${when(cloudLast)}.` : '⚠️ Nenhuma cópia na nuvem ainda.'}</p>
+            <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+              <button type="button" className="btn btn-ghost" style={{ flex: 1 }} disabled={cloudBusy} onClick={() => void sendCloud()}>
+                ☁️ Enviar agora
+              </button>
+              <button type="button" className="btn btn-ghost" style={{ flex: 1 }} disabled={cloudBusy} onClick={() => void restoreCloud()}>
+                ⬇️ Restaurar da nuvem
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="muted small" style={{ margin: 0 }}>
+            Quando o servidor da IA estiver ativo (Ajustes → Servidor da IA), o app passa a guardar sozinho uma cópia na nuvem. Até lá, use a cópia fora do celular acima.
+          </p>
         )}
       </div>
 

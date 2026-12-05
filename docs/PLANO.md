@@ -279,6 +279,15 @@ Na galeria, um cartão junta as revisões vencidas de vários módulos numa sequ
 bloco, "Próximo planeta" leva direto ao seguinte. É prática intercalada: misturar assuntos ajuda a
 lembrar sem depender do contexto. Cada bloco usa o motor e o progresso do próprio módulo.
 
+## Cópia na nuvem (v2.30)
+
+O servidor da IA (Cloudflare) ganhou um cofre de cópias (Durable Object com SQLite, do plano
+gratuito; nenhuma configuração extra no painel). Com o servidor configurado em Ajustes, o app manda
+sozinho uma cópia de todos os módulos depois dos salvamentos automáticos, no máximo a cada 6 horas e
+só com internet. Ficam as 10 mais recentes. Salvamentos → "Cópia na nuvem" mostra a última cópia e
+tem "Enviar agora" e "Restaurar da nuvem". Usa só o código de acesso do app, não a chave da
+Anthropic. Fica inativo até o servidor da IA ser ativado.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

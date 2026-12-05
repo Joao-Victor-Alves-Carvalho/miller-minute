@@ -11,6 +11,8 @@
 export interface Env {
   ANTHROPIC_API_KEY: string;
   APP_ACCESS_CODE: string;
+  /** Cofre das cópias do progresso (Durable Object). */
+  BACKUPS?: import('./backups').DONamespace;
   /** Origens permitidas (separadas por vírgula). */
   ALLOWED_ORIGINS?: string;
 }
@@ -205,4 +207,41 @@ export async function handle(path: string, body: Record<string, unknown>, ask: A
   }
 
   throw new BadRequest('endpoint desconhecido');
+}
+
+// ---------- Cópia do progresso na nuvem ----------
+
+/** Tamanho máximo de uma cópia (todos os módulos juntos). */
+export const BACKUP_MAX_BYTES = 5_000_000;
+/** Quantas cópias guardar (as mais recentes). */
+export const BACKUP_KEEP = 10;
+/** Tamanho de cada pedaço gravado (abaixo do limite por valor do armazenamento). */
+export const BACKUP_CHUNK = 100_000;
+
+/** Confere o pedido de cópia: { at: número, data: texto JSON da Alexandria }. */
+export function checkBackupPayload(body: Record<string, unknown>): { at: number; data: string } {
+  const { at, data } = body;
+  if (typeof at !== 'number' || !Number.isFinite(at) || at <= 0) throw new BadRequest('cópia sem data');
+  if (typeof data !== 'string' || data.length === 0) throw new BadRequest('cópia vazia');
+  if (data.length > BACKUP_MAX_BYTES) throw new BadRequest('cópia grande demais');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(data);
+  } catch {
+    throw new BadRequest('cópia em formato inválido');
+  }
+  if (!parsed || typeof parsed !== 'object' || (parsed as { app?: unknown }).app !== 'alexandria') throw new BadRequest('isso não é uma cópia da Alexandria');
+  return { at: Math.floor(at), data };
+}
+
+/** Parte um texto em pedaços de até `size` caracteres. */
+export function chunkText(text: string, size = BACKUP_CHUNK): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < text.length; i += size) out.push(text.slice(i, i + size));
+  return out.length ? out : [''];
+}
+
+/** Quais cópias apagar para ficar só com as `keep` mais recentes. */
+export function backupsToDrop(ats: readonly number[], keep = BACKUP_KEEP): number[] {
+  return [...ats].sort((a, b) => b - a).slice(keep);
 }
