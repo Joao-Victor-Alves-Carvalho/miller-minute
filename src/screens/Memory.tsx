@@ -90,6 +90,7 @@ function PalaceTab({ progress, packs, setProgress, sounds }: { progress: Progres
     return (
       <PalaceWalk
         stops={stops}
+        noteStepIds={palace.noteStops?.map((stop) => stop.itemId) ?? []}
         images={palace.images}
         sounds={sounds}
         onDone={(score) => {
@@ -237,11 +238,18 @@ function PalaceSetup({ palace, packs, onSave, onCancel }: { palace: Palace | nul
   );
 }
 
-function PalaceWalk({ stops, images, sounds, onDone }: { stops: ReturnType<typeof configuredPalaceStops>; images: Record<string, string>; sounds: boolean; onDone: (score: number) => void }) {
+function PalaceWalk({ stops, noteStepIds, images, sounds, onDone }: {
+  stops: ReturnType<typeof configuredPalaceStops>;
+  noteStepIds: readonly string[];
+  images: Record<string, string>;
+  sounds: boolean;
+  onDone: (score: number) => void;
+}) {
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const options = useMemo(() => walkOptions(stops, i, Math.random), [i, stops]);
+  const answerOf = (item: Item) => noteStepIds.includes(item.id) ? item.pt : withoutNumber(item.en);
+  const options = useMemo(() => walkOptions(stops, i, Math.random, answerOf), [i, stops]);
   const stop = stops[i];
   if (!stop) return null;
   const finished = picked !== null && i + 1 >= stops.length;
@@ -271,7 +279,7 @@ function PalaceWalk({ stops, images, sounds, onDone }: { stops: ReturnType<typeo
           if (picked) cls += o.id === stop.item.id ? ' is-correct' : o.id === picked ? ' is-wrong' : ' is-dim';
           return (
             <button key={o.id} type="button" className={cls} disabled={picked !== null} onClick={() => choose(o)}>
-              <span>{withoutNumber(o.en)}</span>
+              <span>{answerOf(o)}</span>
             </button>
           );
         })}

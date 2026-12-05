@@ -96,14 +96,18 @@ export function configuredPalaceStops(palace: Palace, pack: Pack, custom: readon
 }
 
 /** Caminhada: em cada lugar, 4 opções (o item certo e 3 de outros lugares). */
-export function walkOptions(stops: readonly PalaceStop[], index: number, rng: Rng): Item[] {
+export function walkOptions(
+  stops: readonly PalaceStop[], index: number, rng: Rng, answerOf: (item: Item) => string = (item) => item.id,
+): Item[] {
   const right = stops[index];
   if (!right) return [];
-  const others = shuffle(
-    stops.filter((s) => s.index !== index).map((s) => s.item),
-    rng,
-  ).slice(0, 3);
-  return shuffle([right.item, ...others], rng);
+  const options = new Map([[answerOf(right.item), right.item]]);
+  for (const stop of shuffle(stops, rng)) {
+    const label = answerOf(stop.item);
+    if (!options.has(label)) options.set(label, stop.item);
+    if (options.size === 4) break;
+  }
+  return shuffle([...options.values()], rng);
 }
 
 /** Palavras teimosas: erradas 3 vezes ou mais e ainda sem gancho, as mais erradas primeiro. */
