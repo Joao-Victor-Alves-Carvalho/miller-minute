@@ -2,6 +2,7 @@ import type { TaskKind } from './voyage';
 import type { Anchor, Palace } from './memory';
 import type { Item, Pack } from '../data/types';
 import { normalizeCases, type CaseProgress } from './cases';
+import { normalizeNotes, type Note } from './notes';
 import type { SituationRecord } from './chat';
 import { DAY, dayKey, isMastered, startOfDay, type CardState } from './srs';
 
@@ -68,6 +69,8 @@ export interface Progress {
   capsules: CapsuleEntry[];
   /** "Minhas frases": cartões criados pela IA a partir das suas conversas e textos. */
   custom: Item[];
+  /** Caixa de entrada local. Ausente em salvamentos antigos. */
+  notes?: Note[];
   /** Fila da IA: textos escritos (inclusive offline) esperando correção. */
   aiQueue: AiJob[];
   /** Chamadas da Endurance concluídas. */
@@ -339,6 +342,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     today: { ...base.today, ...parsed.today },
     capsules: Array.isArray(parsed.capsules) ? parsed.capsules : [],
     custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+    notes: normalizeNotes(parsed.notes),
     aiQueue: Array.isArray(parsed.aiQueue) ? parsed.aiQueue : [],
     calls: { ...base.calls, ...parsed.calls },
     confusions: { ...parsed.confusions },
