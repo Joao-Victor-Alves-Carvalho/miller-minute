@@ -288,7 +288,7 @@ export const situations: Situation[] = [
         goal: 'Diga que você tem uma reserva',
         options: [
           { text: 'Hi! I have a reservation.', pt: 'Oi! Eu tenho uma reserva.', ok: true },
-          { text: 'Hi! I have a reserve.', pt: '(reserva natural)', ok: false, why: '"Reserve" é reserva no sentido de estoque ou reserva natural. Reserva de hotel é "reservation".' },
+          { text: 'Hi! I have a reserve.', pt: '(palavra errada)', ok: false, why: '"Reserve" é reserva no sentido de estoque ou reserva natural. Reserva de hotel é "reservation".' },
           { text: 'Hi! I want a room now.', pt: 'Oi! Quero um quarto agora.', ok: false, why: 'O objetivo era avisar que já existe reserva: "I have a reservation".' },
         ],
       },
@@ -804,7 +804,7 @@ export const situations: Situation[] = [
         ],
       },
       { kind: 'them', text: 'Thanks! Is this your first time here?', pt: 'Valeu! É a sua primeira vez aqui?' },
-      { kind: 'build', goal: 'Diga que você chegou alguns dias atrás.', text: 'I got here a few days ago.', pt: 'Cheguei aqui alguns dias atrás.', extra: ['since', 'before'] },
+      { kind: 'build', goal: 'Diga que você chegou alguns dias atrás.', text: 'I got here a few days ago.', pt: 'Cheguei há alguns dias.', extra: ['since', 'before'] },
       { kind: 'them', text: 'Nice. I\'m only here for the weekend.', pt: 'Legal. Só estou aqui pelo fim de semana.' },
       {
         kind: 'choose',
@@ -837,7 +837,7 @@ export const situations: Situation[] = [
           { text: 'I\'d like to confirm my Friday appointment.', pt: 'Gostaria de confirmar meu horário de sexta.', ok: false, why: 'Você quer mudar o horário de quinta, não confirmar um de sexta.' },
         ],
       },
-      { kind: 'them', text: 'Of course. What time were you coming in?', pt: 'Claro. A que horas você viria?' },
+      { kind: 'them', text: 'Of course. What time were you coming in?', pt: 'Claro. Para que horas estava marcado?' },
       { kind: 'build', goal: 'Diga que estava marcado para as duas da tarde.', text: 'It was booked for two p.m.', pt: 'Estava marcado para as duas da tarde.', extra: ['since', 'on'] },
       { kind: 'them', text: 'I can offer you Monday at eleven or Tuesday at four.', pt: 'Posso oferecer segunda às onze ou terça às quatro.' },
       {

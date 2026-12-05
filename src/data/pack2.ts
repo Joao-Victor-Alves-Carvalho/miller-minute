@@ -45,7 +45,7 @@ const rows: readonly Row[] = [
   ['save', 'economizar / salvar', 'verbo', 'I want to save money.', 'Quero economizar dinheiro.'],
   ['share', 'compartilhar / dividir', 'verbo', "Let's share a pizza.", 'Vamos dividir uma pizza.'],
   ['pull', 'puxar', 'verbo', 'Pull the door.', 'Puxe a porta.'],
-  ['push', 'empurrar', 'verbo', 'Push the button.', 'Aperte o botão.'],
+  ['push', 'empurrar', 'verbo', 'Push the door.', 'Empurre a porta.'],
   ['wash', 'lavar', 'verbo', 'Wash the dishes, please.', 'Lave a louça, por favor.'],
   ['draw', 'desenhar', 'verbo', 'My son loves to draw.', 'Meu filho adora desenhar.'],
   ['paint', 'pintar', 'verbo', 'We paint the house every year.', 'Nós pintamos a casa todo ano.'],
@@ -227,7 +227,7 @@ const rows: readonly Row[] = [
   ['thirty', 'trinta', 'número', 'I am thirty years old.', 'Eu tenho trinta anos.'],
   ['forty', 'quarenta', 'número', 'It costs forty dollars.', 'Custa quarenta dólares.'],
   ['fifty', 'cinquenta', 'número', 'Fifty people came.', 'Cinquenta pessoas vieram.'],
-  ['million', 'milhão', 'número', 'A million thanks!', 'Um milhão de obrigados!'],
+  ['million', 'milhão', 'número', 'Thanks a million!', 'Muitíssimo obrigado!'],
 ];
 
 export const pack2: Pack = {
