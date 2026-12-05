@@ -3403,3 +3403,10 @@ input:focus-visible {
   font: inherit;
 }
 .note-form textarea { resize: vertical; }
+.note-source {
+  margin: 0;
+  padding: 0.65rem;
+  border-inline-start: 2px solid var(--cyan);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

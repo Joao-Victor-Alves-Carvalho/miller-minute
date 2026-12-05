@@ -8,7 +8,7 @@ import {
   genderLang,
   genderOf,
   HOUSE_PLACES,
-  palaceStops,
+  configuredPalaceStops,
   parsePlaces,
   stubbornItems,
   walkOptions,
@@ -85,11 +85,12 @@ function PalaceTab({ progress, packs, setProgress, sounds }: { progress: Progres
   if (!pack) return <p className="muted">Este módulo ainda não tem itens. Crie cartões em "Meus cartões" para montar um palácio.</p>;
   if (editing || !palace) return <PalaceSetup palace={palace} packs={packs} onSave={(next) => { setProgress((p) => ({ ...p, palace: next })); setEditing(false); }} onCancel={palace ? () => setEditing(false) : undefined} />;
 
-  const stops = palaceStops(palace.places, pack.items);
+  const stops = configuredPalaceStops(palace, pack, progress.custom);
   if (walking) {
     return (
       <PalaceWalk
         stops={stops}
+        noteStepIds={palace.noteStops?.map((stop) => stop.itemId) ?? []}
         images={palace.images}
         sounds={sounds}
         onDone={(score) => {
@@ -220,8 +221,15 @@ function PalaceSetup({ palace, packs, onSave, onCancel }: { palace: Palace | nul
           type="button"
           className="btn btn-primary"
           style={{ flex: 1 }}
-          disabled={places.length < 2 || !pack}
-          onClick={() => onSave({ route, places, packId, images: palace?.packId === packId ? palace.images : {}, best: palace?.packId === packId ? palace.best : 0, walks: palace?.walks ?? 0 })}
+          disabled={places.length + (palace?.noteStops?.length ?? 0) < 2 || !pack}
+          onClick={() => {
+            const samePack = palace?.packId === packId;
+            const stopIds = new Set(palace?.noteStops?.map((stop) => stop.itemId));
+            const images = samePack ? palace.images : Object.fromEntries(
+              Object.entries(palace?.images ?? {}).filter(([id]) => stopIds.has(id)),
+            );
+            onSave({ route, places, packId, noteStops: palace?.noteStops, images, best: samePack ? palace.best : 0, walks: palace?.walks ?? 0 });
+          }}
         >
           Montar palácio
         </button>
@@ -230,11 +238,18 @@ function PalaceSetup({ palace, packs, onSave, onCancel }: { palace: Palace | nul
   );
 }
 
-function PalaceWalk({ stops, images, sounds, onDone }: { stops: ReturnType<typeof palaceStops>; images: Record<string, string>; sounds: boolean; onDone: (score: number) => void }) {
+function PalaceWalk({ stops, noteStepIds, images, sounds, onDone }: {
+  stops: ReturnType<typeof configuredPalaceStops>;
+  noteStepIds: readonly string[];
+  images: Record<string, string>;
+  sounds: boolean;
+  onDone: (score: number) => void;
+}) {
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const options = useMemo(() => walkOptions(stops, i, Math.random), [i, stops]);
+  const answerOf = (item: Item) => noteStepIds.includes(item.id) ? item.pt : withoutNumber(item.en);
+  const options = useMemo(() => walkOptions(stops, i, Math.random, answerOf), [i, stops]);
   const stop = stops[i];
   if (!stop) return null;
   const finished = picked !== null && i + 1 >= stops.length;
@@ -264,7 +279,7 @@ function PalaceWalk({ stops, images, sounds, onDone }: { stops: ReturnType<typeo
           if (picked) cls += o.id === stop.item.id ? ' is-correct' : o.id === picked ? ' is-wrong' : ' is-dim';
           return (
             <button key={o.id} type="button" className={cls} disabled={picked !== null} onClick={() => choose(o)}>
-              <span>{withoutNumber(o.en)}</span>
+              <span>{answerOf(o)}</span>
             </button>
           );
         })}

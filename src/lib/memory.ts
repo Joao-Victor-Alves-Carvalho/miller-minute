@@ -1,4 +1,4 @@
-import type { Item } from '../data/types';
+import type { Item, Pack } from '../data/types';
 import type { CardState } from './srs';
 import { shuffle, type Rng } from './session';
 
@@ -20,6 +20,8 @@ export interface Palace {
   places: string[];
   /** Pacote cujos itens vão, em ordem, para os lugares. */
   packId: string;
+  /** Paradas de anotações adicionadas ao fim do caminho. */
+  noteStops?: { place: string; itemId: string }[];
   /** Imagem que o João imaginou para cada item (id → texto). */
   images: Record<string, string>;
   /** Melhor caminhada (acertos) e quantas já fez. */
@@ -70,15 +72,42 @@ export function palaceStops(places: readonly string[], items: readonly Item[]): 
   return Array.from({ length: n }, (_, index) => ({ index, place: places[index] as string, item: items[index] as Item }));
 }
 
+/** Mantém o caminho já montado e acrescenta os cartões na ordem da anotação. */
+export function addPalaceNoteSteps(palace: Palace | null, items: readonly Item[], places: readonly string[] = []): Palace {
+  const base: Palace = palace ?? { route: 'livre', places: [], packId: 'mine', images: {}, best: 0, walks: 0 };
+  const existing = base.noteStops ?? [];
+  const known = new Set(existing.map((stop) => stop.itemId));
+  const added = items.flatMap((item, index) => known.has(item.id) ? [] : [{
+    place: places[index]?.trim() || `Parada extra ${existing.length + index + 1}`,
+    itemId: item.id,
+  }]);
+  return { ...base, noteStops: [...existing, ...added] };
+}
+
+export function configuredPalaceStops(palace: Palace, pack: Pack, custom: readonly Item[]): PalaceStop[] {
+  const byId = new Map(custom.map((item) => [item.id, item]));
+  const extras = (palace.noteStops ?? []).flatMap(({ place, itemId }) => {
+    const item = byId.get(itemId);
+    return item ? [{ place, item }] : [];
+  });
+  const extraIds = new Set(extras.map(({ item }) => item.id));
+  const base = palaceStops(palace.places, pack.items.filter((item) => !extraIds.has(item.id)));
+  return [...base, ...extras.map((stop, index) => ({ ...stop, index: base.length + index }))];
+}
+
 /** Caminhada: em cada lugar, 4 opções (o item certo e 3 de outros lugares). */
-export function walkOptions(stops: readonly PalaceStop[], index: number, rng: Rng): Item[] {
+export function walkOptions(
+  stops: readonly PalaceStop[], index: number, rng: Rng, answerOf: (item: Item) => string = (item) => item.id,
+): Item[] {
   const right = stops[index];
   if (!right) return [];
-  const others = shuffle(
-    stops.filter((s) => s.index !== index).map((s) => s.item),
-    rng,
-  ).slice(0, 3);
-  return shuffle([right.item, ...others], rng);
+  const options = new Map([[answerOf(right.item), right.item]]);
+  for (const stop of shuffle(stops, rng)) {
+    const label = answerOf(stop.item);
+    if (!options.has(label)) options.set(label, stop.item);
+    if (options.size === 4) break;
+  }
+  return shuffle([...options.values()], rng);
 }
 
 /** Palavras teimosas: erradas 3 vezes ou mais e ainda sem gancho, as mais erradas primeiro. */
