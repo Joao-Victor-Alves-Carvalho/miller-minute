@@ -15,6 +15,7 @@ import { comunicacao1, comunicacaoCasos, estrategia1, estrategiaCasos, psicologi
  * Melhoria de metodologia entra no motor e vale para todos os módulos.
  */
 export type Feature =
+  | 'notes'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -54,7 +55,7 @@ export interface LearningModule extends Subject {
   mineTitle: string;
 }
 
-const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio'];
+const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
 const CASE_MODULE = {
@@ -81,7 +82,7 @@ export const modules: LearningModule[] = [
     // Chave antiga: não mudar, senão o progresso do inglês se perde.
     storageKey: 'loop-english:v1',
     packs: englishPacks,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'repeat-lines'],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'repeat-lines'],
     mineTitle: 'Minhas frases',
   },
   {
