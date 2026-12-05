@@ -31,7 +31,16 @@ export const REPEAT_LINES_BETA_AVAILABLE = true;
 
 export const NOTES_BETA_AVAILABLE = true;
 
+export const NOTE_PROCESS_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'note-process',
+    available: NOTE_PROCESS_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-processar-anotacoes',
+    label: 'Processar anotações',
+    description: 'Transforme as anotações da caixa de entrada em cartões da revisão espaçada.',
+  },
   {
     id: 'notes',
     available: NOTES_BETA_AVAILABLE,

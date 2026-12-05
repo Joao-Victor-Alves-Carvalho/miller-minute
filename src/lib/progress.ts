@@ -349,7 +349,11 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     voyage: { ...base.voyage, ...parsed.voyage, tasks: { ...parsed.voyage?.tasks }, landed: { ...parsed.voyage?.landed } },
     hangar: { ...base.hangar, ...parsed.hangar, found: { ...parsed.hangar?.found } },
     anchors: { ...parsed.anchors },
-    palace: parsed.palace && Array.isArray(parsed.palace.places) ? { ...parsed.palace, images: { ...parsed.palace.images } } : null,
+    palace: parsed.palace && Array.isArray(parsed.palace.places) ? { ...parsed.palace, images: { ...parsed.palace.images },
+      noteStops: Array.isArray(parsed.palace.noteStops)
+        ? parsed.palace.noteStops.filter((stop) => typeof stop?.place === 'string' && typeof stop.itemId === 'string')
+        : undefined,
+    } : null,
   };
 }
 
