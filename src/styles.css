@@ -3440,3 +3440,14 @@ input:focus-visible {
   border-top: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
+
+.notebook-list.script-lines { margin: 0; }
+.notebook-list.script-lines li { padding: 0.85rem; }
+.script-line-title {
+  justify-content: space-between;
+  width: 100%;
+}
+.script-line-title h2 {
+  margin: 0;
+  font-size: 1rem;
+}
