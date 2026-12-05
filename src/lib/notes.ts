@@ -50,7 +50,7 @@ function setNoteStatus(progress: Progress, id: string, status: Note['status']): 
 
 export type NoteDraft =
   | { model: 'qa' | 'definition' | 'why'; front: string; back: string }
-  | { model: 'steps'; front: string; steps: string; toPalace: boolean };
+  | { model: 'steps'; front: string; steps: string; toPalace: boolean; places?: string };
 
 export function noteCardId(noteId: string, index: number): string {
   return `mine:note:${noteId}:${index}`;
@@ -82,7 +82,7 @@ export function processNote(progress: Progress, id: string, draft: NoteDraft): P
     ...next,
     custom: [...next.custom, ...fresh],
     palace: draft.model === 'steps' && draft.toPalace
-      ? addPalaceNoteSteps(next.palace, cards)
+      ? addPalaceNoteSteps(next.palace, cards, draft.places?.split(/\r?\n/))
       : next.palace,
   };
 }

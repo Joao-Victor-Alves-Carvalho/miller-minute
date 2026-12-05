@@ -48,6 +48,8 @@ import { Radio } from './screens/Radio';
 import { experimentEnabled } from './lib/beta';
 import { recordRadioMiss } from './lib/radio';
 import { Chat } from './screens/Chat';
+import { archiveNote, processNote } from './lib/notes';
+import { NotesInbox } from './screens/NotesInbox';
 import { Ear } from './screens/Ear';
 import { Home } from './screens/Home';
 import { ProgressScreen } from './screens/ProgressScreen';
@@ -81,6 +83,7 @@ type Screen =
   | { name: 'hangar' }
   | { name: 'crew' }
   | { name: 'cards' }
+  | { name: 'note-process' }
   | { name: 'memory' }
   | { name: 'radio' }
   | { name: 'music-ear' }
@@ -93,7 +96,7 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
 const STUDY_SCREENS = new Set<Screen['name']>(['music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
@@ -386,6 +389,15 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 firstLanding={screen.firstLanding}
                 sound={soundOn}
                 onDone={goHome}
+              />
+            )}
+            {screen.name === 'note-process' && module.features.includes('note-process') && experimentEnabled('note-process') && (
+              <NotesInbox
+                notes={progress.notes}
+                mineTitle={module.mineTitle}
+                onProcess={(id, draft) => updateProgress((p) => processNote(p, id, draft))}
+                onArchive={(id) => updateProgress((p) => archiveNote(p, id))}
+                onBack={goHome}
               />
             )}
             {screen.name === 'words' && <Words items={plan.pool} progress={progress} onBack={() => setScreen({ name: 'progress' })} />}

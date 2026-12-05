@@ -73,14 +73,14 @@ export function palaceStops(places: readonly string[], items: readonly Item[]): 
 }
 
 /** Mantém o caminho já montado e acrescenta os cartões na ordem da anotação. */
-export function addPalaceNoteSteps(palace: Palace | null, items: readonly Item[]): Palace {
+export function addPalaceNoteSteps(palace: Palace | null, items: readonly Item[], places: readonly string[] = []): Palace {
   const base: Palace = palace ?? { route: 'livre', places: [], packId: 'mine', images: {}, best: 0, walks: 0 };
   const existing = base.noteStops ?? [];
   const known = new Set(existing.map((stop) => stop.itemId));
-  const added = items.filter((item) => !known.has(item.id)).map((item, index) => ({
-    place: `Parada extra ${existing.length + index + 1}`,
+  const added = items.flatMap((item, index) => known.has(item.id) ? [] : [{
+    place: places[index]?.trim() || `Parada extra ${existing.length + index + 1}`,
     itemId: item.id,
-  }));
+  }]);
   return { ...base, noteStops: [...existing, ...added] };
 }
 
