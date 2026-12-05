@@ -128,9 +128,11 @@ interface AppProps {
   onHub: () => void;
   appearance: Appearance;
   onAppearance: (a: Appearance) => void;
+  /** Viagem mista: começa direto um bloco de revisões e, no fim, segue para o próximo módulo. */
+  mixed?: { block: number; nextLabel: string; onNext: () => void; onExit: () => void };
 }
 
-export function App({ module, onHub, appearance, onAppearance }: AppProps) {
+export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps) {
   // Voz, rótulos e formatos da disciplina (antes de qualquer tela usar).
   setSubject(module);
   const [progress, setProgress] = useState<Progress>(() => loadProgress(module.storageKey));
@@ -264,6 +266,17 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
   const nextPlanet = planetOf(
     destinationOf([...plan.due.slice(0, DEFAULT_SESSION.maxReviews), ...plan.unseen.slice(0, Math.min(plan.newCount, DEFAULT_SESSION.maxNew))].map((i) => i.id)),
   );
+
+  // Viagem mista: abre direto um bloco curto de revisões deste módulo (ou pula, se não houver).
+  useEffect(() => {
+    if (!mixed) return;
+    const due = plan.due.slice(0, mixed.block);
+    if (due.length === 0) {
+      mixed.onNext();
+      return;
+    }
+    openSession(buildSession(due, [], progress.cards, Math.random, { ...DEFAULT_SESSION, maxReviews: mixed.block, maxNew: 0 }), 'normal');
+  }, []);
 
   const start = () => {
     const fresh = plan.unseen.slice(0, Math.min(plan.newCount, DEFAULT_SESSION.maxNew));
@@ -406,7 +419,10 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 updateProgress={updateProgress}
                 setMood={setMood}
                 onFinish={finish}
-                onExit={goHome}
+                onExit={() => {
+                  mixed?.onExit();
+                  goHome();
+                }}
                 planet={planetOf(screen.planetId)}
                 ship={ship}
               />
@@ -419,7 +435,8 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 ship={ship}
                 firstLanding={screen.firstLanding}
                 sound={soundOn}
-                onDone={goHome}
+                onDone={mixed ? mixed.onNext : goHome}
+                doneLabel={mixed?.nextLabel}
               />
             )}
             {screen.name === 'conversation-script' && scriptEnabled && scriptDefaults && scriptCapabilities && (

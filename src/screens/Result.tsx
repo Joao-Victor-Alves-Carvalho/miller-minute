@@ -20,10 +20,12 @@ interface Props {
   firstLanding: boolean;
   sound: boolean;
   onDone: () => void;
+  /** Texto do botão final (viagem mista: "Próximo planeta: …"). */
+  doneLabel?: string;
 }
 
 /** Pouso no planeta: fim da viagem, com as tarefas feitas. Sem nota nem sequência na tela. */
-export function Result({ summary, ms, planet, ship, firstLanding, sound, onDone }: Props) {
+export function Result({ summary, ms, planet, ship, firstLanding, sound, onDone, doneLabel = 'Voltar à nave' }: Props) {
   useEffect(() => {
     // O som acompanha a nave tocando o chão.
     if (!sound) return;
@@ -78,7 +80,7 @@ export function Result({ summary, ms, planet, ship, firstLanding, sound, onDone 
       )}
 
       <motion.button type="button" className="btn btn-primary btn-block" onClick={onDone} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} autoFocus>
-        Voltar à nave
+        {doneLabel}
       </motion.button>
 
       <Confetti burst={1} amount={firstLanding ? 90 : 50} />

@@ -7,6 +7,8 @@ import { isMastered } from '../lib/srs';
 import { ModuleIcon } from '../components/ModuleIcon';
 import { VoiceBanner } from '../components/VoicePanel';
 import { collectSave, daysSinceExport, hasProgress } from '../lib/saves';
+import { experimentEnabled } from '../lib/beta';
+import { dueCount, mixedQueue, mixedReviews } from '../lib/mixed';
 import { readLastExport } from './Saves';
 
 const enter = (i: number) => ({
@@ -39,9 +41,11 @@ function stats(m: LearningModule): { seen: number; mastered: number; total: numb
 }
 
 /** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
-export function Hub({ onOpen, onSaves, onCapture, capture, captured, showNotes, showPhrases }: {
+export function Hub({ onOpen, onSaves, onMixed, onCapture, capture, captured, showNotes, showPhrases }: {
   onOpen: (id: string) => void;
   onSaves: () => void;
+  /** Viagem mista (beta): fila de módulos com revisões. */
+  onMixed: (queue: string[]) => void;
   onCapture?: () => void;
   capture?: ReactNode;
   captured?: string | null;
@@ -51,6 +55,11 @@ export function Hub({ onOpen, onSaves, onCapture, capture, captured, showNotes, 
   const now = Date.now();
   const days = daysSinceExport(readLastExport(), now);
   const needsCopy = hasProgress(collectSave(localStorage, now)) && (days === null || days >= 7);
+  // Viagem mista: módulos com revisões vencidas, os mais atrasados primeiro.
+  const mixedEntries = experimentEnabled('mixed')
+    ? modules.filter((m) => m.features.includes('mixed')).map((m) => ({ id: m.id, due: dueCount(loadProgress(m.storageKey).cards, now) }))
+    : [];
+  const queue = mixedQueue(mixedEntries);
   return (
     <section className="screen" aria-label="Central de aprendizado">
       <motion.header className="row" {...enter(0)}>
@@ -84,6 +93,20 @@ export function Hub({ onOpen, onSaves, onCapture, capture, captured, showNotes, 
             <strong>Guarde uma cópia do seu progresso</strong>
             <span className="muted small" style={{ display: 'block' }}>
               {days === null ? 'Você ainda não tem cópia fora do celular.' : `A última cópia foi há ${days} dias.`} Leva 10 segundos.
+            </span>
+          </span>
+        </motion.button>
+      )}
+
+      {queue.length >= 2 && (
+        <motion.button type="button" className="glass save-reminder mixed-card" onClick={() => onMixed(queue)} {...enter(1)}>
+          <span aria-hidden="true" style={{ fontSize: 26 }}>
+            🔀
+          </span>
+          <span>
+            <strong>Viagem mista</strong> <span className="beta-tag">beta</span>
+            <span className="muted small" style={{ display: 'block' }}>
+              {mixedReviews(mixedEntries, queue)} revisões em {queue.length} módulos: {queue.map((id) => modules.find((m) => m.id === id)?.area).join(', ')}.
             </span>
           </span>
         </motion.button>
