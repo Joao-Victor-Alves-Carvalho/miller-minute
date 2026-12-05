@@ -3451,3 +3451,12 @@ input:focus-visible {
   margin: 0;
   font-size: 1rem;
 }
+
+/* Pares de pronúncia (beta) */
+.option.pair-option {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+  font-size: 24px;
+  min-height: 72px;
+}

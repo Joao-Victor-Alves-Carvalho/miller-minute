@@ -4,6 +4,7 @@ import { modules } from '../data/modules';
 import { scenes } from '../data/scenes';
 import { situations } from '../data/situations';
 import { stories } from '../data/stories';
+import { pairWords } from './pronunciation';
 import { cleanText, voiceKeyFor, type VoiceKey } from './voiceKeys';
 
 /**
@@ -26,6 +27,9 @@ export function voiceTexts(): { key: VoiceKey; text: string }[] {
         add(key, item.en);
         add(key, item.ex);
       }
+    }
+    if (m.features.includes('pronunciation')) {
+      for (const word of pairWords()) add(key, word);
     }
     if (m.features.includes('conversation-script')) {
       for (const line of Object.values(startingScripts[key] ?? {})) add(key, line.en);

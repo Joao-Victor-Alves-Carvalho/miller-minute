@@ -50,6 +50,7 @@ import {
 } from './lib/progress';
 import { buildSession, DEFAULT_SESSION, dueItems, mistakeItems, shuffle, unseenItems, type Step } from './lib/session';
 import { MusicEar } from './screens/MusicEar';
+import { Pronunciation } from './screens/Pronunciation';
 import { Radio } from './screens/Radio';
 import { experimentEnabled } from './lib/beta';
 import { recordRadioMiss } from './lib/radio';
@@ -104,6 +105,7 @@ type Screen =
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
+  | { name: 'pronunciation' }
   | { name: 'music-ear' }
   | { name: 'cases' }
   | { name: 'ear' }
@@ -114,7 +116,7 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
 const STUDY_SCREENS = new Set<Screen['name']>(['conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
@@ -540,6 +542,15 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 progress={progress}
                 updateProgress={updateProgress}
                 onRoundDone={(kind) => setProgress((p) => completeEar(p, kind, Date.now()))}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'pronunciation' && module.features.includes('pronunciation') && experimentEnabled('pronunciation') && (
+              <Pronunciation
+                progress={progress}
+                setProgress={setProgress}
+                sounds={progress.settings.sounds}
+                audioPaused={pausedMinutes(progress, 'audio', Date.now()) > 0}
                 onBack={goHome}
               />
             )}

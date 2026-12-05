@@ -265,6 +265,13 @@ ser desligado em Ajustes → Recursos em teste.
 - Próxima fase com IA: reconhecer frases pela foto do caderno e dar retorno sobre a escrita, com
   o servidor da Cloudflare.
 
+## Pares de pronúncia (beta, v2.28)
+
+Treino de ouvido para os sons que brasileiros mais confundem no inglês (i curto × longo, th, a
+aberto × é, h × r, sh × ch, n × ng, u curto × longo, u × ó): o app fala uma palavra com a voz
+gravada e o João escolhe entre duas parecidas (ship × sheep). Depois ouve as duas e lê a dica do
+som. Cada par é um cartão na revisão espaçada: os errados voltam antes.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

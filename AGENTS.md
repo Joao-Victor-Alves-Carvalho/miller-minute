@@ -38,6 +38,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
 | `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |
+| `src/data/pairs.ts`, `src/lib/pronunciation.ts`, `src/screens/Pronunciation.tsx` | Pares de pronúncia (beta, recurso `pronunciation`): ouvir e escolher entre duas palavras parecidas |
 | `src/lib/standards.test.ts` | Padrões cobrados pelo CI (ícone, voz, tema, núcleo, recursos, planetas) |
 | `src/lib/speech.ts`, `voiceStore.ts`, `voiceTexts.ts`, `sfx.ts` | Vozes gravadas (ElevenLabs), download offline, efeitos sonoros |
 | `src/data/*.ts` | Conteúdo: pacotes de palavras, situações, cenas, histórias, tripulação |

@@ -42,8 +42,16 @@ export const NOTEBOOK_IMPORT_BETA_AVAILABLE = true;
 export const DAILY_WRITING_BETA_AVAILABLE = true;
 
 export const CONVERSATION_SCRIPT_BETA_AVAILABLE = true;
+export const PRONUNCIATION_BETA_AVAILABLE = true;
 
 export const EXPERIMENTS = [
+  {
+    id: 'pronunciation',
+    available: PRONUNCIATION_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-pares-pronuncia',
+    label: 'Pares de pronúncia',
+    description: 'Ouça uma palavra e escolha entre duas parecidas (ship × sheep). Os pares que você erra voltam antes.',
+  },
   {
     id: 'conversation-script',
     available: CONVERSATION_SCRIPT_BETA_AVAILABLE,
