@@ -36,8 +36,25 @@ export default {
     const path = new URL(request.url).pathname;
     if (request.method === 'GET' && path === '/health') return json({ ok: true, model: MODEL }, 200, cors);
     if (request.method !== 'POST') return json({ error: 'método não permitido' }, 405, cors);
-    if (!env.ANTHROPIC_API_KEY || !env.APP_ACCESS_CODE) return json({ error: 'servidor sem configuração: faltam os segredos' }, 500, cors);
+    if (!env.APP_ACCESS_CODE) return json({ error: 'servidor sem configuração: falta o segredo APP_ACCESS_CODE' }, 500, cors);
     if (!sameCode(request.headers.get('X-Access-Code') ?? '', env.APP_ACCESS_CODE)) return json({ error: 'código de acesso inválido' }, 401, cors);
+
+    // Cópia do progresso na nuvem: não usa a IA (nem a chave da Anthropic).
+    if (path.startsWith('/backup/')) {
+      if (!env.BACKUPS) return json({ error: 'cofre de cópias não configurado' }, 500, cors);
+      const op = path.slice('/backup/'.length);
+      let payload: Record<string, unknown> = {};
+      try {
+        payload = (await request.json()) as Record<string, unknown>;
+      } catch {
+        // pedido sem corpo (list): segue vazio
+      }
+      const stub = env.BACKUPS.get(env.BACKUPS.idFromName('alexandria'));
+      const res = await stub.fetch(new Request('https://cofre/', { method: 'POST', body: JSON.stringify({ ...payload, op }) }));
+      return json(await res.json(), res.status, cors);
+    }
+
+    if (!env.ANTHROPIC_API_KEY) return json({ error: 'servidor sem configuração: falta o segredo ANTHROPIC_API_KEY' }, 500, cors);
 
     // Teste de conexão do app: confere o código sem chamar a IA (não gasta crédito).
     if (path === '/ping') return json({ ok: true, model: MODEL }, 200, cors);
@@ -62,3 +79,6 @@ export default {
     }
   },
 };
+
+// Cofre das cópias (Durable Object): precisa ser exportado pelo módulo principal.
+export { BackupStore } from './backups';

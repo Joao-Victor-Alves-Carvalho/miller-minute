@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BadRequest, chatSystem, corsHeaders, handle, parseTurns, sameCode, type Ask } from './logic';
+import { BadRequest, chatSystem, corsHeaders, handle, parseTurns, sameCode, type Ask, BACKUP_MAX_BYTES, backupsToDrop, checkBackupPayload, chunkText } from './logic';
 
 function fakeAsk(text: string, refused = false) {
   const calls: Parameters<Ask>[0][] = [];
@@ -72,5 +72,30 @@ describe('servidor da IA', () => {
     const s = chatSystem({ level: 'A2', words: [] });
     expect(s).toContain('ONLY in English');
     expect(s).toContain('recast');
+  });
+});
+
+describe('cópia do progresso na nuvem', () => {
+  const save = JSON.stringify({ app: 'alexandria', v: 1, at: 1, modules: {} });
+
+  it('aceita só cópias da Alexandria com data', () => {
+    expect(checkBackupPayload({ at: 123.9, data: save })).toEqual({ at: 123, data: save });
+    expect(() => checkBackupPayload({ data: save })).toThrow(BadRequest);
+    expect(() => checkBackupPayload({ at: 1, data: '{quebrado' })).toThrow(BadRequest);
+    expect(() => checkBackupPayload({ at: 1, data: JSON.stringify({ app: 'outra' }) })).toThrow(BadRequest);
+    expect(() => checkBackupPayload({ at: 1, data: 'x'.repeat(BACKUP_MAX_BYTES + 1) })).toThrow(BadRequest);
+  });
+
+  it('parte em pedaços e junta igual', () => {
+    const text = 'abcdefghij'.repeat(25);
+    const parts = chunkText(text, 40);
+    expect(parts.every((p) => p.length <= 40)).toBe(true);
+    expect(parts.join('')).toBe(text);
+  });
+
+  it('guarda só as 10 mais recentes', () => {
+    const ats = Array.from({ length: 13 }, (_, i) => 1000 + i);
+    expect(backupsToDrop(ats).sort()).toEqual([1000, 1001, 1002]);
+    expect(backupsToDrop([5, 6])).toEqual([]);
   });
 });

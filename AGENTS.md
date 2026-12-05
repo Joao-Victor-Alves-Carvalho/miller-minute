@@ -40,6 +40,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |
 | `src/data/pairs.ts`, `src/lib/pronunciation.ts`, `src/screens/Pronunciation.tsx` | Pares de pronúncia (beta, recurso `pronunciation`): ouvir e escolher entre duas palavras parecidas |
 | `src/lib/mixed.ts` (+ `Root.tsx`, `Hub.tsx`) | Viagem mista (beta, recurso `mixed`): blocos de revisão de vários módulos em sequência |
+| `src/lib/cloud.ts`, `worker/src/backups.ts` | Cópia do progresso na nuvem (cofre no servidor da IA, rotas `/backup/*`) |
 | `src/lib/standards.test.ts` | Padrões cobrados pelo CI (ícone, voz, tema, núcleo, recursos, planetas) |
 | `src/lib/speech.ts`, `voiceStore.ts`, `voiceTexts.ts`, `sfx.ts` | Vozes gravadas (ElevenLabs), download offline, efeitos sonoros |
 | `src/data/*.ts` | Conteúdo: pacotes de palavras, situações, cenas, histórias, tripulação |

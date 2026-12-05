@@ -225,6 +225,8 @@ export async function takeSnapshot(reason: string): Promise<void> {
     if (last && sameContent(last.data, data)) return;
     await run('readwrite', (s) => s.add({ at: now, reason, data }));
     for (const id of snapshotsToDrop(await listSnapshots(), now)) await run('readwrite', (s) => s.delete(id));
+    // Cópia na nuvem (se o servidor estiver configurado; no máximo a cada 6 horas).
+    void import('./cloud').then((c) => c.maybeCloudBackup()).catch(() => undefined);
   } catch {
     // sem IndexedDB (aba anônima): segue sem salvamento automático
   }

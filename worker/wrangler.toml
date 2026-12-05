@@ -9,3 +9,12 @@ workers_dev = true
 
 # Mantém os segredos e variáveis criados no painel entre um deploy e outro.
 keep_vars = true
+
+# Cofre das cópias do progresso (Durable Object com SQLite, incluso no plano gratuito).
+[[durable_objects.bindings]]
+name = "BACKUPS"
+class_name = "BackupStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BackupStore"]

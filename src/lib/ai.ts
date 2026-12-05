@@ -48,7 +48,7 @@ export class AiError extends Error {
   }
 }
 
-export type AiCaller = (path: '/chat' | '/report' | '/correct' | '/ping', body: Record<string, unknown>) => Promise<Record<string, unknown>>;
+export type AiCaller = (path: '/chat' | '/report' | '/correct' | '/ping' | '/backup/save' | '/backup/list' | '/backup/get', body: Record<string, unknown>) => Promise<Record<string, unknown>>;
 
 export function makeCaller(cfg: AiConfig | null, fetchImpl: typeof fetch = fetch): AiCaller {
   return async (path, body) => {
