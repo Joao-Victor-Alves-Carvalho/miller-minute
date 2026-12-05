@@ -41,7 +41,16 @@ export const NOTEBOOK_IMPORT_BETA_AVAILABLE = true;
 
 export const DAILY_WRITING_BETA_AVAILABLE = true;
 
+export const CONVERSATION_SCRIPT_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'conversation-script',
+    available: CONVERSATION_SCRIPT_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-roteiro-conversa',
+    label: 'Preparar roteiro',
+    description: 'Ensaie cinco frases úteis antes de conversar, com áudio e opção de repetir em voz alta.',
+  },
   {
     id: 'daily-writing',
     available: DAILY_WRITING_BETA_AVAILABLE,
