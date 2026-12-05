@@ -37,7 +37,16 @@ export const NOTE_CONTEXT_BETA_AVAILABLE = true;
 
 export const PHRASE_NEEDS_BETA_AVAILABLE = true;
 
+export const NOTEBOOK_IMPORT_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'notebook-import',
+    available: NOTEBOOK_IMPORT_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-colar-caderno',
+    label: 'Colar do caderno',
+    description: 'Cole frases e traduções em lote, com prévia e verificação de repetições.',
+  },
   {
     id: 'phrase-needs',
     available: PHRASE_NEEDS_BETA_AVAILABLE,
