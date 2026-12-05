@@ -60,6 +60,7 @@ export interface ModuleSummary {
   mastered: number;
   cases: number;
   notes?: number;
+  ownCards?: number;
 }
 
 /** Quanto tem em cada módulo (para conferir antes de restaurar). */
@@ -71,8 +72,9 @@ export function summarizeSave(data: SaveData): ModuleSummary[] {
     const cards = Object.values(p.cards);
     const cases = Object.keys(p.cases).length;
     const notes = p.notes?.length ?? 0;
-    if (cards.length === 0 && p.totalAnswers === 0 && cases === 0 && notes === 0) continue;
-    out.push({ id: m.id, area: m.area, seen: cards.length, mastered: cards.filter((c) => isMastered(c)).length, cases, ...(notes > 0 ? { notes } : {}) });
+    const ownCards = p.custom.length;
+    if (cards.length === 0 && p.totalAnswers === 0 && cases === 0 && notes === 0 && ownCards === 0) continue;
+    out.push({ id: m.id, area: m.area, seen: cards.length, mastered: cards.filter((c) => isMastered(c)).length, cases, ...(notes > 0 ? { notes } : {}), ...(ownCards > 0 ? { ownCards } : {}) });
   }
   return out;
 }
@@ -81,10 +83,11 @@ export function describeSave(data: SaveData): string {
   const s = summarizeSave(data);
   if (s.length === 0) return 'sem progresso';
   return s.map((m) => {
-    const cards = (!m.cases && !m.notes) || m.seen > 0 ? `${m.seen} ${m.seen === 1 ? 'palavra' : 'palavras'}` : '';
+    const cards = (!m.cases && !m.notes && !m.ownCards) || m.seen > 0 ? `${m.seen} ${m.seen === 1 ? 'palavra' : 'palavras'}` : '';
     const cases = m.cases ? `${m.cases} ${m.cases === 1 ? 'caso' : 'casos'}` : '';
     const notes = m.notes ? `${m.notes} ${m.notes === 1 ? 'anotação' : 'anotações'}` : '';
-    return `${m.area}: ${[cards, cases, notes].filter(Boolean).join(', ')}`;
+    const ownCards = m.ownCards ? `${m.ownCards} ${m.ownCards === 1 ? 'cartão próprio' : 'cartões próprios'}` : '';
+    return `${m.area}: ${[cards, cases, notes, ownCards].filter(Boolean).join(', ')}`;
   }).join(' · ');
 }
 
