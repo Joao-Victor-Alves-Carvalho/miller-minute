@@ -1,3 +1,5 @@
+import { NoteReview } from '../components/NoteReview';
+import { recordNoteUse, usedOnDay } from '../lib/notes';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { notes } from '../data/notes';
@@ -56,6 +58,7 @@ export interface Summary {
 export type SessionKind = 'normal' | 'extra' | 'mistakes';
 
 interface Props {
+  noteContext: boolean;
   steps: Step[];
   kind: SessionKind;
   pool: Item[];
@@ -85,7 +88,7 @@ const BAD = ['Quase!', 'Não foi dessa vez', 'Bora de novo'];
 const support = () => speechSupport(canSpeak());
 const pick = (list: readonly string[]) => list[Math.floor(Math.random() * list.length)] ?? '';
 
-export function Session({ steps, kind, pool, progress, updateProgress, setMood, onFinish, onExit, planet, ship }: Props) {
+export function Session({ noteContext, steps, kind, pool, progress, updateProgress, setMood, onFinish, onExit, planet, ship }: Props) {
   const [queue, setQueue] = useState(steps);
   const [index, setIndex] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -352,7 +355,9 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
   // Teclado: 1–4 escolhem, Enter continua.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button, summary')) return;
       if (!briefed || showTasks || step?.kind === 'match') return;
       if (step?.kind === 'intro' && e.key === 'Enter') {
         e.preventDefault();
@@ -382,6 +387,8 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
   const anchor = memoryOn ? progress.anchors[item.id] : undefined;
   const askAnchor = memoryOn && outcome !== null && !outcome.correct && needsAnchor(progress.cards[item.id], anchor);
 
+  const origin = noteContext ? item.noteOrigin : undefined;
+  const originText = origin && progress.notes?.find((note) => note.id === origin.id)?.text;
   const expected = item[answerField(mode)];
   const preview = outcome?.correct && graded.current ? previewDays(graded.current.before, graded.current.at) : null;
   const promptText = mode === 'en-pt-choice' ? item.en : item.pt;
@@ -795,7 +802,7 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
       <AnimatePresence>
         {outcome && (
           <motion.div
-            className={`sheet ${outcome.correct ? 'good' : 'bad'}`}
+            className={`sheet ${outcome.correct ? 'good' : 'bad'}${origin ? ' with-note' : ''}`}
             role="status"
             aria-live="assertive"
             initial={{ y: '100%' }}
@@ -875,6 +882,19 @@ export function Session({ steps, kind, pool, progress, updateProgress, setMood, 
                   </div>
                   {audioOn && <SpeakButton text={item.ex} size="small" />}
                 </div>
+              )}
+              {origin && (
+                <NoteReview
+                  key={index}
+                  origin={origin}
+                  text={originText}
+                  used={usedOnDay(item, Date.now())}
+                  onUse={(example) => {
+                    const at = Date.now();
+                    const alreadyGraded = step.graded && outcome.correct;
+                    updateProgress((p) => recordNoteUse(p, item.id, example, at, alreadyGraded));
+                  }}
+                />
               )}
               {memoryOn && (gender || anchor || askAnchor) && (
                 <div className="memory-hint">

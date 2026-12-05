@@ -82,7 +82,7 @@ daqui no mesmo PR.
 | Ativar a conversa com a IA (Chamada da Endurance): servidor na Cloudflare | Produção com correção | Sim: chaves da Anthropic e da Cloudflare | Claude (passo a passo com o João) |
 | Cenas faladas offline: o João faz um papel; o outro fala com a voz gravada | Produção, input | Não | Claude |
 | Livros: próximo livro escolhido pelo João | Repetição espaçada | Próximo livro | Codex |
-| Trabalho: transformar trecho de manual em cartões com IA | Recuperação | Depende da IA ativa | Qualquer um |
+| Anotações (fase 2): sugerir cartões com IA a partir de anotações selecionadas, inclusive trechos de manuais | Recuperação | Depende da IA ativa e da revisão do que poderá ser enviado | Qualquer um |
 | Cópia automática do progresso na nuvem (usando o servidor da IA) | Proteção dos dados | Depende da IA ativa | Claude |
 
 ## Lições das revisões

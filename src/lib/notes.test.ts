@@ -1,7 +1,8 @@
+import { grade, newCard } from './srs';
 import { configuredPalaceStops } from './memory';
 import { minePack } from '../data/packs';
 import { describe, expect, it } from 'vitest';
-import { archiveNote, appendNote, newNotes, nextNote, noteCardId, noteCards, processNote, sharedNote, type Note } from './notes';
+import { archiveNote, appendNote, newNotes, nextNote, noteCardId, noteCards, processNote, recordNoteUse, noteExcerpt, sharedNote, type Note } from './notes';
 import { normalizeProgress } from './progress';
 import { applySave, collectSave, hasProgress, parseSave } from './saves';
 
@@ -77,5 +78,36 @@ describe('processamento das anotações', () => {
     const archived = archiveNote(progress, note.id);
     expect(archived.notes?.[0]).toEqual({ ...note, status: 'arquivada' });
     expect(newNotes(archived.notes)).toEqual([next]);
+  });
+});
+
+describe('origem e uso de um cartão', () => {
+  const note: Note = { id: 'fonte', text: 'Descobri o modo de envio na reunião.', at: 1, status: 'nova' };
+  const id = noteCardId(note.id, 0);
+  const now = new Date(2026, 11, 5, 12).getTime();
+  const base = processNote(normalizeProgress({ notes: [note] }), note.id, { model: 'qa', front: 'Como envio?', back: 'Pelo portal' });
+
+  it('preserva a data e recupera a origem nos cartões anteriores à atualização', () => {
+    const { noteOrigin, ...oldCard } = base.custom[0]!;
+    expect(noteOrigin).toEqual({ id: note.id, at: note.at });
+    expect(normalizeProgress({ ...base, custom: [oldCard] }).custom[0]?.noteOrigin).toEqual(noteOrigin);
+    expect(noteExcerpt('a   b   c  d', 5)).toBe('a b c…');
+  });
+
+  it('guarda o exemplo no mesmo cartão e aplica uma nota de acerto no FSRS', () => {
+    const used = recordNoteUse(base, id, '  Enviei pelo portal. ', now, false);
+    expect(used.custom[0]).toMatchObject({ id, en: 'Como envio?', ex: 'Enviei pelo portal.', usedAt: now });
+    expect(used.cards[id]).toEqual(grade(newCard(now), 'good', now));
+    expect(used.cards[id]?.box).toBe(1);
+    expect(recordNoteUse(used, id, '', now + 1000, false)).toBe(used);
+  });
+
+  it('reaproveita um acerto já registrado no próprio resultado', () => {
+    const card = grade(newCard(now), 'good', now);
+    const progress = { ...base, cards: { [id]: card } };
+    const used = recordNoteUse(progress, id, '', now, true);
+    expect(used.cards).toBe(progress.cards);
+    expect(used.custom[0]?.usedAt).toBe(now);
+    expect(used.custom[0]?.ex).toBeUndefined();
   });
 });

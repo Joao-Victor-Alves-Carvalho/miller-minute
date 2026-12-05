@@ -92,7 +92,7 @@ export function processNote(progress: Progress, id: string, draft: NoteDraft): P
 export function restoreNoteOrigins(items: Item[], notes: readonly Note[] = []): Item[] {
   const byId = new Map(notes.map((note) => [note.id, note]));
   return items.map((item) => {
-    if (item.noteOrigin || !item.id.startsWith('mine:note:')) return item;
+    if (typeof item?.id !== 'string' || item.noteOrigin || !item.id.startsWith('mine:note:')) return item;
     const note = byId.get(item.id.slice('mine:note:'.length, item.id.lastIndexOf(':')));
     return note ? { ...item, noteOrigin: { id: note.id, at: note.at } } : item;
   });
