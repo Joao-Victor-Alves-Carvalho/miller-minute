@@ -29,7 +29,16 @@ export const RADIO_BETA_AVAILABLE = true;
 export const MUSIC_EAR_BETA_AVAILABLE = true;
 export const REPEAT_LINES_BETA_AVAILABLE = true;
 
+export const NOTES_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'notes',
+    available: NOTES_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-anotacoes',
+    label: 'Captura de anotações',
+    description: 'Anote uma ideia na galeria e guarde no módulo que escolher, mesmo offline.',
+  },
   {
     id: 'radio',
     available: RADIO_BETA_AVAILABLE,

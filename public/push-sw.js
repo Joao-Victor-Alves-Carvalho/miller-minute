@@ -31,3 +31,23 @@ self.addEventListener('notificationclick', (event) => {
     }),
   );
 });
+
+// Web Share Target no Android: recebe o POST localmente. O fragmento nunca vai para o servidor.
+self.addEventListener('fetch', (event) => {
+  const target = new URL('compartilhar', self.registration.scope);
+  if (event.request.method !== 'POST' || event.request.url !== target.href) return;
+  event.respondWith((async () => {
+    const home = new URL(self.registration.scope);
+    try {
+      const form = await event.request.formData();
+      const text = ['title', 'text', 'url']
+        .map((field) => String(form.get(field) || '').trim())
+        .filter((part, index, parts) => part && parts.indexOf(part) === index)
+        .join('\n');
+      home.hash = new URLSearchParams({ anotar: text }).toString();
+    } catch {
+      home.hash = 'anotar=';
+    }
+    return Response.redirect(home.href, 303);
+  })());
+});

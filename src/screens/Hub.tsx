@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { newNotes } from '../lib/notes';
 import { motion } from 'motion/react';
 import { modules, type LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
@@ -24,18 +26,25 @@ const SHARED = [
   '🗒️ Cartões criados por você',
 ];
 
-function stats(m: LearningModule): { seen: number; mastered: number; total: number } {
+function stats(m: LearningModule): { seen: number; mastered: number; total: number; notes: number } {
   const p = loadProgress(m.storageKey);
   const cards = Object.values(p.cards);
   return {
     seen: cards.length,
+    notes: newNotes(p.notes).length,
     mastered: cards.filter((c) => isMastered(c)).length,
     total: m.packs.reduce((n, pack) => n + pack.items.length, 0) + p.custom.length,
   };
 }
 
 /** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
-export function Hub({ onOpen, onSaves }: { onOpen: (id: string) => void; onSaves: () => void }) {
+export function Hub({ onOpen, onSaves, onCapture, capture, captured }: {
+  onOpen: (id: string) => void;
+  onSaves: () => void;
+  onCapture?: () => void;
+  capture?: ReactNode;
+  captured?: boolean;
+}) {
   const now = Date.now();
   const days = daysSinceExport(readLastExport(), now);
   const needsCopy = hasProgress(collectSave(localStorage, now)) && (days === null || days >= 7);
@@ -56,6 +65,12 @@ export function Hub({ onOpen, onSaves }: { onOpen: (id: string) => void; onSaves
       <motion.p className="muted" style={{ margin: 0 }} {...enter(1)}>
         Toda a sua biblioteca de aprendizado num só lugar. Cada app usa o mesmo método: toda ideia nova que funciona entra em todos.
       </motion.p>
+
+      {onCapture && !capture && (
+        <div><button className="btn btn-ghost" type="button" onClick={onCapture}>＋ Anotar <span className="chip">beta</span></button></div>
+      )}
+      {capture}
+      {captured && <p role="status" className="small">Anotação salva.</p>}
 
       {needsCopy && (
         <motion.button type="button" className="glass save-reminder" onClick={onSaves} {...enter(1)}>
@@ -90,6 +105,7 @@ export function Hub({ onOpen, onSaves }: { onOpen: (id: string) => void; onSaves
               <span className="hub-meta">
                 {m.caseArchive ? `${m.caseArchive.scenarios.length} casos · ${s.total} cartões de revisão` : s.total === 0 ? 'Comece criando seus cartões' : `${s.seen} de ${s.total} vistos · ${s.mastered} dominados`}
               </span>
+              {onCapture && s.notes > 0 && <span className="hub-meta">📥 {s.notes} {s.notes === 1 ? 'anotação nova' : 'anotações novas'}</span>}
             </motion.button>
           );
         })}

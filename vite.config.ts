@@ -36,6 +36,12 @@ export default defineConfig({
         description: 'Central de aprendizado offline com revisão espaçada, idiomas e casos interativos.',
         lang: 'pt-BR',
         start_url: '.',
+        share_target: {
+          action: './compartilhar',
+          method: 'POST',
+          enctype: 'application/x-www-form-urlencoded',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         scope: '.',
         display: 'standalone',
         orientation: 'portrait',
