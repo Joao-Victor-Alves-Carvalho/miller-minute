@@ -43,8 +43,16 @@ export const DAILY_WRITING_BETA_AVAILABLE = true;
 
 export const CONVERSATION_SCRIPT_BETA_AVAILABLE = true;
 export const PRONUNCIATION_BETA_AVAILABLE = true;
+export const MIXED_BETA_AVAILABLE = true;
 
 export const EXPERIMENTS = [
+  {
+    id: 'mixed',
+    available: MIXED_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-viagem-mista',
+    label: 'Viagem mista',
+    description: 'Na galeria: revisões de vários módulos numa sequência só, em blocos curtos de cada um.',
+  },
   {
     id: 'pronunciation',
     available: PRONUNCIATION_BETA_AVAILABLE,

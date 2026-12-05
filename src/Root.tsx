@@ -11,6 +11,7 @@ import { loadProgress, STORAGE_KEY } from './lib/progress';
 import { applyAppearance, getAppearance, storeAppearance, watchSystemAppearance } from './lib/theme';
 import { Hub } from './screens/Hub';
 import { Saves } from './screens/Saves';
+import { MIXED_BLOCK } from './lib/mixed';
 
 /**
  * Central de aprendizado: abre na galeria de módulos; cada módulo roda o mesmo motor (App)
@@ -19,6 +20,8 @@ import { Saves } from './screens/Saves';
 export function Root() {
   const [moduleId, setModuleId] = useState<string | null>(null);
   const [saves, setSaves] = useState(false);
+  // Viagem mista: fila de módulos e em qual estamos.
+  const [chain, setChain] = useState<{ queue: string[]; i: number } | null>(null);
   const [appearance, setAppearance] = useState<Appearance>(() => getAppearance(STORAGE_KEY));
   const [capture, setCapture] = useState<string | null>(() =>
     experimentEnabled('notes') ? sharedNote(window.location.hash) : null,
@@ -69,7 +72,36 @@ export function Root() {
   };
 
   if (active) {
-    return <App key={active.id} module={active} onHub={() => setModuleId(null)} appearance={appearance} onAppearance={changeAppearance} />;
+    const nextId = chain ? chain.queue[chain.i + 1] : undefined;
+    const mixed = chain
+      ? {
+          block: MIXED_BLOCK,
+          nextLabel: nextId ? `Próximo planeta: ${moduleById(nextId)?.area ?? ''}` : 'Fim da viagem mista',
+          onNext: () => {
+            if (nextId) {
+              setChain({ queue: chain.queue, i: chain.i + 1 });
+              setModuleId(nextId);
+            } else {
+              setChain(null);
+              setModuleId(null);
+            }
+          },
+          onExit: () => setChain(null),
+        }
+      : undefined;
+    return (
+      <App
+        key={`${active.id}-${chain?.i ?? 'solo'}`}
+        module={active}
+        onHub={() => {
+          setChain(null);
+          setModuleId(null);
+        }}
+        appearance={appearance}
+        onAppearance={changeAppearance}
+        mixed={mixed}
+      />
+    );
   }
   return (
     <>
@@ -78,6 +110,10 @@ export function Root() {
         {saves ? <Saves onBack={() => setSaves(false)} /> : <Hub
           onOpen={(id) => { setCapture(null); setCaptured(null); setModuleId(id); }}
           onSaves={() => setSaves(true)}
+          onMixed={(queue) => {
+            setChain({ queue, i: 0 });
+            setModuleId(queue[0] ?? null);
+          }}
           onCapture={allowNotes || phraseModules.length > 0 ? () => { setCaptured(null); setCapture(''); } : undefined}
           showNotes={allowNotes}
           showPhrases={phraseModules.length > 0}

@@ -272,6 +272,13 @@ aberto × é, h × r, sh × ch, n × ng, u curto × longo, u × ó): o app fala 
 gravada e o João escolhe entre duas parecidas (ship × sheep). Depois ouve as duas e lê a dica do
 som. Cada par é um cartão na revisão espaçada: os errados voltam antes.
 
+## Viagem mista (beta, v2.29)
+
+Na galeria, um cartão junta as revisões vencidas de vários módulos numa sequência só: um bloco curto
+(até 6) de cada disciplina, dos módulos mais atrasados para os menos (até 5 módulos). No fim de cada
+bloco, "Próximo planeta" leva direto ao seguinte. É prática intercalada: misturar assuntos ajuda a
+lembrar sem depender do contexto. Cada bloco usa o motor e o progresso do próprio módulo.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

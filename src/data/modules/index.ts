@@ -18,6 +18,8 @@ export type Feature =
   | 'notes'
   /** Treino de pronúncia com pares parecidos (ship × sheep). */
   | 'pronunciation'
+  /** Participa da viagem mista (revisões de vários módulos em sequência). */
+  | 'mixed'
   | 'note-process'
   | 'note-context'
   | 'phrase-needs'
@@ -63,7 +65,7 @@ export interface LearningModule extends Subject {
   mineTitle: string;
 }
 
-const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context'];
+const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed'];
 const LANGUAGE_FEATURES: readonly Feature[] = ['phrase-needs', 'notebook-import', 'daily-writing', 'conversation-script'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
@@ -91,7 +93,7 @@ export const modules: LearningModule[] = [
     // Chave antiga: não mudar, senão o progresso do inglês se perde.
     storageKey: 'loop-english:v1',
     packs: englishPacks,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', ...LANGUAGE_FEATURES],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {
