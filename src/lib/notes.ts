@@ -1,5 +1,6 @@
 import type { Item } from '../data/types';
 import { addPalaceNoteSteps } from './memory';
+import { dayKey, grade, newCard } from './srs';
 import type { Progress } from './progress';
 
 export interface Note {
@@ -60,7 +61,7 @@ export function noteCards(note: Note, draft: NoteDraft): Item[] {
   const front = draft.front.trim();
   if (!front) return [];
   const make = (en: string, pt: string, index: number): Item => ({
-    id: noteCardId(note.id, index), en, pt, pos: 'frase',
+    id: noteCardId(note.id, index), en, pt, pos: 'frase', noteOrigin: { id: note.id, at: note.at },
   });
   if (draft.model !== 'steps') {
     const back = draft.back.trim();
@@ -85,4 +86,35 @@ export function processNote(progress: Progress, id: string, draft: NoteDraft): P
       ? addPalaceNoteSteps(next.palace, cards, draft.places?.split(/\r?\n/))
       : next.palace,
   };
+}
+
+/** Recupera a origem dos cartões criados antes de ela ser guardada explicitamente. */
+export function restoreNoteOrigins(items: Item[], notes: readonly Note[] = []): Item[] {
+  const byId = new Map(notes.map((note) => [note.id, note]));
+  return items.map((item) => {
+    if (item.noteOrigin || !item.id.startsWith('mine:note:')) return item;
+    const note = byId.get(item.id.slice('mine:note:'.length, item.id.lastIndexOf(':')));
+    return note ? { ...item, noteOrigin: { id: note.id, at: note.at } } : item;
+  });
+}
+
+export function noteExcerpt(text: string, length = 220): string {
+  const excerpt = text.trim().replace(/\s+/g, ' ');
+  return excerpt.length > length ? `${excerpt.slice(0, length).trimEnd()}…` : excerpt;
+}
+
+export function usedOnDay(item: Item, now: number): boolean {
+  return item.usedAt !== undefined && dayKey(item.usedAt) === dayKey(now);
+}
+
+/** Uma revisão pela memória do FSRS, salvo se este mesmo resultado já tiver contado um acerto. */
+export function recordNoteUse(progress: Progress, id: string, example: string, now: number, alreadyGraded: boolean): Progress {
+  const item = progress.custom.find((candidate) => candidate.id === id);
+  if (!item?.noteOrigin || usedOnDay(item, now)) return progress;
+  const clean = example.trim();
+  const updated = { ...item, usedAt: now, ...(clean && { ex: clean, exPt: undefined }) };
+  const cards = alreadyGraded
+    ? progress.cards
+    : { ...progress.cards, [id]: grade(progress.cards[id] ?? newCard(now), 'good', now) };
+  return { ...progress, cards, custom: progress.custom.map((candidate) => candidate.id === id ? updated : candidate) };
 }

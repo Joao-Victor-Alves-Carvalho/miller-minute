@@ -2,7 +2,7 @@ import type { TaskKind } from './voyage';
 import type { Anchor, Palace } from './memory';
 import type { Item, Pack } from '../data/types';
 import { normalizeCases, type CaseProgress } from './cases';
-import { normalizeNotes, type Note } from './notes';
+import { normalizeNotes, restoreNoteOrigins, type Note } from './notes';
 import type { SituationRecord } from './chat';
 import { DAY, dayKey, isMastered, startOfDay, type CardState } from './srs';
 
@@ -322,6 +322,7 @@ export const STORAGE_KEY = 'loop-english:v1';
 /** Completa um progresso salvo (ou importado) com os campos que faltam. */
 export function normalizeProgress(parsed: Partial<Progress>): Progress {
   const base = emptyProgress();
+  const notes = normalizeNotes(parsed.notes);
   return {
     ...base,
     ...parsed,
@@ -341,8 +342,8 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     bonusNew: { ...base.bonusNew, ...parsed.bonusNew },
     today: { ...base.today, ...parsed.today },
     capsules: Array.isArray(parsed.capsules) ? parsed.capsules : [],
-    custom: Array.isArray(parsed.custom) ? parsed.custom : [],
-    notes: normalizeNotes(parsed.notes),
+    custom: Array.isArray(parsed.custom) ? restoreNoteOrigins(parsed.custom, notes) : [],
+    notes,
     aiQueue: Array.isArray(parsed.aiQueue) ? parsed.aiQueue : [],
     calls: { ...base.calls, ...parsed.calls },
     confusions: { ...parsed.confusions },
