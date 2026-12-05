@@ -16,6 +16,8 @@ import { comunicacao1, comunicacaoCasos, estrategia1, estrategiaCasos, psicologi
  */
 export type Feature =
   | 'notes'
+  /** Treino de pronúncia com pares parecidos (ship × sheep). */
+  | 'pronunciation'
   | 'note-process'
   | 'note-context'
   | 'phrase-needs'
@@ -89,7 +91,7 @@ export const modules: LearningModule[] = [
     // Chave antiga: não mudar, senão o progresso do inglês se perde.
     storageKey: 'loop-english:v1',
     packs: englishPacks,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', ...LANGUAGE_FEATURES],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {

@@ -87,6 +87,8 @@ export interface Progress {
   anchors: Record<string, Anchor>;
   /** Palácio da memória do módulo (beta). */
   palace: Palace | null;
+  /** Treino de pronúncia (beta): um cartão de revisão por par de palavras (id do par → cartão). */
+  pairs: Record<string, CardState>;
 }
 
 export interface AiMistake {
@@ -148,6 +150,7 @@ export function emptyProgress(): Progress {
     hangar: { found: {}, ship: 'endurance', suit: 'classico', theme: 'espaco' },
     anchors: {},
     palace: null,
+    pairs: {},
   };
 }
 
@@ -353,6 +356,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     voyage: { ...base.voyage, ...parsed.voyage, tasks: { ...parsed.voyage?.tasks }, landed: { ...parsed.voyage?.landed } },
     hangar: { ...base.hangar, ...parsed.hangar, found: { ...parsed.hangar?.found } },
     anchors: { ...parsed.anchors },
+    pairs: { ...parsed.pairs },
     palace: parsed.palace && Array.isArray(parsed.palace.places) ? { ...parsed.palace, images: { ...parsed.palace.images },
       noteStops: Array.isArray(parsed.palace.noteStops)
         ? parsed.palace.noteStops.filter((stop) => typeof stop?.place === 'string' && typeof stop.itemId === 'string')
