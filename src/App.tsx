@@ -368,6 +368,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
             )}
             {screen.name === 'session' && (
               <Session
+                noteContext={module.features.includes('note-context') && experimentEnabled('note-context')}
                 steps={screen.steps}
                 kind={screen.kind}
                 pool={plan.pool}

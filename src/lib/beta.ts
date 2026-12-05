@@ -33,7 +33,16 @@ export const NOTES_BETA_AVAILABLE = true;
 
 export const NOTE_PROCESS_BETA_AVAILABLE = true;
 
+export const NOTE_CONTEXT_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'note-context',
+    available: NOTE_CONTEXT_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-contexto-anotacoes',
+    label: 'Contexto e uso real',
+    description: 'Relembre a origem de um cartão e registre quando usou o que aprendeu.',
+  },
   {
     id: 'note-process',
     available: NOTE_PROCESS_BETA_AVAILABLE,

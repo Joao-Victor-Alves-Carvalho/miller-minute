@@ -227,6 +227,23 @@ escolhe o que investigar, vê a consequência e escreve uma reflexão (recurso `
 placar e Progresso iguais aos outros módulos e casos como cartão da tela inicial. O teste
 `src/lib/standards.test.ts` passou a cobrar esses padrões de todo módulo.
 
+## Caixa de entrada de anotações (beta)
+
+- Na galeria, **＋ Anotar** captura texto offline. Trabalho vem selecionado e é possível
+  escolher outro módulo. No Android, o PWA instalado também recebe texto pelo menu Compartilhar.
+  No iPhone, use o botão da galeria.
+- A **Caixa de entrada** do módulo transforma a anotação em pergunta e resposta, definição,
+  passo a passo ou explicação de por quê. Um procedimento cria um cartão por passo e pode
+  acrescentar as paradas ao palácio da memória na ordem. Arquivar mantém a fonte guardada.
+- No resultado de uma pergunta, **De onde veio** mostra a fonte. **Usei hoje** registra uma
+  revisão bem-sucedida pelo FSRS, reaproveitando o acerto se a pergunta já contou como revisão.
+  Um exemplo real opcional fica como frase de contexto. O texto pessoal usa a voz do celular
+  quando for lido.
+- Cada função nasce ligada e pode ser desligada em Ajustes → Recursos em teste. As anotações
+  acompanham o progresso nos salvamentos automáticos locais e na cópia exportada.
+- Fase 2: avaliar sugestões de cartões com IA para anotações selecionadas pelo João. Depende
+  do servidor da Cloudflare e de uma decisão sobre quais textos autorizar o app a enviar.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

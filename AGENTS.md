@@ -33,6 +33,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/srs.ts`, `session.ts`, `modes.ts`, `choices.ts`, `exercises.ts` | Revisão espaçada (FSRS), montagem da sessão, escada de formatos, alternativas, quebra-cabeças |
 | `src/lib/voyage.ts`, `galaxy.ts`, `hangar.ts`, `medals.ts` | Jogo: tarefas da viagem, estrelas, achados, medalhas |
 | `src/lib/progress.ts` | Formato do progresso, normalização e leitura/gravação |
+| `src/lib/notes.ts`, `src/screens/NotesInbox.tsx`, `src/components/NoteReview.tsx` | Caixa de entrada, conversão em cartões, origem e uso real (beta) |
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
 | `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |

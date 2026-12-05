@@ -19,6 +19,9 @@ export interface Item {
   /** Frase de exemplo em inglês (opcional para frases prontas). */
   ex?: string;
   exPt?: string;
+  /** Ligação com a anotação original e última vez que você usou este cartão fora do estudo. */
+  noteOrigin?: { id: string; at: number };
+  usedAt?: number;
 }
 
 export interface Pack {
