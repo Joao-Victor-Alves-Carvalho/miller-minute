@@ -1,3 +1,4 @@
+import { startingScripts } from '../data/conversationScripts';
 import { crewChapters } from '../data/crew';
 import { modules } from '../data/modules';
 import { scenes } from '../data/scenes';
@@ -25,6 +26,9 @@ export function voiceTexts(): { key: VoiceKey; text: string }[] {
         add(key, item.en);
         add(key, item.ex);
       }
+    }
+    if (m.features.includes('conversation-script')) {
+      for (const line of Object.values(startingScripts[key] ?? {})) add(key, line.en);
     }
     if (m.id === 'ingles') {
       for (const s of [...situations, ...scenes]) {

@@ -83,6 +83,8 @@ daqui no mesmo PR.
 | Cenas faladas offline: o João faz um papel; o outro fala com a voz gravada | Produção, input | Não | Claude |
 | Livros: próximo livro escolhido pelo João | Repetição espaçada | Próximo livro | Codex |
 | Anotações (fase 2): sugerir cartões com IA a partir de anotações selecionadas, inclusive trechos de manuais | Recuperação | Depende da IA ativa e da revisão do que poderá ser enviado | Qualquer um |
+| Caderno de idiomas (fase 2): reconhecer frases em uma foto da página e montar a prévia | Recuperação | Depende da IA ativa | Qualquer um |
+| Caderno de idiomas (fase 2): sugerir correções e explicar a escrita | Produção com correção | Depende da IA ativa | Qualquer um |
 | Cópia automática do progresso na nuvem (usando o servidor da IA) | Proteção dos dados | Depende da IA ativa | Claude |
 
 ## Lições das revisões

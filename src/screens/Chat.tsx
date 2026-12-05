@@ -25,13 +25,15 @@ interface Props {
   progress: Progress;
   updateProgress: (fn: (p: Progress) => Progress) => void;
   onComplete: (stars: number) => void;
+  onPrepare?: () => void;
+  onMissing?: () => void;
   onBack: () => void;
 }
 
 /** Recalculado a cada uso: sem internet no Android, o microfone sai de cena. */
 const support = () => speechSupport(canSpeak());
 
-export function Chat({ situation, repeatLines, progress, updateProgress, onComplete, onBack }: Props) {
+export function Chat({ situation, repeatLines, progress, updateProgress, onComplete, onPrepare, onMissing, onBack }: Props) {
   const [pos, setPos] = useState(0);
   const [practice, setPractice] = useState<string | null>(null);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
@@ -220,6 +222,9 @@ export function Chat({ situation, repeatLines, progress, updateProgress, onCompl
         </span>
       </header>
 
+      {onPrepare && !finished && bubbles.every((bubble) => bubble.from !== 'me') && practice === null && !listening && (
+        <button type="button" className="btn btn-ghost" onClick={onPrepare}>Preparar roteiro <span className="beta-tag">beta</span></button>
+      )}
       <div className="chat-log" role="log" aria-live="polite">
         <p className="chat-scene">
           {situation.emoji} {situation.title}: {situation.subtitle}. Toque numa mensagem para ver a tradução.{repeatLines && " Use o botão de áudio de uma fala para ouvir e repetir."}
@@ -283,6 +288,7 @@ export function Chat({ situation, repeatLines, progress, updateProgress, onCompl
             <p className="muted" style={{ margin: 0 }}>
               {missed.size === 0 ? 'Sem nenhum erro. Você está pronto para a vida real!' : `Você tropeçou em ${missed.size} ${missed.size === 1 ? 'resposta' : 'respostas'}. Repita para fixar.`}
             </p>
+            {onMissing && <button type="button" className="btn btn-ghost" onClick={onMissing}>O que faltou dizer?</button>}
             <p className="eyebrow" style={{ marginTop: 6 }}>
               Frases desta conversa
             </p>

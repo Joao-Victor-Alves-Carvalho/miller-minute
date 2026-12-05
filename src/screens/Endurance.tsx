@@ -6,6 +6,7 @@ import { AiError, type AiCaller } from '../lib/ai';
 import { formatStudy } from '../lib/miller';
 import { listen, recognitionUsable, type Listening } from '../lib/listen';
 import type { AiMistake, Progress } from '../lib/progress';
+import { inTarget } from '../lib/subject';
 import { playComplete } from '../lib/sfx';
 import { canSpeak, speak, stopSpeaking } from '../lib/speech';
 
@@ -27,6 +28,8 @@ interface Props {
   onFinish: (report: Report, ms: number) => void;
   onAddWords: (words: { en: string; pt: string; example: string }[]) => void;
   onSettings: () => void;
+  onPrepare?: () => void;
+  onMissing?: () => void;
   onBack: () => void;
 }
 
@@ -41,7 +44,7 @@ const TOPICS = [
 
 const SUGGESTED_MS = 15 * 60_000;
 
-export function Endurance({ progress, call, onFinish, onAddWords, onSettings, onBack }: Props) {
+export function Endurance({ progress, call, onFinish, onAddWords, onSettings, onPrepare, onMissing, onBack }: Props) {
   const [phase, setPhase] = useState<'intro' | 'call' | 'report'>('intro');
   const [topic, setTopic] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -191,10 +194,13 @@ export function Endurance({ progress, call, onFinish, onAddWords, onSettings, on
     </div>
   );
 
+  const prepare = onPrepare && <button type="button" className="btn btn-ghost" onClick={onPrepare}>Preparar roteiro <span className="beta-tag">beta</span></button>;
+
   if (!call) {
     return (
       <section className="screen" aria-label="Chamada da Endurance">
         {header}
+        {prepare}
         <div className="settings-card glass">
           <p className="eyebrow">Falta ligar o servidor da IA</p>
           <p className="muted small" style={{ margin: 0 }}>
@@ -215,8 +221,9 @@ export function Endurance({ progress, call, onFinish, onAddWords, onSettings, on
       {phase === 'intro' && (
         <>
           <p className="muted" style={{ margin: 0 }}>
-            Uma conversa por voz com a Endurance, sua parceira de inglês. Ela fala devagar, usa as palavras que você está estudando e não interrompe para corrigir: no fim da chamada você recebe um relatório com os erros e as palavras novas. Precisa de internet.
+            Uma conversa por voz com a Endurance, sua parceira para conversar{inTarget()}. Ela fala devagar, usa as palavras que você está estudando e não interrompe para corrigir: no fim da chamada você recebe um relatório com os erros e as palavras novas. Precisa de internet.
           </p>
+          {prepare}
           <p className="eyebrow">Assunto</p>
           <div className="suggest-row" role="radiogroup" aria-label="Assunto da conversa">
             {TOPICS.map((t) => (
@@ -297,7 +304,7 @@ export function Endurance({ progress, call, onFinish, onAddWords, onSettings, on
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 placeholder={micOk ? 'Ou digite aqui…' : 'Digite (ou dite pelo teclado)…'}
-                aria-label="Sua resposta em inglês"
+                aria-label={`Sua resposta${inTarget()}`}
                 autoCapitalize="sentences"
               />
               <button type="submit" className="btn btn-primary" disabled={!typed.trim() || busy}>
@@ -360,6 +367,7 @@ export function Endurance({ progress, call, onFinish, onAddWords, onSettings, on
               </button>
             </>
           )}
+          {onMissing && <button type="button" className="btn btn-ghost" onClick={onMissing}>O que faltou dizer?</button>}
           {report.encouragement_pt && <p className="flash">{report.encouragement_pt}</p>}
           <div className="row">
             <button type="button" className="btn btn-ghost" style={{ flex: 1 }} onClick={onBack}>

@@ -3,7 +3,13 @@ import { compareWords } from '../lib/compare';
 import { listen, type Listening } from '../lib/listen';
 import { speak, stopSpeaking } from '../lib/speech';
 
-export function RepeatLine({ text, microphone, onBack }: { text: string; microphone: boolean; onBack: () => void }) {
+export function RepeatLine({ text, audio = true, microphone, onBack, backLabel = 'Voltar à conversa' }: {
+  text: string;
+  audio?: boolean;
+  microphone: boolean;
+  onBack: () => void;
+  backLabel?: string;
+}) {
   const [listening, setListening] = useState(false);
   const [message, setMessage] = useState('');
   const [heard, setHeard] = useState<{ transcript: string; words: ReturnType<typeof compareWords>['words'] } | null>(null);
@@ -12,14 +18,14 @@ export function RepeatLine({ text, microphone, onBack }: { text: string; microph
 
   useEffect(() => {
     replay.current?.focus({ preventScroll: true });
-    speak(text);
+    if (audio) speak(text);
     return () => {
       const session = recognition.current;
       recognition.current = null;
       session?.stop();
       stopSpeaking();
     };
-  }, [text]);
+  }, [audio, text]);
 
   function record() {
     if (recognition.current) return;
@@ -49,14 +55,14 @@ export function RepeatLine({ text, microphone, onBack }: { text: string; microph
       <p className="eyebrow">Ouvir e repetir · beta</p>
       <p>{text}</p>
       <div className="row" style={{ flexWrap: 'wrap' }}>
-        <button ref={replay} type="button" className="btn btn-ghost" disabled={listening} onClick={() => speak(text)}>Ouvir de novo</button>
+        {audio && <button ref={replay} type="button" className="btn btn-ghost" disabled={listening} onClick={() => speak(text)}>Ouvir de novo</button>}
         {microphone && (
           <button type="button" className="btn btn-primary" disabled={listening} onClick={record}>
             {listening ? 'Ouvindo…' : 'Repetir no microfone'}
           </button>
         )}
       </div>
-      {!microphone && <p className="muted">Ouça a gravação e repita em voz alta no seu ritmo.</p>}
+      {!microphone && <p className="muted">{audio ? 'Ouça a gravação e repita em voz alta no seu ritmo.' : 'Leia a frase e repita em voz alta no seu ritmo.'}</p>}
       {message && <p role="status" className="muted">{message}</p>}
       {heard && (
         <div role="status">
@@ -68,7 +74,7 @@ export function RepeatLine({ text, microphone, onBack }: { text: string; microph
           <p className="muted small">O microfone entendeu: “{heard.transcript}”</p>
         </div>
       )}
-      <button type="button" className="btn btn-ghost btn-block" onClick={onBack}>Voltar à conversa</button>
+      <button type="button" className="btn btn-ghost btn-block" onClick={onBack}>{backLabel}</button>
     </section>
   );
 }

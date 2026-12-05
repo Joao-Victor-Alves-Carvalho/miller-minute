@@ -244,6 +244,27 @@ placar e Progresso iguais aos outros módulos e casos como cartão da tela inici
 - Fase 2: avaliar sugestões de cartões com IA para anotações selecionadas pelo João. Depende
   do servidor da Cloudflare e de uma decisão sobre quais textos autorizar o app a enviar.
 
+## Caderno de idiomas
+
+Quatro recursos offline para inglês, francês e italiano. Cada um nasce ligado como beta e pode
+ser desligado em Ajustes → Recursos em teste.
+
+- **Como se diz?** guarda em português o que faltou dizer. A fila consulta as traduções nos
+  pacotes, nas situações e nas histórias disponíveis no módulo. A versão que o João escrever
+  vira um cartão de **Minhas frases**, com o idioma estudado na frente e português no verso.
+- **Colar do caderno** importa várias linhas com frase e tradução. A prévia sinaliza linhas
+  incompletas e repetidas antes de criar os cartões válidos de uma só vez.
+- **Desafio do dia** alterna 36 temas e sugere quatro expressões, com prioridade para revisões
+  próximas e cartões recentes. Você pode registrar que escreveu no caderno ou guardar um
+  rascunho no app. O app mostra as expressões encontradas no texto e registra a prática sem nota.
+- **Preparar roteiro** separa cinco expressões por finalidade, usando Minhas frases, o pacote
+  Conversa e situações já concluídas quando disponíveis. Cada idioma tem frases de partida
+  gravadas. A repetição reaproveita o treino de falas. Nos idiomas, o roteiro abre pelo cartão do
+  módulo e, onde houver, também pela Chamada da Endurance e pelas Situações reais. **O que faltou
+  dizer?** abre a fila para guardar uma nova frase.
+- Próxima fase com IA: reconhecer frases pela foto do caderno e dar retorno sobre a escrita, com
+  o servidor da Cloudflare.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

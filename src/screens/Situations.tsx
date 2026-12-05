@@ -11,10 +11,11 @@ interface Props {
   progress: Progress;
   seenWords: number;
   onOpen: (id: string) => void;
+  onPrepare?: () => void;
   onBack: () => void;
 }
 
-export function Situations({ list, title, intro, progress, seenWords, onOpen, onBack }: Props) {
+export function Situations({ list, title, intro, progress, seenWords, onOpen, onPrepare, onBack }: Props) {
   return (
     <section className="screen" aria-label={title}>
       <div className="topbar">
@@ -26,6 +27,7 @@ export function Situations({ list, title, intro, progress, seenWords, onOpen, on
       <p className="muted" style={{ margin: 0 }}>
         {intro}
       </p>
+      {onPrepare && <button type="button" className="btn btn-ghost" onClick={onPrepare}>Preparar roteiro <span className="beta-tag">beta</span></button>}
       <ul className="situation-list">
         {list.map((s, i) => {
           const open = isUnlocked(s, seenWords);

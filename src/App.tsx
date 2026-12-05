@@ -1,5 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { startingScripts } from './data/conversationScripts';
+import { buildConversationScript } from './lib/conversationScript';
+import { ConversationScript } from './screens/ConversationScript';
+import { voiceKeyFor } from './lib/voiceKeys';
+import { speechSupport } from './lib/listen';
 import { minePack, setCustomItems } from './data/packs';
 import type { LearningModule } from './data/modules';
 import { setSubject } from './lib/subject';
@@ -26,6 +31,7 @@ import {
   completeEar,
   completeSituation,
   completeStory,
+  capabilities,
   loadProgress,
   newAllowedToday,
   orderByFocus,
@@ -74,6 +80,9 @@ import { Metro } from './screens/Metro';
 import { buildMetroPlan, type MetroStep } from './lib/metro';
 import { canSpeak } from './lib/speech';
 
+type ChatScreen = { name: 'chat'; id: string; key: number; from: 'situations' | 'scenes' };
+type ScriptReturn = ChatScreen | { name: 'home' } | { name: 'endurance' } | { name: 'situations' };
+
 type Screen =
   | { name: 'home' }
   | { name: 'session'; steps: Step[]; key: number; kind: SessionKind; planetId: string }
@@ -81,7 +90,8 @@ type Screen =
   | { name: 'words' }
   | { name: 'situations' }
   | { name: 'scenes' }
-  | { name: 'chat'; id: string; key: number; from: 'situations' | 'scenes' }
+  | ChatScreen
+  | { name: 'conversation-script'; returnTo?: ScriptReturn }
   | { name: 'stories' }
   | { name: 'story'; id: string; key: number; from: 'stories' | 'crew' }
   | { name: 'galaxy' }
@@ -104,10 +114,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -327,6 +337,16 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
     if (target === 'metro') setInMetro(true);
     setScreen({ name: target } as Screen);
   };
+  const voiceKey = voiceKeyFor(module.speechLang);
+  const scriptDefaults = voiceKey ? startingScripts[voiceKey] : undefined;
+  const scriptEnabled = Boolean(scriptDefaults && module.features.includes('conversation-script') && experimentEnabled('conversation-script'));
+  const openScript = (returnTo: ScriptReturn) => setScreen({ name: 'conversation-script', returnTo });
+  const onScriptMissing = scriptEnabled && module.features.includes('phrase-needs') && experimentEnabled('phrase-needs')
+    ? () => setScreen({ name: 'phrase-needs', capture: true })
+    : undefined;
+  const scriptCapabilities = screen.name === 'conversation-script'
+    ? capabilities(progress, Date.now(), speechSupport(canSpeak()))
+    : undefined;
   const soundOn = progress.settings.sounds && pausedMinutes(progress, 'audio', Date.now()) === 0;
   const chatSituation = screen.name === 'chat' ? [...situations, ...scenes].find((s) => s.id === screen.id) : undefined;
   const story = screen.name === 'story' ? [...stories, ...crewChapters].find((s) => s.id === screen.id) : undefined;
@@ -400,6 +420,15 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 onDone={goHome}
               />
             )}
+            {screen.name === 'conversation-script' && scriptEnabled && scriptDefaults && scriptCapabilities && (
+              <ConversationScript
+                lines={buildConversationScript(progress, module.packs, module.features.includes('situations') ? situations : [], scriptDefaults, Date.now(), module.mineTitle)}
+                audio={scriptCapabilities.audio}
+                microphone={scriptCapabilities.mic}
+                onMissing={onScriptMissing}
+                onBack={() => setScreen(screen.returnTo ?? { name: 'home' })}
+              />
+            )}
             {screen.name === 'daily-writing' && module.features.includes('daily-writing') && experimentEnabled('daily-writing') && (
               <WritingChallenge progress={progress} items={plan.pool} updateProgress={updateProgress} onBack={goHome} />
             )}
@@ -454,6 +483,7 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 progress={progress}
                 seenWords={seenWords}
                 onOpen={(id) => setScreen({ name: 'chat', id, key: Date.now(), from: 'situations' })}
+                onPrepare={scriptEnabled ? () => openScript({ name: 'situations' }) : undefined}
                 onBack={goHome}
               />
             )}
@@ -471,6 +501,8 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
             {screen.name === 'chat' && chatSituation && (
               <Chat
                 situation={chatSituation}
+                onPrepare={scriptEnabled && screen.from === 'situations' ? () => openScript(screen) : undefined}
+                onMissing={screen.from === 'situations' ? onScriptMissing : undefined}
                 repeatLines={screen.from === 'situations' && module.features.includes('repeat-lines') && experimentEnabled('repeat-lines')}
                 progress={progress}
                 updateProgress={updateProgress}
@@ -543,6 +575,8 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
               <Endurance
                 progress={progress}
                 call={caller}
+                onPrepare={scriptEnabled ? () => openScript({ name: 'endurance' }) : undefined}
+                onMissing={onScriptMissing}
                 onFinish={(report) =>
                   setProgress((p) => {
                     const now = Date.now();
