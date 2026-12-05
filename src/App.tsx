@@ -50,6 +50,8 @@ import { recordRadioMiss } from './lib/radio';
 import { Chat } from './screens/Chat';
 import { appendNote, archiveNote, processNote } from './lib/notes';
 import { phraseSources, resolvePhraseNeed } from './lib/phraseNeeds';
+import { importNotebook } from './lib/notebookImport';
+import { NotebookImport } from './screens/NotebookImport';
 import { PhraseNeeds } from './screens/PhraseNeeds';
 import { NotesInbox } from './screens/NotesInbox';
 import { Ear } from './screens/Ear';
@@ -86,6 +88,7 @@ type Screen =
   | { name: 'crew' }
   | { name: 'cards' }
   | { name: 'note-process' }
+  | { name: 'notebook-import' }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -99,7 +102,7 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
 const STUDY_SCREENS = new Set<Screen['name']>(['music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
@@ -393,6 +396,18 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 firstLanding={screen.firstLanding}
                 sound={soundOn}
                 onDone={goHome}
+              />
+            )}
+            {screen.name === 'notebook-import' && module.features.includes('notebook-import') && experimentEnabled('notebook-import') && (
+              <NotebookImport
+                packs={module.packs}
+                progress={progress}
+                mineTitle={module.mineTitle}
+                onImport={(text) => {
+                  const at = Date.now();
+                  updateProgress((p) => importNotebook(p, text, module.packs, at));
+                }}
+                onBack={goHome}
               />
             )}
             {screen.name === 'phrase-needs' && module.features.includes('phrase-needs') && experimentEnabled('phrase-needs') && (

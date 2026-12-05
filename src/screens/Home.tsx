@@ -83,6 +83,7 @@ export function Home(props: Props) {
       ? [{ id: 'cases', emoji: module.emoji, title: module.caseArchive.title, sub: `${module.caseArchive.scenarios.length} casos para decidir`, onClick: () => onNavigate('cases') }]
       : []),
     ...(noteCount > 0 ? [{ id: 'note-process', beta: 'note-process' as const, emoji: '📥', title: 'Caixa de entrada', sub: 'Transforme ideias em cartões · beta', badge: noteCount, onClick: () => onNavigate('note-process') }] : []),
+    { id: 'notebook-import', beta: 'notebook-import', emoji: '📋', title: 'Colar do caderno', sub: 'Importe várias frases de uma vez · beta', onClick: () => onNavigate('notebook-import') },
     { id: 'phrase-needs', beta: 'phrase-needs', emoji: '💬', title: 'Como se diz?', sub: 'Procurar como se diz · beta', badge: phraseCount, onClick: () => onNavigate('phrase-needs') },
     { id: 'galaxy', emoji: '🌌', title: 'Galáxia', sub: dimStars > 0 ? `${dimStars} estrelas apagando` : `${planetsVisited} ${planetsVisited === 1 ? 'planeta visitado' : 'planetas visitados'}`, onClick: () => onNavigate('galaxy') },
     { id: 'crew', emoji: '🧑‍🚀', title: 'Diário da tripulação', sub: `Capítulo ${crewOpen.length} de ${crewChapters.length}`, onClick: () => onNavigate('crew'), badge: crewNew },

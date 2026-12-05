@@ -20,7 +20,7 @@ export function previewNotebook(text: string, packs: readonly Pack[], progress: 
   return text.split(/\r?\n/).flatMap((raw, index): NotebookLine[] => {
     if (!raw.trim()) return [];
     const base = { number: index + 1, raw };
-    const separator = /\t|=| +[-] +/.exec(raw);
+    const separator = /\t|=| +- +/.exec(raw);
     if (!separator) return [{ ...base, status: 'invalid' }];
     const en = raw.slice(0, separator.index).trim();
     const pt = raw.slice(separator.index + separator[0].length).trim();
