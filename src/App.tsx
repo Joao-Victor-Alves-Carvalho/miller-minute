@@ -51,6 +51,7 @@ import { Chat } from './screens/Chat';
 import { appendNote, archiveNote, processNote } from './lib/notes';
 import { phraseSources, resolvePhraseNeed } from './lib/phraseNeeds';
 import { importNotebook } from './lib/notebookImport';
+import { WritingChallenge } from './screens/WritingChallenge';
 import { NotebookImport } from './screens/NotebookImport';
 import { PhraseNeeds } from './screens/PhraseNeeds';
 import { NotesInbox } from './screens/NotesInbox';
@@ -89,6 +90,7 @@ type Screen =
   | { name: 'cards' }
   | { name: 'note-process' }
   | { name: 'notebook-import' }
+  | { name: 'daily-writing' }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -102,10 +104,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -397,6 +399,9 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 sound={soundOn}
                 onDone={goHome}
               />
+            )}
+            {screen.name === 'daily-writing' && module.features.includes('daily-writing') && experimentEnabled('daily-writing') && (
+              <WritingChallenge progress={progress} items={plan.pool} updateProgress={updateProgress} onBack={goHome} />
             )}
             {screen.name === 'notebook-import' && module.features.includes('notebook-import') && experimentEnabled('notebook-import') && (
               <NotebookImport
