@@ -35,7 +35,16 @@ export const NOTE_PROCESS_BETA_AVAILABLE = true;
 
 export const NOTE_CONTEXT_BETA_AVAILABLE = true;
 
+export const PHRASE_NEEDS_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'phrase-needs',
+    available: PHRASE_NEEDS_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-procurar-frases',
+    label: 'Frases que preciso dizer',
+    description: 'Anote em português o que quis dizer, procure frases parecidas e crie um cartão no idioma que estuda.',
+  },
   {
     id: 'note-context',
     available: NOTE_CONTEXT_BETA_AVAILABLE,
