@@ -26,24 +26,27 @@ const SHARED = [
   '🗒️ Cartões criados por você',
 ];
 
-function stats(m: LearningModule): { seen: number; mastered: number; total: number; notes: number } {
+function stats(m: LearningModule): { seen: number; mastered: number; total: number; notes: number; phrases: number } {
   const p = loadProgress(m.storageKey);
   const cards = Object.values(p.cards);
   return {
     seen: cards.length,
     notes: newNotes(p.notes).length,
+    phrases: newNotes(p.notes, 'phrase').length,
     mastered: cards.filter((c) => isMastered(c)).length,
     total: m.packs.reduce((n, pack) => n + pack.items.length, 0) + p.custom.length,
   };
 }
 
 /** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
-export function Hub({ onOpen, onSaves, onCapture, capture, captured }: {
+export function Hub({ onOpen, onSaves, onCapture, capture, captured, showNotes, showPhrases }: {
   onOpen: (id: string) => void;
   onSaves: () => void;
   onCapture?: () => void;
   capture?: ReactNode;
-  captured?: boolean;
+  captured?: string | null;
+  showNotes: boolean;
+  showPhrases: boolean;
 }) {
   const now = Date.now();
   const days = daysSinceExport(readLastExport(), now);
@@ -70,7 +73,7 @@ export function Hub({ onOpen, onSaves, onCapture, capture, captured }: {
         <div><button className="btn btn-ghost" type="button" onClick={onCapture}>＋ Anotar <span className="chip">beta</span></button></div>
       )}
       {capture}
-      {captured && <p role="status" className="small">Anotação salva.</p>}
+      {captured && <p role="status" className="small">{captured}</p>}
 
       {needsCopy && (
         <motion.button type="button" className="glass save-reminder" onClick={onSaves} {...enter(1)}>
@@ -105,7 +108,8 @@ export function Hub({ onOpen, onSaves, onCapture, capture, captured }: {
               <span className="hub-meta">
                 {m.caseArchive ? `${m.caseArchive.scenarios.length} casos · ${s.total} cartões de revisão` : s.total === 0 ? 'Comece criando seus cartões' : `${s.seen} de ${s.total} vistos · ${s.mastered} dominados`}
               </span>
-              {onCapture && s.notes > 0 && <span className="hub-meta">📥 {s.notes} {s.notes === 1 ? 'anotação nova' : 'anotações novas'}</span>}
+              {showNotes && s.notes > 0 && <span className="hub-meta">📥 {s.notes} {s.notes === 1 ? 'anotação nova' : 'anotações novas'}</span>}
+              {showPhrases && m.features.includes('phrase-needs') && s.phrases > 0 && <span className="hub-meta">💬 {s.phrases} {s.phrases === 1 ? 'frase na fila' : 'frases na fila'}</span>}
             </motion.button>
           );
         })}

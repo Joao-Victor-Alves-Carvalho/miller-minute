@@ -48,7 +48,9 @@ import { Radio } from './screens/Radio';
 import { experimentEnabled } from './lib/beta';
 import { recordRadioMiss } from './lib/radio';
 import { Chat } from './screens/Chat';
-import { archiveNote, processNote } from './lib/notes';
+import { appendNote, archiveNote, processNote } from './lib/notes';
+import { phraseSources, resolvePhraseNeed } from './lib/phraseNeeds';
+import { PhraseNeeds } from './screens/PhraseNeeds';
 import { NotesInbox } from './screens/NotesInbox';
 import { Ear } from './screens/Ear';
 import { Home } from './screens/Home';
@@ -84,6 +86,7 @@ type Screen =
   | { name: 'crew' }
   | { name: 'cards' }
   | { name: 'note-process' }
+  | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
   | { name: 'music-ear' }
@@ -96,7 +99,7 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
 const STUDY_SCREENS = new Set<Screen['name']>(['music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
@@ -390,6 +393,27 @@ export function App({ module, onHub, appearance, onAppearance }: AppProps) {
                 firstLanding={screen.firstLanding}
                 sound={soundOn}
                 onDone={goHome}
+              />
+            )}
+            {screen.name === 'phrase-needs' && module.features.includes('phrase-needs') && experimentEnabled('phrase-needs') && (
+              <PhraseNeeds
+                notes={progress.notes}
+                mineTitle={module.mineTitle}
+                startCapture={screen.capture}
+                sources={phraseSources(module.packs, module.features.includes('situations') ? situations : [], module.features.includes('stories') ? stories : [])}
+                onCapture={(text) => {
+                  const at = Date.now();
+                  const id = crypto.randomUUID();
+                  updateProgress((p) => ({ ...p, notes: appendNote(p.notes, id, text, at, 'phrase') }));
+                }}
+                onResolve={(id, text) => {
+                  const at = Date.now();
+                  if (resolvePhraseNeed(progress, id, text, at) === progress) return false;
+                  updateProgress((p) => resolvePhraseNeed(p, id, text, at));
+                  return true;
+                }}
+                onDiscard={(id) => updateProgress((p) => archiveNote(p, id))}
+                onBack={goHome}
               />
             )}
             {screen.name === 'note-process' && module.features.includes('note-process') && experimentEnabled('note-process') && (

@@ -18,6 +18,7 @@ export type Feature =
   | 'notes'
   | 'note-process'
   | 'note-context'
+  | 'phrase-needs'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -58,6 +59,7 @@ export interface LearningModule extends Subject {
 }
 
 const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context'];
+const LANGUAGE_FEATURES: readonly Feature[] = ['phrase-needs'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
 const CASE_MODULE = {
@@ -84,7 +86,7 @@ export const modules: LearningModule[] = [
     // Chave antiga: não mudar, senão o progresso do inglês se perde.
     storageKey: 'loop-english:v1',
     packs: englishPacks,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines'],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {
@@ -102,7 +104,7 @@ export const modules: LearningModule[] = [
     modes: null,
     flavor: 'miller',
     packs: [frances1, frances2, frances3],
-    features: [...CORE, 'ear'],
+    features: [...CORE, 'ear', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {
@@ -120,7 +122,7 @@ export const modules: LearningModule[] = [
     modes: null,
     flavor: 'miller',
     packs: [italiano1, italiano2, italiano3],
-    features: [...CORE, 'ear'],
+    features: [...CORE, 'ear', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {

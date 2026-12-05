@@ -3,11 +3,14 @@ import { addPalaceNoteSteps } from './memory';
 import { dayKey, grade, newCard } from './srs';
 import type { Progress } from './progress';
 
+export type NoteKind = 'note' | 'phrase';
+
 export interface Note {
   id: string;
   text: string;
   at: number;
   status: 'nova' | 'processada' | 'arquivada';
+  kind?: NoteKind;
 }
 
 export function normalizeNotes(value: unknown): Note[] | undefined {
@@ -18,16 +21,16 @@ export function normalizeNotes(value: unknown): Note[] | undefined {
   );
 }
 
-export function newNotes(notes: readonly Note[] = []): Note[] {
-  return notes.filter((note) => note.status === 'nova');
+export function newNotes(notes: readonly Note[] = [], kind: NoteKind = 'note'): Note[] {
+  return notes.filter((note) => note.status === 'nova' && (note.kind ?? 'note') === kind);
 }
 
 export function appendNote(
-  notes: readonly Note[] = [], id: string, text: string, at: number,
+  notes: readonly Note[] = [], id: string, text: string, at: number, kind: NoteKind = 'note',
 ): Note[] {
   const clean = text.trim();
   if (!clean || notes.some((note) => note.id === id)) return [...notes];
-  return [...notes, { id, text: clean, at, status: 'nova' }];
+  return [...notes, { id, text: clean, at, status: 'nova', ...(kind === 'phrase' && { kind }) }];
 }
 
 /** O service worker entrega o texto compartilhado no fragmento local da URL. */
@@ -35,8 +38,8 @@ export function sharedNote(hash: string): string | null {
   return new URLSearchParams(hash.replace(/^#/, '')).get('anotar');
 }
 
-export function nextNote(notes: readonly Note[] | undefined, later: readonly string[]): Note | undefined {
-  const inbox = newNotes(notes);
+export function nextNote(notes: readonly Note[] | undefined, later: readonly string[], kind: NoteKind = 'note'): Note | undefined {
+  const inbox = newNotes(notes, kind);
   return inbox.find((note) => !later.includes(note.id));
 }
 
@@ -44,7 +47,7 @@ export function archiveNote(progress: Progress, id: string): Progress {
   return setNoteStatus(progress, id, 'arquivada');
 }
 
-function setNoteStatus(progress: Progress, id: string, status: Note['status']): Progress {
+export function setNoteStatus(progress: Progress, id: string, status: Note['status']): Progress {
   if (!progress.notes?.some((note) => note.id === id && note.status === 'nova')) return progress;
   return { ...progress, notes: progress.notes.map((note) => note.id === id ? { ...note, status } : note) };
 }

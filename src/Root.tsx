@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { App } from './App';
 import { experimentEnabled } from './lib/beta';
-import { appendNote, sharedNote } from './lib/notes';
+import { appendNote, sharedNote, type NoteKind } from './lib/notes';
 import { takeSnapshot } from './lib/saves';
 import { NoteCapture } from './components/NoteCapture';
 import { Aurora } from './components/Aurora';
-import { moduleById } from './data/modules';
+import { moduleById, modules } from './data/modules';
 import type { Appearance } from './lib/progress';
 import { loadProgress, STORAGE_KEY } from './lib/progress';
 import { applyAppearance, getAppearance, storeAppearance, watchSystemAppearance } from './lib/theme';
@@ -23,7 +23,11 @@ export function Root() {
   const [capture, setCapture] = useState<string | null>(() =>
     experimentEnabled('notes') ? sharedNote(window.location.hash) : null,
   );
-  const [captured, setCaptured] = useState(false);
+  const [captured, setCaptured] = useState<string | null>(null);
+  const allowNotes = experimentEnabled('notes');
+  const phraseModules = experimentEnabled('phrase-needs')
+    ? modules.filter((module) => module.features.includes('phrase-needs')).map((module) => module.id)
+    : [];
   const active = moduleId ? moduleById(moduleId) : undefined;
 
   useLayoutEffect(() => {
@@ -36,19 +40,19 @@ export function Root() {
     }
   }, []);
 
-  const saveNote = (id: string, text: string) => {
+  const saveNote = (id: string, text: string, kind: NoteKind) => {
     const module = moduleById(id);
-    if (!module) return false;
+    if (!module || (kind === 'phrase' && !phraseModules.includes(id))) return false;
     const progress = loadProgress(module.storageKey);
     try {
-      const notes = appendNote(progress.notes, crypto.randomUUID(), text, Date.now());
+      const notes = appendNote(progress.notes, crypto.randomUUID(), text, Date.now(), kind);
       localStorage.setItem(module.storageKey, JSON.stringify({ ...progress, notes }));
     } catch {
       return false;
     }
     void takeSnapshot('ao salvar uma anotação');
     setCapture(null);
-    setCaptured(true);
+    setCaptured(kind === 'note' ? 'Anotação salva.' : 'Frase enviada para a fila.');
     return true;
   };
 
@@ -72,10 +76,12 @@ export function Root() {
       <Aurora mood="idle" />
       <main className="app">
         {saves ? <Saves onBack={() => setSaves(false)} /> : <Hub
-          onOpen={(id) => { setCapture(null); setCaptured(false); setModuleId(id); }}
+          onOpen={(id) => { setCapture(null); setCaptured(null); setModuleId(id); }}
           onSaves={() => setSaves(true)}
-          onCapture={experimentEnabled('notes') ? () => { setCaptured(false); setCapture(''); } : undefined}
-          capture={capture !== null && <NoteCapture initial={capture} onSave={saveNote} onClose={() => setCapture(null)} />}
+          onCapture={allowNotes || phraseModules.length > 0 ? () => { setCaptured(null); setCapture(''); } : undefined}
+          showNotes={allowNotes}
+          showPhrases={phraseModules.length > 0}
+          capture={capture !== null && <NoteCapture initial={capture} allowNotes={allowNotes} phraseModules={phraseModules} onSave={saveNote} onClose={() => setCapture(null)} />}
           captured={captured}
         />}
       </main>
