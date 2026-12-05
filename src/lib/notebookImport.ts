@@ -1,4 +1,4 @@
-import { phraseKey, type PhrasePair } from './phraseNeeds';
+import { phraseKey, type PhrasePair } from './phraseText';
 import { addCustomItems, customId, type Progress } from './progress';
 import type { Pack } from '../data/types';
 

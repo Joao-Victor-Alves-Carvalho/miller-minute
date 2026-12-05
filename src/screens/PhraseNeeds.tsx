@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { IconArrowLeft } from '../components/Icons';
 import { newNotes, nextNote, type Note } from '../lib/notes';
-import { similarPhrases, type PhrasePair } from '../lib/phraseNeeds';
+import { similarPhrases } from '../lib/phraseNeeds';
+import type { PhrasePair } from '../lib/phraseText';
 import { inTarget } from '../lib/subject';
 
 export function PhraseNeeds({ notes, sources, mineTitle, startCapture, onCapture, onResolve, onDiscard, onBack }: {

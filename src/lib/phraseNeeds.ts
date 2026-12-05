@@ -3,16 +3,7 @@ import type { Pack } from '../data/types';
 import { phrasesOf, type Situation } from './chat';
 import { newNotes, setNoteStatus } from './notes';
 import { addCustomItems, type Progress } from './progress';
-
-export interface PhrasePair {
-  en: string;
-  pt: string;
-}
-
-/** Compara frases sem pontuação periférica, mantendo os acentos que distinguem palavras. */
-export function phraseKey(text: string): string {
-  return text.normalize('NFC').toLowerCase().replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
-}
+import { phraseKey, type PhrasePair } from './phraseText';
 
 export function phraseSources(packs: readonly Pack[], chats: readonly Situation[], stories: readonly Story[]): PhrasePair[] {
   const packed = packs.flatMap((pack) => pack.items.flatMap((item) => [
