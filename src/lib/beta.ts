@@ -47,7 +47,16 @@ export const MIXED_BETA_AVAILABLE = true;
 
 export const TRANSLATION_SCRIPT_BETA_AVAILABLE = true;
 
+export const LYRICS_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'lyrics',
+    available: LYRICS_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-letras-de-musica',
+    label: 'Letras de música',
+    description: 'Cole uma letra, traduza os versos e leve os que marcar para a revisão.',
+  },
   {
     id: 'translation-script',
     available: TRANSLATION_SCRIPT_BETA_AVAILABLE,
