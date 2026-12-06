@@ -10,8 +10,7 @@ function lang(): string | null {
   return subject().speechLang;
 }
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  const l = lang();
+function pickVoice(l = lang()): SpeechSynthesisVoice | null {
   if (!l) return null;
   const hit = cachedVoice.get(l);
   if (hit) return hit;
@@ -56,9 +55,9 @@ function note(text: string, source: SpeechInfo['source'], reason?: string): void
   last = reason ? { at: Date.now(), text, source, reason } : { at: Date.now(), text, source };
 }
 
-/** Endereço do áudio gravado deste texto na voz da disciplina ativa (ou null). */
-export function clipFor(text: string): string | null {
-  const key = voiceKeyFor(lang());
+/** Endereço do áudio gravado deste texto na voz pedida (ou null). */
+export function clipFor(text: string, language = lang()): string | null {
+  const key = voiceKeyFor(language);
   if (!key || !voiceIndex) return null;
   const hash = voiceHash(text);
   return voiceIndex[key]?.has(hash) ? `./voices/${key}/${hash}.mp3` : null;
@@ -148,30 +147,30 @@ function hasSynth(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-export function canSpeak(): boolean {
-  if (typeof window === 'undefined' || lang() === null) return false;
-  const key = voiceKeyFor(lang());
+export function canSpeak(language = lang()): boolean {
+  if (typeof window === 'undefined' || language === null) return false;
+  const key = voiceKeyFor(language);
   return hasSynth() || (key !== null && (voiceIndex?.[key]?.size ?? 0) > 0);
 }
 
-export function speak(text: string, rate = 0.9): void {
-  if (!canSpeak()) return;
+export function speak(text: string, rate = 0.9, language = lang()): void {
+  if (!canSpeak(language)) return;
   stopClip();
   if (hasSynth()) window.speechSynthesis.cancel();
-  const clip = clipFor(text);
+  const clip = clipFor(text, language);
   if (clip) {
     const my = token;
     void playClip(clip, rate, my).then((ok) => {
       if (ok === true) note(text, 'gravada');
       else if (my === token) {
         note(text, 'celular', `o áudio gravado não tocou (${ok})`);
-        synthSpeak(text, rate);
+        synthSpeak(text, rate, language);
       }
     });
     return;
   }
   note(text, 'celular', !voiceIndex ? 'a lista de vozes gravadas ainda não carregou' : 'este texto não tem áudio gravado');
-  synthSpeak(text, rate);
+  synthSpeak(text, rate, language);
 }
 
 /** Toca um texto e diz o que aconteceu (botão "Testar voz" em Ajustes → Vozes). */
@@ -194,15 +193,15 @@ export async function testVoice(text: string): Promise<SpeechInfo> {
 }
 
 /** Voz do próprio celular (reserva para o que não tem áudio gravado). */
-function synthSpeak(text: string, rate: number): void {
+function synthSpeak(text: string, rate: number, language = lang()): void {
   if (!hasSynth()) return;
   try {
     const synth = window.speechSynthesis;
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang() ?? 'en-US';
+    utterance.lang = language ?? 'en-US';
     utterance.rate = rate;
-    const voice = pickVoice();
+    const voice = pickVoice(language);
     if (voice) utterance.voice = voice;
     synth.speak(utterance);
   } catch {

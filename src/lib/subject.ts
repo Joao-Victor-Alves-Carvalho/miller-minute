@@ -83,3 +83,9 @@ export function allowedMode(mode: Mode, box: number, s: Subject = current): Mode
     box <= 1 ? ['en-pt-choice', 'pt-en-choice'] : box <= 3 ? ['pt-en-choice', 'en-pt-choice'] : ['pt-en-type', 'pt-en-choice', 'en-pt-choice'];
   return prefs.find((m) => allowed.includes(m)) ?? allowed[0] ?? 'en-pt-choice';
 }
+
+/** Nome no seletor de direção dos roteiros, em maiúscula inicial. */
+export function translationTarget(s: Subject = current): string {
+  const target = s.target ?? 'idioma do módulo';
+  return target.charAt(0).toUpperCase() + target.slice(1);
+}
