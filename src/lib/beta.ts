@@ -45,7 +45,16 @@ export const CONVERSATION_SCRIPT_BETA_AVAILABLE = true;
 export const PRONUNCIATION_BETA_AVAILABLE = true;
 export const MIXED_BETA_AVAILABLE = true;
 
+export const TRANSLATION_SCRIPT_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'translation-script',
+    available: TRANSLATION_SCRIPT_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-completar-roteiros',
+    label: 'Completar roteiros',
+    description: 'Traduza diálogos nos dois sentidos e ouça as falas de referência.',
+  },
   {
     id: 'mixed',
     available: MIXED_BETA_AVAILABLE,

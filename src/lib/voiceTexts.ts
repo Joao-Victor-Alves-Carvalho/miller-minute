@@ -3,6 +3,7 @@ import { crewChapters } from '../data/crew';
 import { modules } from '../data/modules';
 import { scenes } from '../data/scenes';
 import { situations } from '../data/situations';
+import { translationScripts } from '../data/translationScripts';
 import { stories } from '../data/stories';
 import { pairWords } from './pronunciation';
 import { cleanText, voiceKeyFor, type VoiceKey } from './voiceKeys';
@@ -33,6 +34,14 @@ export function voiceTexts(): { key: VoiceKey; text: string }[] {
     }
     if (m.features.includes('conversation-script')) {
       for (const line of Object.values(startingScripts[key] ?? {})) add(key, line.en);
+    }
+    if (m.features.includes('translation-script')) {
+      for (const script of translationScripts) {
+        for (const line of script.lines) {
+          add(key, line.text[key]);
+          add('pt', line.text.pt);
+        }
+      }
     }
     if (m.id === 'ingles') {
       for (const s of [...situations, ...scenes]) {

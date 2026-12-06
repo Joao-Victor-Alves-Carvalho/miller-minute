@@ -288,6 +288,18 @@ só com internet. Ficam as 10 mais recentes. Salvamentos → "Cópia na nuvem" m
 tem "Enviar agora" e "Restaurar da nuvem". Usa só o código de acesso do app, não a chave da
 Anthropic. Fica inativo até o servidor da IA ser ativado.
 
+## Completar roteiros (beta)
+
+Inglês, francês e italiano compartilham dez roteiros em ordem de dificuldade. Os primeiros têm
+pedidos e perguntas curtas. Os últimos pedem hipóteses, negociações e confirmação de detalhes.
+
+- O seletor muda todas as falas entre **Português → idioma** e **Idioma → português**.
+  A tradução fica logo abaixo da fala. Você pode abrir a referência e ouvir as duas versões.
+- Os rascunhos de cada sentido ficam separados no progresso do módulo e entram nos salvamentos.
+  A conferência compara com uma tradução de referência e aceita que haja outras versões corretas.
+- A publicação grava os textos fixos nos quatro idiomas e o app usa o cache de vozes para tocar
+  offline. O interruptor fica em Ajustes → Recursos em teste e nasce ligado.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

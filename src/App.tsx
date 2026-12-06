@@ -1,3 +1,5 @@
+import { TranslationScripts } from './screens/TranslationScripts';
+import { saveTranslation } from './lib/translationScripts';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { startingScripts } from './data/conversationScripts';
@@ -102,6 +104,7 @@ type Screen =
   | { name: 'note-process' }
   | { name: 'notebook-import' }
   | { name: 'daily-writing' }
+  | { name: 'translation-script' }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -116,10 +119,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -446,6 +449,20 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 microphone={scriptCapabilities.mic}
                 onMissing={onScriptMissing}
                 onBack={() => setScreen(screen.returnTo ?? { name: 'home' })}
+              />
+            )}
+            {screen.name === 'translation-script' && voiceKey && voiceKey !== 'pt' && module.speechLang
+              && module.features.includes('translation-script') && experimentEnabled('translation-script') && (
+              <TranslationScripts
+                language={voiceKey}
+                speechLang={module.speechLang}
+                drafts={progress.translationDrafts}
+                audio={pausedMinutes(progress, 'audio', Date.now()) === 0}
+                onAnswer={(script, direction, line, text) => updateProgress((p) => ({
+                  ...p,
+                  translationDrafts: saveTranslation(p.translationDrafts, script, direction, line, text),
+                }))}
+                onBack={goHome}
               />
             )}
             {screen.name === 'daily-writing' && module.features.includes('daily-writing') && experimentEnabled('daily-writing') && (

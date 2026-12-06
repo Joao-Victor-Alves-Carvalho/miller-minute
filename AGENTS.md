@@ -35,6 +35,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/progress.ts` | Formato do progresso, normalização e leitura/gravação |
 | `src/lib/notes.ts`, `src/screens/NotesInbox.tsx`, `src/components/NoteReview.tsx` | Caixa de entrada, conversão em cartões, origem e uso real (beta) |
 | `src/lib/phraseNeeds.ts`, `notebookImport.ts`, `dailyWriting.ts`, `conversationScript.ts` | Caderno de idiomas. Fila de frases, importação, escrita diária e ensaio (betas) |
+| `src/data/translationScripts.ts`, `src/lib/translationScripts.ts`, `src/screens/TranslationScripts.tsx` | Completar roteiros (beta), tradução bidirecional de diálogos e rascunhos dos idiomas |
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
 | `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |
