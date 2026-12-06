@@ -1,19 +1,20 @@
 import { motion } from 'motion/react';
-import { canSpeak, speak } from '../lib/speech';
+import { canSpeak, canSpeakOnDevice, speak, speakOnDevice } from '../lib/speech';
 import { IconSpeaker } from './Icons';
 
-export function SpeakButton({ text, size = 'big', language }: {
+export function SpeakButton({ text, size = 'big', language, deviceVoice }: {
   text: string;
   size?: 'big' | 'small';
   language?: string;
+  deviceVoice?: boolean;
 }) {
-  if (!canSpeak(language)) return null;
+  if (deviceVoice ? !canSpeakOnDevice(language) : !canSpeak(language)) return null;
   return (
     <motion.button
       type="button"
       className={size === 'big' ? 'icon-btn speak-btn' : 'icon-btn'}
       whileTap={{ scale: 0.88 }}
-      onClick={() => speak(text, 0.9, language)}
+      onClick={() => deviceVoice ? speakOnDevice(text, 0.9, language) : speak(text, 0.9, language)}
       aria-label={`Ouvir: ${text}`}
     >
       <IconSpeaker />

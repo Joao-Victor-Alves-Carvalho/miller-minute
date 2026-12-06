@@ -36,6 +36,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/notes.ts`, `src/screens/NotesInbox.tsx`, `src/components/NoteReview.tsx` | Caixa de entrada, conversão em cartões, origem e uso real (beta) |
 | `src/lib/phraseNeeds.ts`, `notebookImport.ts`, `dailyWriting.ts`, `conversationScript.ts` | Caderno de idiomas. Fila de frases, importação, escrita diária e ensaio (betas) |
 | `src/data/translationScripts.ts`, `src/lib/translationScripts.ts`, `src/screens/TranslationScripts.tsx` | Completar roteiros (beta), tradução bidirecional de diálogos e rascunhos dos idiomas |
+| `src/lib/lyrics.ts`, `src/screens/Lyrics.tsx` | Letras de música (beta), separação de versos, traduções e cartões privados |
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
 | `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |
@@ -183,6 +184,11 @@ Gamificação: recompensa só para ações que fazem aprender (esforço vale mai
   Ajustes → Recursos em teste.
 - Recurso beta novo segue o mesmo padrão: um interruptor em `beta.ts`, dados opcionais no progresso,
   **nasce ligado** (com selo "beta" no cartão) e o João desliga em Ajustes → Recursos em teste.
+
+- **Letras de música** (`src/lib/lyrics.ts`, tela `src/screens/Lyrics.tsx`): input e tradução
+  de versos nos idiomas, com cartões para revisão. O interruptor fica em Ajustes → Recursos em
+  teste. As letras coladas são dados privados do progresso e só podem ser lidas pela voz local do
+  aparelho. O catálogo de gravações e o repositório público recebem apenas conteúdo autoral do app.
 
 ### Vozes, efeitos e offline
 - Vozes da ElevenLabs (modelo e IDs em `voices.config.json`) são geradas SÓ pela publicação

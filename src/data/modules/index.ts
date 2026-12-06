@@ -27,6 +27,7 @@ export type Feature =
   | 'daily-writing'
   | 'conversation-script'
   | 'translation-script'
+  | 'lyrics'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -67,7 +68,7 @@ export interface LearningModule extends Subject {
 }
 
 const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed'];
-const LANGUAGE_FEATURES: readonly Feature[] = ['phrase-needs', 'notebook-import', 'daily-writing', 'conversation-script', 'translation-script'];
+const LANGUAGE_FEATURES: readonly Feature[] = ['phrase-needs', 'notebook-import', 'daily-writing', 'conversation-script', 'translation-script', 'lyrics'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
 const CASE_MODULE = {

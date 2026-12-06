@@ -66,9 +66,11 @@ export function Endurance({ progress, call, onFinish, onAddWords, onSettings, on
     () =>
       Object.entries(progress.cards)
         .sort((a, b) => b[1].lastSeen - a[1].lastSeen)
-        .slice(0, 40)
-        .map(([id]) => getItem(id)?.en)
-        .filter((w): w is string => Boolean(w)),
+        .flatMap(([id]) => {
+          const item = getItem(id);
+          return item && !item.deviceVoice ? [item.en] : [];
+        })
+        .slice(0, 40),
     [progress.cards],
   );
 

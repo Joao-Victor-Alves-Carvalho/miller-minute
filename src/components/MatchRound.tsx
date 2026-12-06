@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Item } from '../data/types';
 import { shuffle } from '../lib/session';
 import { playCorrect, playWrong } from '../lib/sfx';
-import { speak, vibrate } from '../lib/speech';
+import { speakItem, vibrate } from '../lib/speech';
 
 interface Props {
   items: Item[];
@@ -37,7 +37,7 @@ export function MatchRound({ items, audioOn, soundsOn, onDone }: Props) {
 
   const tap = (side: Side, item: Item) => {
     if (done.has(item.id) || finished) return;
-    if (side === 'en' && audioOn) speak(item.en);
+    if (side === 'en' && audioOn) speakItem(item);
     if (!picked || picked.side === side) {
       setPicked({ side, id: item.id });
       return;

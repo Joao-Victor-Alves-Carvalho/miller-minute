@@ -3500,3 +3500,14 @@ input:focus-visible {
 }
 .translation-reference p { margin-block: 0.4rem; }
 .translation-finish { flex-wrap: wrap; }
+
+.lyrics-heading { overflow-wrap: anywhere; }
+.lyrics-actions { flex-wrap: wrap; }
+.lyrics-preview {
+  max-height: 14rem;
+  overflow: auto;
+  margin: 0;
+  padding-inline-start: 1.8rem;
+  overflow-wrap: anywhere;
+}
+.lyrics-preview li + li { margin-top: 0.35rem; }

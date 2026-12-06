@@ -300,6 +300,16 @@ pedidos e perguntas curtas. Os últimos pedem hipóteses, negociações e confir
 - A publicação grava os textos fixos nos quatro idiomas e o app usa o cache de vozes para tocar
   offline. O interruptor fica em Ajustes → Recursos em teste e nasce ligado.
 
+## Letras de música (beta)
+
+Em inglês, francês e italiano, a letra que o João cola serve de input compreensível. O app separa
+os versos, mostra uma prévia e guarda as traduções que ele escrever como prática de produção. Os
+versos marcados e traduzidos viram cartões em **Minhas frases** para a repetição espaçada.
+
+As letras e os cartões são dados privados do progresso. Acompanham os salvamentos locais, a cópia
+exportada e a cópia na nuvem quando configurada. A reprodução dos versos usa a voz offline do
+aparelho. O interruptor em Ajustes → Recursos em teste nasce ligado.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

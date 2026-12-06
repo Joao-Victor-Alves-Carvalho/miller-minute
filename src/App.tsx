@@ -1,3 +1,5 @@
+import { Lyrics } from './screens/Lyrics';
+import { lyricsToCards } from './lib/lyrics';
 import { TranslationScripts } from './screens/TranslationScripts';
 import { saveTranslation } from './lib/translationScripts';
 import { AnimatePresence, motion } from 'motion/react';
@@ -105,6 +107,7 @@ type Screen =
   | { name: 'notebook-import' }
   | { name: 'daily-writing' }
   | { name: 'translation-script' }
+  | { name: 'lyrics' }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -119,10 +122,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'lyrics' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -449,6 +452,25 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 microphone={scriptCapabilities.mic}
                 onMissing={onScriptMissing}
                 onBack={() => setScreen(screen.returnTo ?? { name: 'home' })}
+              />
+            )}
+            {screen.name === 'lyrics' && module.speechLang && module.features.includes('lyrics') && experimentEnabled('lyrics') && (
+              <Lyrics
+                songs={progress.lyrics ?? []}
+                speechLang={module.speechLang}
+                cardTitle={module.mineTitle}
+                onUpdate={(update) => updateProgress((p) => ({ ...p, lyrics: update(p.lyrics ?? []) }))}
+                onCards={(id) => {
+                  const at = Date.now();
+                  const create = (p: Progress) => {
+                    const song = p.lyrics?.find((entry) => entry.id === id);
+                    return song ? addCustomItems(p, lyricsToCards(song), at) : p;
+                  };
+                  const count = create(progress).custom.length - progress.custom.length;
+                  if (count > 0) updateProgress(create);
+                  return count;
+                }}
+                onBack={goHome}
               />
             )}
             {screen.name === 'translation-script' && voiceKey && voiceKey !== 'pt' && module.speechLang

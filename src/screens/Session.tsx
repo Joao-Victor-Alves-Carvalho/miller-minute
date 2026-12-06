@@ -23,7 +23,7 @@ import { buildPuzzle, checkBuild, checkTranslation, spotPuzzle } from '../lib/ex
 import { buildChoices } from '../lib/choices';
 import { explain } from '../lib/explain';
 import { speechSupport, listen, type Listening  } from '../lib/listen';
-import { answerField, clozeParts, isChoice, isSentence, resolveMode, type Mode } from '../lib/modes';
+import { answerField, clozeParts, isChoice, isSentence, resolveMode, type Caps, type Mode } from '../lib/modes';
 import {
   addConfusion,
   capabilities,
@@ -36,7 +36,7 @@ import {
 } from '../lib/progress';
 import { MAX_RETRIES_PER_ITEM, scheduleRetry, type Step } from '../lib/session';
 import { playCorrect, playLaunch, playTask, playWrong } from '../lib/sfx';
-import { canSpeak, speak, vibrate } from '../lib/speech';
+import { canSpeak, canSpeakOnDevice, speakItem, vibrate } from '../lib/speech';
 import { inTarget, labelFor } from '../lib/subject';
 import { memoryEnabled } from '../lib/beta';
 import { GENDER_ROOM, genderLang, genderOf, needsAnchor } from '../lib/memory';
@@ -86,6 +86,10 @@ const BAD = ['Quase!', 'Não foi dessa vez', 'Bora de novo'];
 
 /** Recalculado a cada uso: sem internet no Android, o microfone sai de cena. */
 const support = () => speechSupport(canSpeak());
+function itemCaps(item: Item, caps: Caps): Caps {
+  return item.deviceVoice ? { audio: caps.audio && canSpeakOnDevice(), mic: false } : caps;
+}
+
 const pick = (list: readonly string[]) => list[Math.floor(Math.random() * list.length)] ?? '';
 
 export function Session({ noteContext, steps, kind, pool, progress, updateProgress, setMood, onFinish, onExit, planet, ship }: Props) {
@@ -106,11 +110,11 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
   const startCaps = useRef(capabilities(progress, Date.now(), support()));
   const plannedTask = useCallback((s: Step): TaskKind => {
     const it = getItem(s.itemId);
-    return taskOf(s, it && s.kind === 'quiz' ? resolveMode(s.mode, it, startCaps.current) : s.mode);
+    return taskOf(s, it && s.kind === 'quiz' ? resolveMode(s.mode, it, itemCaps(it, startCaps.current)) : s.mode);
   }, []);
   const [tasks, setTasks] = useState<TaskLine[]>(() => planTasks(steps, (s) => {
     const it = getItem(s.itemId);
-    return it && s.kind === 'quiz' ? resolveMode(s.mode, it, startCaps.current) : s.mode;
+    return it && s.kind === 'quiz' ? resolveMode(s.mode, it, itemCaps(it, startCaps.current)) : s.mode;
   }));
   const tasksRef = useRef(tasks);
   tasksRef.current = tasks;
@@ -125,15 +129,16 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
 
   const step = queue[index];
   const item = step ? getItem(step.itemId) : undefined;
-  const audioOn = canSpeak() && pausedMinutes(progress, 'audio', Date.now()) === 0;
+  const audioAvailable = canSpeak() && pausedMinutes(progress, 'audio', Date.now()) === 0;
+  const audioOn = audioAvailable && (!item?.deviceVoice || canSpeakOnDevice());
   const autoAudio = progress.settings.autoAudio && audioOn;
-  const soundsOn = progress.settings.sounds && audioOn;
+  const soundsOn = progress.settings.sounds && audioAvailable;
 
   // Tipo de pergunta efetivo: troca áudio/microfone quando estão pausados ou indisponíveis.
   // Os quebra-cabeças de frase são montados aqui (fixos durante o passo); sem peças, volta ao básico.
   const { mode, build, spot } = useMemo(() => {
     if (!step || !item) return { mode: 'en-pt-choice' as Mode, build: null, spot: null };
-    const resolved = resolveMode(step.mode, item, capabilities(progress, Date.now(), support()));
+    const resolved = resolveMode(step.mode, item, itemCaps(item, capabilities(progress, Date.now(), support())));
     if (resolved === 'build') {
       const puzzle = buildPuzzle(item, pool, Math.random);
       return puzzle ? { mode: resolved, build: puzzle, spot: null } : { mode: 'pt-en-choice' as Mode, build: null, spot: null };
@@ -166,8 +171,8 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
   // Áudio automático ao mostrar a pergunta.
   useEffect(() => {
     if (!briefed || !item || outcome || step?.kind === 'match') return;
-    if ((mode === 'listen-choice' || mode === 'listen-type') && audioOn) speak(item.en);
-    else if (autoAudio && (step?.kind === 'intro' || mode === 'en-pt-choice')) speak(item.en);
+    if ((mode === 'listen-choice' || mode === 'listen-type') && audioOn) speakItem(item);
+    else if (autoAudio && (step?.kind === 'intro' || mode === 'en-pt-choice')) speakItem(item);
   }, [index, step, mode, briefed]);
 
   // Para o microfone ao trocar de passo ou sair.
@@ -300,7 +305,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
       setOutcome({ correct, typo, chosen, why, check });
       // A pronúncia vem depois do efeito sonoro (nas frases, a frase inteira).
       const say = sentence?.en ?? item.en;
-      if (autoAudio && (answerField(mode) === 'en' || !correct)) setTimeout(() => speak(say), soundsOn ? 380 : 0);
+      if (autoAudio && (answerField(mode) === 'en' || !correct)) setTimeout(() => speakItem(item, say), soundsOn ? 380 : 0);
     },
     [autoAudio, combo, index, item, kind, mode, outcome, pool, progress.cards, sentence, setMood, soundsOn, spot, step, tick, updateProgress],
   );
@@ -470,14 +475,14 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
           <motion.button
             type="button"
             className="listen-btn"
-            onClick={() => speak(item.en, 0.9)}
+            onClick={() => speakItem(item)}
             whileTap={{ scale: 0.92 }}
             aria-label="Ouvir de novo"
           >
             <span className="ripple" aria-hidden="true" />
             <IconSpeaker />
           </motion.button>
-          <button type="button" className="link-btn" onClick={() => speak(item.en, 0.6)}>
+          <button type="button" className="link-btn" onClick={() => speakItem(item, item.en, 0.6)}>
             Ouvir devagar
           </button>
         </div>
@@ -502,7 +507,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
         <h1 className={promptText.length > 14 ? 'prompt-word small' : 'prompt-word'} style={{ flex: 1 }}>
           {promptText}
         </h1>
-        {mode === 'en-pt-choice' && audioOn && <SpeakButton text={item.en} />}
+        {mode === 'en-pt-choice' && audioOn && <SpeakButton text={item.en} deviceVoice={item.deviceVoice} />}
       </div>
     );
   };
@@ -753,7 +758,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
           transition={{ type: 'spring', stiffness: 260, damping: 26 }}
         >
           {step.kind === 'match' ? (
-            <MatchRound items={matchItems} audioOn={audioOn} soundsOn={soundsOn} onDone={finishMatch} />
+            <MatchRound items={matchItems} audioOn={audioAvailable} soundsOn={soundsOn} onDone={finishMatch} />
           ) : step.kind === 'intro' ? (
             <div className="intro-card glass">
               <span className="badge">✨ Descoberta</span>
@@ -761,7 +766,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
                 <h1 className={item.en.length > 14 ? 'prompt-word small' : 'prompt-word'} style={{ flex: 1 }}>
                   {item.en}
                 </h1>
-                {audioOn && <SpeakButton text={item.en} />}
+                {audioOn && <SpeakButton text={item.en} deviceVoice={item.deviceVoice} />}
               </div>
               <p className="translation">{item.pt}</p>
               {memoryOn && gender && (
@@ -775,7 +780,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
                     <p className="en">{item.ex}</p>
                     <p className="pt">{item.exPt}</p>
                   </div>
-                  {audioOn && <SpeakButton text={item.ex} size="small" />}
+                  {audioOn && <SpeakButton text={item.ex} size="small" deviceVoice={item.deviceVoice} />}
                 </div>
               )}
               {notes[item.en.toLowerCase()] && <p className="tip">💡 {notes[item.en.toLowerCase()]}</p>}
@@ -843,6 +848,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
                   {item.en} <span className="muted">— {item.pt}</span>
                 </p>
               )}
+              {item.origin && <p className="muted small" style={{ margin: 0 }}>{item.origin}</p>}
               {outcome.typo && !sentence && (
                 <p className="muted" style={{ margin: 0 }}>
                   Grafia certa: <strong style={{ color: 'var(--text)' }}>{item.en}</strong>
@@ -880,7 +886,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
                     <p className="en">{item.ex}</p>
                     <p className="pt">{item.exPt}</p>
                   </div>
-                  {audioOn && <SpeakButton text={item.ex} size="small" />}
+                  {audioOn && <SpeakButton text={item.ex} size="small" deviceVoice={item.deviceVoice} />}
                 </div>
               )}
               {origin && (

@@ -64,6 +64,7 @@ export interface ModuleSummary {
   ownCards?: number;
   writing?: number;
   translationScripts?: number;
+  lyrics?: number;
 }
 
 /** Quanto tem em cada módulo (para conferir antes de restaurar). */
@@ -78,7 +79,8 @@ export function summarizeSave(data: SaveData): ModuleSummary[] {
     const ownCards = p.custom.length;
     const writing = Object.values(p.writing ?? {}).filter((day) => day.notebook || day.text?.trim()).length;
     const translationScripts = Object.values(p.translationDrafts ?? {}).filter(hasTranslation).length;
-    if (cards.length === 0 && p.totalAnswers === 0 && cases === 0 && notes === 0 && ownCards === 0 && writing === 0 && translationScripts === 0) continue;
+    const lyrics = p.lyrics?.length ?? 0;
+    if (cards.length === 0 && p.totalAnswers === 0 && cases === 0 && notes === 0 && ownCards === 0 && writing === 0 && translationScripts === 0 && lyrics === 0) continue;
     out.push({
       id: m.id,
       area: m.area,
@@ -89,6 +91,7 @@ export function summarizeSave(data: SaveData): ModuleSummary[] {
       ...(ownCards > 0 ? { ownCards } : {}),
       ...(writing > 0 ? { writing } : {}),
       ...(translationScripts > 0 ? { translationScripts } : {}),
+      ...(lyrics > 0 ? { lyrics } : {}),
     });
   }
   return out;
@@ -98,13 +101,14 @@ export function describeSave(data: SaveData): string {
   const s = summarizeSave(data);
   if (s.length === 0) return 'sem progresso';
   return s.map((m) => {
-    const cards = (!m.cases && !m.notes && !m.ownCards && !m.writing && !m.translationScripts) || m.seen > 0 ? `${m.seen} ${m.seen === 1 ? 'palavra' : 'palavras'}` : '';
+    const cards = (!m.cases && !m.notes && !m.ownCards && !m.writing && !m.translationScripts && !m.lyrics) || m.seen > 0 ? `${m.seen} ${m.seen === 1 ? 'palavra' : 'palavras'}` : '';
     const cases = m.cases ? `${m.cases} ${m.cases === 1 ? 'caso' : 'casos'}` : '';
     const notes = m.notes ? `${m.notes} ${m.notes === 1 ? 'anotação' : 'anotações'}` : '';
     const ownCards = m.ownCards ? `${m.ownCards} ${m.ownCards === 1 ? 'cartão próprio' : 'cartões próprios'}` : '';
     const writing = m.writing ? `${m.writing} ${m.writing === 1 ? 'desafio de escrita' : 'desafios de escrita'}` : '';
     const scripts = m.translationScripts ? `${m.translationScripts} ${m.translationScripts === 1 ? 'roteiro praticado' : 'roteiros praticados'}` : '';
-    return `${m.area}: ${[cards, cases, notes, ownCards, writing, scripts].filter(Boolean).join(', ')}`;
+    const lyrics = m.lyrics ? `${m.lyrics} ${m.lyrics === 1 ? 'letra' : 'letras'}` : '';
+    return `${m.area}: ${[cards, cases, notes, ownCards, writing, scripts, lyrics].filter(Boolean).join(', ')}`;
   }).join(' · ');
 }
 

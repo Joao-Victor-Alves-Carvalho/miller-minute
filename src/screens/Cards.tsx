@@ -89,6 +89,7 @@ export function Cards({ items, title, language, onAdd, onRemove, onBack }: Props
               <span className="texts">
                 <strong>{item.en}</strong>
                 <span>{item.pt}</span>
+                {item.origin && <span>{item.origin}</span>}
               </span>
               <button type="button" className="icon-btn" onClick={() => onRemove(item.id)} aria-label={`Apagar o cartão ${item.en}`}>
                 <IconX />
