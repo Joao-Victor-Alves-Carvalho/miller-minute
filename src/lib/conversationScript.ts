@@ -47,7 +47,7 @@ export function buildConversationScript(
   mineTitle: string,
 ): ScriptLine[] {
   const candidates = [
-    ...itemCandidates(progress.custom, mineTitle, 8, progress, now),
+    ...itemCandidates(progress.custom.filter((item) => !item.deviceVoice), mineTitle, 8, progress, now),
     ...packs.filter((pack) => pack.id === 'conversa').flatMap((pack) => itemCandidates(pack.items, pack.title, 5, progress, now)),
     ...situations.filter((situation) => (progress.situations[situation.id]?.done ?? 0) > 0).flatMap(
       (situation) => phrasesOf(situation, true).map(({ text, pt }) => ({ en: text, pt, source: situation.title, priority: 6 })),

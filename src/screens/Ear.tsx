@@ -24,9 +24,10 @@ interface Props {
 
 /** Frases de exemplo das palavras já vistas (completa com o pacote 1 no começo). */
 function pickSentences(pool: Item[], progress: Progress): { en: string; pt: string }[] {
-  const seen = pool.filter((i) => progress.cards[i.id] && i.ex && i.exPt);
+  const examples = pool.filter((i) => !i.deviceVoice && i.ex && i.exPt);
+  const seen = examples.filter((i) => progress.cards[i.id]);
   // Poucas vistas: completa com frases ainda não vistas da própria disciplina (não do inglês).
-  const base = seen.length >= ROUND ? seen : [...seen, ...pool.filter((i) => i.ex && i.exPt && !progress.cards[i.id]).slice(0, 30)];
+  const base = seen.length >= ROUND ? seen : [...seen, ...examples.filter((i) => !progress.cards[i.id]).slice(0, 30)];
   return shuffle(base, Math.random)
     .slice(0, ROUND)
     .map((i) => ({ en: i.ex ?? '', pt: i.exPt ?? '' }));

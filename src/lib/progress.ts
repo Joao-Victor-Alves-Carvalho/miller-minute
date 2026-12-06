@@ -1,3 +1,4 @@
+import { normalizeLyrics, type Song } from './lyrics';
 import { normalizeTranslationDrafts, type TranslationDrafts } from './translationScripts';
 import type { TaskKind } from './voyage';
 import type { Anchor, Palace } from './memory';
@@ -75,6 +76,7 @@ export interface Progress {
   notes?: Note[];
   writing?: Record<string, WritingDay>;
   translationDrafts?: TranslationDrafts;
+  lyrics?: Song[];
   /** Fila da IA: textos escritos (inclusive offline) esperando correção. */
   aiQueue: AiJob[];
   /** Chamadas da Endurance concluídas. */
@@ -353,6 +355,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     notes,
     writing: normalizeWriting(parsed.writing),
     translationDrafts: normalizeTranslationDrafts(parsed.translationDrafts),
+    lyrics: normalizeLyrics(parsed.lyrics),
     aiQueue: Array.isArray(parsed.aiQueue) ? parsed.aiQueue : [],
     calls: { ...base.calls, ...parsed.calls },
     confusions: { ...parsed.confusions },
@@ -423,7 +426,7 @@ export function customId(en: string): string {
  */
 export function addCustomItems(
   progress: Progress,
-  items: { en: string; pt: string; ex?: string; exPt?: string }[],
+  items: Pick<Item, 'en' | 'pt' | 'ex' | 'exPt' | 'origin' | 'deviceVoice'>[],
   now: number,
   asMistake = false,
 ): Progress {
@@ -440,6 +443,8 @@ export function addCustomItems(
     const item: Item = { id, en, pt, pos: en.includes(' ') ? 'frase' : 'substantivo' };
     if (it.ex) item.ex = it.ex;
     if (it.exPt) item.exPt = it.exPt;
+    if (it.origin) item.origin = it.origin;
+    if (it.deviceVoice) item.deviceVoice = true;
     fresh.push(item);
     if (asMistake) cards[id] = { box: 0, due: now, correct: 0, wrong: 1, lastSeen: now, lastWrong: now };
   }

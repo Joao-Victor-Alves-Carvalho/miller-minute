@@ -20,7 +20,7 @@ interface SongDetails {
   verses: readonly string[];
 }
 
-const SECTION = /^(?:\[(?:verse|chorus|refrain|bridge|intro|outro|pre[-\s]?chorus|post[-\s]?chorus|hook|interlude|verso|estrofe|refrão|ponte|couplet|refrain|pont|strofa|ritornello|ponte)(?=[\s\d:\]])[^\]]*\]\s*)+/iu;
+const SECTION = /^(?:\[(?:verse|chorus|refrain|bridge|intro|outro|pre[-\s]?chorus|post[-\s]?chorus|hook|interlude|verso|estrofe|refrão|pré[-\s]?refrão|pós[-\s]?refrão|ponte|couplet|pont|strofa|ritornello)(?:\s+\d+)?(?:\s*[:–-][^\]]*)?\s*\]\s*)+/iu;
 const REPEAT = /(?:\s*\(\s*(?:[x×]\s*\d+|\d+\s*[x×])\s*\)\s*)+$/iu;
 
 export function splitLyrics(raw: string, mergeConsecutive = false): string[] {

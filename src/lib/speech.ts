@@ -1,3 +1,4 @@
+import type { Item } from '../data/types';
 import { subject } from './subject';
 import { VOICE_KEYS, voiceHash, voiceKeyFor, type VoiceKey } from './voiceKeys';
 import { subscribeVoices, VOICE_CACHE, voiceState } from './voiceStore';
@@ -10,18 +11,20 @@ function lang(): string | null {
   return subject().speechLang;
 }
 
-function pickVoice(l = lang()): SpeechSynthesisVoice | null {
+function pickVoice(l = lang(), localOnly = false): SpeechSynthesisVoice | null {
   if (!l) return null;
-  const hit = cachedVoice.get(l);
+  const cacheKey = localOnly ? `local:${l}` : l;
+  const hit = cachedVoice.get(cacheKey);
   if (hit) return hit;
   const base = l.split('-')[0] ?? l;
-  const voices = window.speechSynthesis.getVoices();
+  const available = window.speechSynthesis.getVoices();
+  const voices = localOnly ? available.filter((voice) => voice.localService) : available;
   const voice =
     voices.find((v) => v.lang === l && v.localService) ??
     voices.find((v) => v.lang === l) ??
     voices.find((v) => v.lang.startsWith(base)) ??
     null;
-  if (voice) cachedVoice.set(l, voice);
+  if (voice) cachedVoice.set(cacheKey, voice);
   return voice;
 }
 
@@ -173,6 +176,23 @@ export function speak(text: string, rate = 0.9, language = lang()): void {
   synthSpeak(text, rate, language);
 }
 
+/** Disponibilidade de uma voz instalada no idioma ativo, sem consulta a serviços remotos. */
+export function canSpeakOnDevice(language = lang()): boolean {
+  return hasSynth() && pickVoice(language, true) !== null;
+}
+
+export function speakOnDevice(text: string, rate = 0.9, language = lang()): boolean {
+  stopSpeaking();
+  const spoken = synthSpeak(text, rate, language, true);
+  if (spoken) note(text, 'celular', 'voz offline do aparelho');
+  return spoken;
+}
+
+export function speakItem(item: Pick<Item, 'en' | 'deviceVoice'>, text = item.en, rate = 0.9): void {
+  if (item.deviceVoice) speakOnDevice(text, rate);
+  else speak(text, rate);
+}
+
 /** Toca um texto e diz o que aconteceu (botão "Testar voz" em Ajustes → Vozes). */
 export async function testVoice(text: string): Promise<SpeechInfo> {
   stopClip();
@@ -193,19 +213,21 @@ export async function testVoice(text: string): Promise<SpeechInfo> {
 }
 
 /** Voz do próprio celular (reserva para o que não tem áudio gravado). */
-function synthSpeak(text: string, rate: number, language = lang()): void {
-  if (!hasSynth()) return;
+function synthSpeak(text: string, rate: number, language = lang(), localOnly = false): boolean {
+  if (!hasSynth()) return false;
   try {
     const synth = window.speechSynthesis;
     synth.cancel();
+    const voice = pickVoice(language, localOnly);
+    if (localOnly && !voice) return false;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = language ?? 'en-US';
     utterance.rate = rate;
-    const voice = pickVoice(language);
     if (voice) utterance.voice = voice;
     synth.speak(utterance);
+    return true;
   } catch {
-    // Sem voz disponível: segue sem áudio.
+    return false;
   }
 }
 
@@ -273,7 +295,7 @@ export function stopSpeaking(): void {
 }
 
 /** Fala uma etapa da rádio, com término real e cancelamento. Português da pergunta usa voz local. */
-export function speakForRadio(text: string, devicePortuguese: boolean, signal: AbortSignal): Promise<boolean> {
+export function speakForRadio(text: string, devicePortuguese: boolean, signal: AbortSignal, deviceOnly = false): Promise<boolean> {
   const language = devicePortuguese ? 'pt-BR' : lang();
   if (!language || signal.aborted) return Promise.resolve(false);
 
@@ -281,7 +303,7 @@ export function speakForRadio(text: string, devicePortuguese: boolean, signal: A
   const my = token;
   const localLanguage = language;
   // Só a pergunta em português (tradução) usa a voz do celular; termos com áudio gravado usam a gravação.
-  const clip = devicePortuguese ? null : clipFor(text);
+  const clip = devicePortuguese || deviceOnly ? null : clipFor(text, language);
   return new Promise((resolve) => {
     let finished = false;
     let triedLocal = false;

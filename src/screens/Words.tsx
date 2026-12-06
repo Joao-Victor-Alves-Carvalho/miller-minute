@@ -48,7 +48,7 @@ export function Words({ items, progress, onBack }: { items: Item[]; progress: Pr
                   <i key={d} className={d < box ? 'on' : ''} />
                 ))}
               </div>
-              <SpeakButton text={item.en} size="small" />
+              <SpeakButton text={item.en} size="small" deviceVoice={item.deviceVoice} />
             </motion.li>
           );
         })}

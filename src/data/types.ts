@@ -22,6 +22,10 @@ export interface Item {
   /** Ligação com a anotação original e última vez que você usou este cartão fora do estudo. */
   noteOrigin?: { id: string; at: number };
   usedAt?: number;
+  /** Fonte informada ao criar o cartão. */
+  origin?: string;
+  /** Faz o áudio usar somente voz local e preserva a privacidade do texto. */
+  deviceVoice?: true;
 }
 
 export interface Pack {

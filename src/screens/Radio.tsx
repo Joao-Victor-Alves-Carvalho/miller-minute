@@ -54,7 +54,7 @@ export function Radio({ due, audioPaused, onMiss, onBack }: {
         if (!await waitForRecall(4200, signal)) return;
         setPhase('resposta');
         for (const part of radioAnswer(card)) {
-          if (!await speakForRadio(part.text, part.devicePortuguese, signal)) {
+          if (!await speakForRadio(part.text, part.devicePortuguese, signal, card.deviceVoice)) {
             if (!signal.aborted) setPhase('sem-voz');
             return;
           }
