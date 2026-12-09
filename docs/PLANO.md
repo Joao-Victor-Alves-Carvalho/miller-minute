@@ -322,6 +322,21 @@ inglês) e procura cada uma nos cartões do módulo.
 
 Métodos: input compreensível (a música) levando à repetição espaçada e à prática de recuperação.
 
+## Dicionário offline (beta)
+
+Inglês, francês e italiano para português, com 25 a 37 mil palavras por idioma (de 300 a 600 KB
+compactados). O app baixa o dicionário do idioma na primeira consulta e depois usa sem internet.
+- **Tela Dicionário:** busca pela palavra (com plurais, formas como "went" → "go" e começo da
+  palavra), tradução, definição, voz do aparelho e botão para criar o cartão em Minhas frases. Se a
+  palavra já está num pacote, mostra a tradução de lá.
+- **Letras de música:** a lista de palavras que faltam já vem com a tradução sugerida; o João confere,
+  corrige e cria uma a uma ou todas de uma vez.
+
+Fontes: Wiktionary em português (CC BY-SA 4.0) e MUSE (CC BY-NC 4.0), cada uma em seu arquivo; as
+traduções que aparecem nas duas vêm primeiro. Créditos em `public/dict/CREDITOS.md`.
+
+Métodos: input compreensível (entender o que lê e ouve sem travar) levando à repetição espaçada.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

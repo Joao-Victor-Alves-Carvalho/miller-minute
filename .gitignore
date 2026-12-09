@@ -7,4 +7,5 @@ dev-dist/
 .wrangler/
 .voices/
 .voices-build/
+.dict-cache/
 public/voices/

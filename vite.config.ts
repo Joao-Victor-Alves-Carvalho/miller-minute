@@ -28,6 +28,12 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'alexandria-voices', cacheableResponse: { statuses: [200] } },
           },
+          {
+            // Dicionário offline (public/dict/): baixado na primeira consulta e guardado para o metrô.
+            urlPattern: ({ url }) => /\/dict\/(en|fr|it)\.(wikt|muse)\.txt$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'alexandria-dict', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 12 } },
+          },
         ],
       },
       manifest: {

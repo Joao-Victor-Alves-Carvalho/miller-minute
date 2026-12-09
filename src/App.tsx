@@ -1,4 +1,5 @@
 import { Lyrics } from './screens/Lyrics';
+import { Dictionary } from './screens/Dictionary';
 import { lyricsToCards } from './lib/lyrics';
 import { langOf, matchSongWords, prioritizeSongItems, songItemIds, songWordCard } from './lib/songWords';
 import { TranslationScripts } from './screens/TranslationScripts';
@@ -109,6 +110,7 @@ type Screen =
   | { name: 'daily-writing' }
   | { name: 'translation-script' }
   | { name: 'lyrics' }
+  | { name: 'dictionary' }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -123,7 +125,7 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'lyrics' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
 const STUDY_SCREENS = new Set<Screen['name']>(['lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
@@ -482,15 +484,16 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 }}
                 items={allPacks.flatMap((p) => p.items)}
                 cards={progress.cards}
-                onWordCard={(id, word, pt) => {
+                dictionaryOn={module.features.includes('dictionary') && experimentEnabled('dictionary')}
+                onWordCards={(id, words) => {
                   const lang = langOf(module.speechLang ?? '');
                   const create = (p: Progress) => {
                     const song = p.lyrics?.find((entry) => entry.id === id);
-                    return song ? addCustomItems(p, [songWordCard(song, word, pt, lang)], Date.now()) : p;
+                    return song ? addCustomItems(p, words.map(({ word, pt }) => songWordCard(song, word, pt, lang)), Date.now()) : p;
                   };
-                  const added = create(progress).custom.length > progress.custom.length;
-                  if (added) updateProgress(create);
-                  return added;
+                  const count = create(progress).custom.length - progress.custom.length;
+                  if (count > 0) updateProgress(create);
+                  return count;
                 }}
                 onTrain={(id) => {
                   const song = progress.lyrics?.find((entry) => entry.id === id);
@@ -507,6 +510,20 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                   if (known.length === 0) return false;
                   openSession(quizSteps(shuffle(known, Math.random).slice(0, 12)), 'extra');
                   return true;
+                }}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'dictionary' && module.speechLang && module.features.includes('dictionary') && experimentEnabled('dictionary') && (
+              <Dictionary
+                speechLang={module.speechLang}
+                items={allPacks.flatMap((p) => p.items)}
+                cardTitle={module.mineTitle}
+                onAdd={(en, pt) => {
+                  const create = (p: Progress) => addCustomItems(p, [{ en, pt, origin: 'Dicionário', deviceVoice: true }], Date.now());
+                  const added = create(progress).custom.length > progress.custom.length;
+                  if (added) updateProgress(create);
+                  return added;
                 }}
                 onBack={goHome}
               />
