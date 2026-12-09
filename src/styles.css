@@ -3511,3 +3511,14 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 .lyrics-preview li + li { margin-top: 0.35rem; }
+
+.song-words { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.song-words li {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+.song-words label { font-weight: 600; overflow-wrap: anywhere; }
+.song-words input { min-width: 0; }
+.song-words .btn { padding-inline: 0.8rem; }

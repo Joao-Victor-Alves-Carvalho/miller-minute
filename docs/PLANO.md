@@ -310,6 +310,18 @@ As letras e os cartões são dados privados do progresso. Acompanham os salvamen
 exportada e a cópia na nuvem quando configurada. A reprodução dos versos usa a voz offline do
 aparelho. O interruptor em Ajustes → Recursos em teste nasce ligado.
 
+**Palavras da música** (`src/lib/songWords.ts`): o app separa as palavras da letra por regras
+simples, sem IA (tira artigos, elisões do francês e do italiano e plurais ou terminações comuns do
+inglês) e procura cada uma nos cartões do módulo.
+- As que já existem vão para a **frente da fila de palavras novas**, mesmo que o pacote delas ainda
+  esteja fechado. O limite diário de novas continua valendo. Cada música tem um interruptor para isso.
+- As que faltam (sem as muito comuns) aparecem numa lista. O João escreve a tradução e cria o
+  cartão em Minhas frases; se o verso já estiver traduzido, ele vira o exemplo (e a lacuna).
+- **Treinar esta música** abre uma sessão só com os cartões da música: revisões, até 6 novas e,
+  se não houver nada pendente, um treino extra das já vistas.
+
+Métodos: input compreensível (a música) levando à repetição espaçada e à prática de recuperação.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".
