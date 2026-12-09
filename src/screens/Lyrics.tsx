@@ -5,6 +5,8 @@ import {
   createSong, deleteSong, editSong, LYRIC_LINE_LIMIT, lyricsToCards, saveLyricTranslation, splitLyrics,
   toggleLyricMark, toggleSongWords, type Song, type SongLine,
 } from '../lib/lyrics';
+import { lookupWord, suggestion, type Dictionary } from '../lib/dictionary';
+import { loadDictionary } from '../lib/dictionaryStore';
 import { langOf, matchSongWords } from '../lib/songWords';
 import type { CardState } from '../lib/srs';
 import { speakOnDevice, stopSpeaking } from '../lib/speech';
@@ -20,7 +22,10 @@ interface Props {
   items: readonly Item[];
   cards: Readonly<Record<string, CardState>>;
   /** Cria o cartão de uma palavra que o app não tem; devolve se criou. */
-  onWordCard: (id: string, word: string, pt: string) => boolean;
+  /** Cria os cartões das palavras que o app não tem; devolve quantos criou. */
+  onWordCards: (id: string, words: { word: string; pt: string }[]) => number;
+  /** Sugere traduções com o dicionário offline (recurso `dictionary`). */
+  dictionaryOn: boolean;
   /** Abre uma sessão só com as palavras da música; devolve false se não houver o que treinar. */
   onTrain: (id: string) => boolean;
   onBack: () => void;
@@ -28,7 +33,7 @@ interface Props {
 
 type Page = { name: 'list' } | { name: 'add' } | { name: 'study' | 'edit'; id: string };
 
-export function Lyrics({ songs, speechLang, cardTitle, onUpdate, onCards, items, cards, onWordCard, onTrain, onBack }: Props) {
+export function Lyrics({ songs, speechLang, cardTitle, onUpdate, onCards, items, cards, onWordCards, dictionaryOn, onTrain, onBack }: Props) {
   const [page, setPage] = useState<Page>({ name: 'list' });
   const heading = useRef<HTMLHeadingElement>(null);
   const song = 'id' in page ? songs.find(({ id }) => id === page.id) : undefined;
@@ -96,7 +101,8 @@ export function Lyrics({ songs, speechLang, cardTitle, onUpdate, onCards, items,
           onCards={() => onCards(song.id)}
           words={<SongWords song={song} speechLang={speechLang} items={items} cards={cards}
             onToggle={() => updateSong(song.id, toggleSongWords)}
-            onWordCard={(word, pt) => onWordCard(song.id, word, pt)}
+            onWordCards={(words) => onWordCards(song.id, words)}
+            dictionaryOn={dictionaryOn}
             onTrain={() => onTrain(song.id)}
           />}
         />
@@ -226,18 +232,40 @@ function LyricVerse({ line, number, speechLang, onTranslation, onMark }: {
   );
 }
 
-function SongWords({ song, speechLang, items, cards, onToggle, onWordCard, onTrain }: {
+function SongWords({ song, speechLang, items, cards, onToggle, onWordCards, dictionaryOn, onTrain }: {
   song: Song;
   speechLang: string;
   items: readonly Item[];
   cards: Readonly<Record<string, CardState>>;
   onToggle: () => void;
-  onWordCard: (word: string, pt: string) => boolean;
+  onWordCards: (words: { word: string; pt: string }[]) => number;
+  dictionaryOn: boolean;
   onTrain: () => boolean;
 }) {
-  const { matched, missing } = useMemo(() => matchSongWords(song, items, langOf(speechLang)), [song, items, speechLang]);
+  const lang = langOf(speechLang);
+  const { matched, missing } = useMemo(() => matchSongWords(song, items, lang), [song, items, lang]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+  const [dict, setDict] = useState<Dictionary | null>(null);
+  useEffect(() => {
+    if (!dictionaryOn) return;
+    let alive = true;
+    void loadDictionary(lang).then((d) => { if (alive) setDict(d); });
+    return () => { alive = false; };
+  }, [dictionaryOn, lang]);
+  // Sugestão do dicionário offline para cada palavra que falta (o João pode corrigir antes de criar).
+  const suggested = useMemo(() => {
+    const out: Record<string, string> = {};
+    if (dict) for (const word of missing) out[word] = suggestion(lookupWord(dict, word, lang));
+    return out;
+  }, [dict, missing, lang]);
+  const valueOf = (word: string) => drafts[word] ?? suggested[word] ?? '';
+  const ready = missing.filter((word) => valueOf(word).trim());
+  const create = (words: string[]) => {
+    const count = onWordCards(words.map((word) => ({ word, pt: valueOf(word) })));
+    if (words.length === 1) setMessage(count ? `Cartão de “${words[0]}” criado.` : `“${words[0]}” já tem cartão.`);
+    else setMessage(count === 0 ? 'Essas palavras já têm cartão.' : count === 1 ? '1 cartão criado.' : `${count} cartões criados.`);
+  };
   const studied = matched.filter((item) => cards[item.id]).length;
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   return (
@@ -258,18 +286,26 @@ function SongWords({ song, speechLang, items, cards, onToggle, onWordCard, onTra
       {missing.length > 0 && (
         <details>
           <summary>{plural(missing.length, 'palavra que o app não tem', 'palavras que o app não tem')}</summary>
-          <p className="small muted" style={{ margin: '8px 0' }}>Escreva a tradução e crie o cartão. Se você já traduziu o verso, ele vira o exemplo.</p>
+          <p className="small muted" style={{ margin: '8px 0' }}>
+            {dict ? 'O dicionário sugere a tradução; confira, corrija se precisar e crie o cartão.' : 'Escreva a tradução e crie o cartão.'}
+            {' '}Se você já traduziu o verso, ele vira o exemplo.
+          </p>
+          {ready.length > 1 && (
+            <button type="button" className="btn btn-ghost" style={{ marginBottom: 8 }} onClick={() => create(ready)}>
+              Criar todas ({ready.length})
+            </button>
+          )}
           <ul className="song-words" aria-label="Palavras sem cartão">
             {missing.map((word) => {
               const id = `song-word-${song.id}-${word}`;
-              const pt = drafts[word] ?? '';
+              const pt = valueOf(word);
               return (
                 <li key={word}>
                   <label htmlFor={id} lang={speechLang}>{word}</label>
                   <input id={id} lang="pt-BR" placeholder="tradução" value={pt}
                     onChange={(event) => setDrafts((all) => ({ ...all, [word]: event.target.value }))} />
                   <button type="button" className="btn btn-ghost" disabled={!pt.trim()} onClick={() => {
-                    setMessage(onWordCard(word, pt) ? `Cartão de “${word}” criado.` : `“${word}” já tem cartão.`);
+                    create([word]);
                   }}>Criar<span className="sr-only"> cartão de {word}</span></button>
                 </li>
               );

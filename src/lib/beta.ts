@@ -49,7 +49,16 @@ export const TRANSLATION_SCRIPT_BETA_AVAILABLE = true;
 
 export const LYRICS_BETA_AVAILABLE = true;
 
+export const DICTIONARY_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'dictionary',
+    available: DICTIONARY_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-dicionario',
+    label: 'Dicionário offline',
+    description: 'Consulte palavras sem internet e receba sugestões de tradução nas letras de música.',
+  },
   {
     id: 'lyrics',
     available: LYRICS_BETA_AVAILABLE,

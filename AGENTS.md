@@ -37,6 +37,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/phraseNeeds.ts`, `notebookImport.ts`, `dailyWriting.ts`, `conversationScript.ts` | Caderno de idiomas. Fila de frases, importação, escrita diária e ensaio (betas) |
 | `src/data/translationScripts.ts`, `src/lib/translationScripts.ts`, `src/screens/TranslationScripts.tsx` | Completar roteiros (beta), tradução bidirecional de diálogos e rascunhos dos idiomas |
 | `src/lib/lyrics.ts`, `songWords.ts`, `src/screens/Lyrics.tsx` | Letras de música (beta), separação de versos, traduções, cartões privados e palavras da música na fila |
+| `src/lib/dictionary.ts`, `dictionaryStore.ts`, `src/screens/Dictionary.tsx`, `public/dict/`, `scripts/dictionary.mjs` | Dicionário offline (beta, recurso `dictionary`): consulta e sugestões de tradução nos idiomas |
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
 | `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |
@@ -190,6 +191,13 @@ Gamificação: recompensa só para ações que fazem aprender (esforço vale mai
   teste. As palavras das músicas entram na frente da fila de novas, e a música pode ser treinada sozinha.
   As letras coladas são dados privados do progresso e só podem ser lidas pela voz local do
   aparelho. O catálogo de gravações e o repositório público recebem apenas conteúdo autoral do app.
+- **Dicionário offline** (`src/lib/dictionary.ts`, tela `src/screens/Dictionary.tsx`): inglês, francês
+  e italiano → português, baixado uma vez (cache `alexandria-dict`) e usado sem internet. Também
+  sugere a tradução das palavras que faltam nas letras de música. Os arquivos de `public/dict/` são
+  gerados por `node scripts/dictionary.mjs` a partir de duas fontes abertas com licenças diferentes
+  (Wiktionary, CC BY-SA, e MUSE, CC BY-NC); **cada fonte fica no seu arquivo** e o app junta as duas
+  no aparelho. Nunca misture as duas num arquivo só. Ao regenerar, suba `DICTIONARY_VERSION` e mantenha
+  `public/dict/CREDITOS.md`. Baixar as fontes exige acesso a `kaikki.org` e `dl.fbaipublicfiles.com`.
 
 ### Vozes, efeitos e offline
 - Vozes da ElevenLabs (modelo e IDs em `voices.config.json`) são geradas SÓ pela publicação

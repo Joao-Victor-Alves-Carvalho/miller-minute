@@ -3522,3 +3522,8 @@ input:focus-visible {
 .song-words label { font-weight: 600; overflow-wrap: anywhere; }
 .song-words input { min-width: 0; }
 .song-words .btn { padding-inline: 0.8rem; }
+
+.dict-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.dict-results li { gap: 0.35rem; }
+.dict-word { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.dict-credits { margin: 0.5rem 0 0; text-align: center; }
