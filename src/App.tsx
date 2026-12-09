@@ -1,5 +1,6 @@
 import { Lyrics } from './screens/Lyrics';
 import { lyricsToCards } from './lib/lyrics';
+import { langOf, matchSongWords, prioritizeSongItems, songItemIds, songWordCard } from './lib/songWords';
 import { TranslationScripts } from './screens/TranslationScripts';
 import { saveTranslation } from './lib/translationScripts';
 import { AnimatePresence, motion } from 'motion/react';
@@ -229,13 +230,22 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
 
   const updateProgress = useCallback((fn: (p: Progress) => Progress) => setProgress(fn), []);
 
+  const lyricsOn = !!module.speechLang && module.features.includes('lyrics') && experimentEnabled('lyrics');
+
   // Recalcula a cada volta para a tela inicial (o "agora" muda).
   const plan = useMemo(() => {
     const now = Date.now();
-    const unlocked = unlockedPacks([...module.packs, minePack(progress.custom, module.mineTitle)], progress.cards);
-    const pool = unlocked.flatMap((p) => p.items);
+    const packs = [...module.packs, minePack(progress.custom, module.mineTitle)];
+    const unlocked = unlockedPacks(packs, progress.cards);
+    // Palavras das letras de música: entram na fila agora, mesmo se o pacote delas ainda estiver fechado.
+    const songIds = lyricsOn && progress.lyrics?.length
+      ? songItemIds(progress.lyrics, packs.flatMap((p) => p.items), langOf(module.speechLang ?? ''))
+      : new Set<string>();
+    const unlockedItems = unlocked.flatMap((p) => p.items);
+    const inPool = new Set(unlockedItems.map((i) => i.id));
+    const pool = [...unlockedItems, ...packs.flatMap((p) => p.items).filter((i) => songIds.has(i.id) && !inPool.has(i.id))];
     const due = dueItems(pool, progress.cards, now);
-    const unseen = orderByFocus(unseenItems(pool, progress.cards), progress.settings.focusPack);
+    const unseen = prioritizeSongItems(orderByFocus(unseenItems(pool, progress.cards), progress.settings.focusPack), songIds);
     const newCount = Math.min(newAllowedToday(progress, now), unseen.length);
     const mistakes = mistakeItems(pool, progress.cards, now);
     return { unlocked, pool, due, unseen, newCount, mistakes };
@@ -469,6 +479,34 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                   const count = create(progress).custom.length - progress.custom.length;
                   if (count > 0) updateProgress(create);
                   return count;
+                }}
+                items={allPacks.flatMap((p) => p.items)}
+                cards={progress.cards}
+                onWordCard={(id, word, pt) => {
+                  const lang = langOf(module.speechLang ?? '');
+                  const create = (p: Progress) => {
+                    const song = p.lyrics?.find((entry) => entry.id === id);
+                    return song ? addCustomItems(p, [songWordCard(song, word, pt, lang)], Date.now()) : p;
+                  };
+                  const added = create(progress).custom.length > progress.custom.length;
+                  if (added) updateProgress(create);
+                  return added;
+                }}
+                onTrain={(id) => {
+                  const song = progress.lyrics?.find((entry) => entry.id === id);
+                  if (!song) return false;
+                  const items = matchSongWords(song, allPacks.flatMap((p) => p.items), langOf(module.speechLang ?? '')).matched;
+                  const now = Date.now();
+                  const due = dueItems(items, progress.cards, now);
+                  const fresh = unseenItems(items, progress.cards).slice(0, DEFAULT_SESSION.maxNew);
+                  if (due.length + fresh.length > 0) {
+                    openSession(buildSession(due, fresh, progress.cards, Math.random), 'normal');
+                    return true;
+                  }
+                  const known = items.filter((item) => progress.cards[item.id]);
+                  if (known.length === 0) return false;
+                  openSession(quizSteps(shuffle(known, Math.random).slice(0, 12)), 'extra');
+                  return true;
                 }}
                 onBack={goHome}
               />

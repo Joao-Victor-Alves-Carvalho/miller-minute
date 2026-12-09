@@ -12,6 +12,8 @@ export interface Song {
   artist?: string;
   lines: SongLine[];
   createdAt: number;
+  /** Desliga a ida das palavras desta música para a frente da fila de novas. */
+  wordsOff?: true;
 }
 
 interface SongDetails {
@@ -44,7 +46,10 @@ export function normalizeLyrics(value: unknown): Song[] | undefined {
       ...(typeof line.translation === 'string' && { translation: line.translation }),
       ...(line.marked === true && { marked: true }),
     }] : []);
-    return [{ id: song.id, title: song.title, artist: typeof song.artist === 'string' ? song.artist : undefined, lines, createdAt: song.createdAt }];
+    return [{
+      id: song.id, title: song.title, artist: typeof song.artist === 'string' ? song.artist : undefined, lines, createdAt: song.createdAt,
+      ...(song.wordsOff === true && { wordsOff: true as const }),
+    }];
   });
 }
 
@@ -65,6 +70,11 @@ export function editSong(song: Song, { title, artist, verses }: SongDetails): So
 
 export function createSong(id: string, details: SongDetails, now: number): Song {
   return editSong({ id, title: '', lines: [], createdAt: now }, details);
+}
+
+export function toggleSongWords(song: Song): Song {
+  const { wordsOff, ...rest } = song;
+  return wordsOff ? rest : { ...rest, wordsOff: true };
 }
 
 export function deleteSong(songs: readonly Song[], id: string): Song[] {

@@ -1,9 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Item } from '../data/types';
 import { IconArrowLeft, IconSpeaker } from '../components/Icons';
 import {
   createSong, deleteSong, editSong, LYRIC_LINE_LIMIT, lyricsToCards, saveLyricTranslation, splitLyrics,
-  toggleLyricMark, type Song, type SongLine,
+  toggleLyricMark, toggleSongWords, type Song, type SongLine,
 } from '../lib/lyrics';
+import { langOf, matchSongWords } from '../lib/songWords';
+import type { CardState } from '../lib/srs';
 import { speakOnDevice, stopSpeaking } from '../lib/speech';
 import { inTarget } from '../lib/subject';
 
@@ -13,12 +16,19 @@ interface Props {
   cardTitle: string;
   onUpdate: (update: (songs: readonly Song[]) => Song[]) => void;
   onCards: (id: string) => number;
+  /** Todos os cartões do módulo (pacotes e "Minhas frases"), para achar as palavras das músicas. */
+  items: readonly Item[];
+  cards: Readonly<Record<string, CardState>>;
+  /** Cria o cartão de uma palavra que o app não tem; devolve se criou. */
+  onWordCard: (id: string, word: string, pt: string) => boolean;
+  /** Abre uma sessão só com as palavras da música; devolve false se não houver o que treinar. */
+  onTrain: (id: string) => boolean;
   onBack: () => void;
 }
 
 type Page = { name: 'list' } | { name: 'add' } | { name: 'study' | 'edit'; id: string };
 
-export function Lyrics({ songs, speechLang, cardTitle, onUpdate, onCards, onBack }: Props) {
+export function Lyrics({ songs, speechLang, cardTitle, onUpdate, onCards, items, cards, onWordCard, onTrain, onBack }: Props) {
   const [page, setPage] = useState<Page>({ name: 'list' });
   const heading = useRef<HTMLHeadingElement>(null);
   const song = 'id' in page ? songs.find(({ id }) => id === page.id) : undefined;
@@ -84,6 +94,11 @@ export function Lyrics({ songs, speechLang, cardTitle, onUpdate, onCards, onBack
           onTranslation={(index, text) => updateSong(song.id, (item) => saveLyricTranslation(item, index, text))}
           onMark={(index) => updateSong(song.id, (item) => toggleLyricMark(item, index))}
           onCards={() => onCards(song.id)}
+          words={<SongWords song={song} speechLang={speechLang} items={items} cards={cards}
+            onToggle={() => updateSong(song.id, toggleSongWords)}
+            onWordCard={(word, pt) => onWordCard(song.id, word, pt)}
+            onTrain={() => onTrain(song.id)}
+          />}
         />
       )}
     </section>
@@ -129,7 +144,7 @@ function SongEditor({ song, speechLang, onSave }: {
   );
 }
 
-function SongStudy({ song, speechLang, cardTitle, onTranslation, onMark, onCards, onEdit, onDelete }: {
+function SongStudy({ song, speechLang, cardTitle, onTranslation, onMark, onCards, onEdit, onDelete, words }: {
   song: Song;
   speechLang: string;
   cardTitle: string;
@@ -138,6 +153,7 @@ function SongStudy({ song, speechLang, cardTitle, onTranslation, onMark, onCards
   onCards: () => number;
   onEdit: () => void;
   onDelete: () => void;
+  words: ReactNode;
 }) {
   const [message, setMessage] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -159,6 +175,7 @@ function SongStudy({ song, speechLang, cardTitle, onTranslation, onMark, onCards
           </div>
         </div>
       )}
+      {words}
       <div className="glass note-form">
         <p className="small muted" style={{ margin: 0 }}>Traduza e marque os versos que quer rever em {cardTitle}.</p>
         <button type="button" className="btn btn-primary" disabled={ready === 0} onClick={() => {
@@ -206,5 +223,60 @@ function LyricVerse({ line, number, speechLang, onTranslation, onMark }: {
         </button>
       </div>
     </li>
+  );
+}
+
+function SongWords({ song, speechLang, items, cards, onToggle, onWordCard, onTrain }: {
+  song: Song;
+  speechLang: string;
+  items: readonly Item[];
+  cards: Readonly<Record<string, CardState>>;
+  onToggle: () => void;
+  onWordCard: (word: string, pt: string) => boolean;
+  onTrain: () => boolean;
+}) {
+  const { matched, missing } = useMemo(() => matchSongWords(song, items, langOf(speechLang)), [song, items, speechLang]);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState('');
+  const studied = matched.filter((item) => cards[item.id]).length;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  return (
+    <div className="glass note-form" role="group" aria-labelledby={`song-words-${song.id}`}>
+      <h2 className="eyebrow" id={`song-words-${song.id}`} style={{ margin: 0 }}>Palavras da música</h2>
+      <p className="small" style={{ margin: 0 }}>
+        {matched.length === 0 ? 'Nenhum cartão do app aparece nesta música ainda.'
+          : `${plural(matched.length, 'cartão do app aparece', 'cartões do app aparecem')} nesta música · ${plural(studied, 'já estudado', 'já estudados')}.`}
+      </p>
+      <label>
+        <input type="checkbox" checked={!song.wordsOff} onChange={() => { setMessage(''); onToggle(); }} />{' '}
+        Colocar as palavras desta música na frente da fila de palavras novas
+      </label>
+      <button type="button" className="btn btn-primary" disabled={matched.length === 0} onClick={() => {
+        if (!onTrain()) setMessage('Ainda não há palavras desta música para treinar.');
+      }}>Treinar esta música</button>
+      {message && <p className="small" role="status" style={{ margin: 0 }}>{message}</p>}
+      {missing.length > 0 && (
+        <details>
+          <summary>{plural(missing.length, 'palavra que o app não tem', 'palavras que o app não tem')}</summary>
+          <p className="small muted" style={{ margin: '8px 0' }}>Escreva a tradução e crie o cartão. Se você já traduziu o verso, ele vira o exemplo.</p>
+          <ul className="song-words" aria-label="Palavras sem cartão">
+            {missing.map((word) => {
+              const id = `song-word-${song.id}-${word}`;
+              const pt = drafts[word] ?? '';
+              return (
+                <li key={word}>
+                  <label htmlFor={id} lang={speechLang}>{word}</label>
+                  <input id={id} lang="pt-BR" placeholder="tradução" value={pt}
+                    onChange={(event) => setDrafts((all) => ({ ...all, [word]: event.target.value }))} />
+                  <button type="button" className="btn btn-ghost" disabled={!pt.trim()} onClick={() => {
+                    setMessage(onWordCard(word, pt) ? `Cartão de “${word}” criado.` : `“${word}” já tem cartão.`);
+                  }}>Criar<span className="sr-only"> cartão de {word}</span></button>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
