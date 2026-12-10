@@ -1,3 +1,4 @@
+import { voiceHash } from './voiceKeys';
 import { normalizeLyrics, type Song } from './lyrics';
 import { normalizeTranslationDrafts, type TranslationDrafts } from './translationScripts';
 import type { TaskKind } from './voyage';
@@ -430,16 +431,25 @@ export function addCustomItems(
   now: number,
   asMistake = false,
 ): Progress {
-  const known = new Set(progress.custom.map((i) => i.id));
+  const known = new Set([...Object.keys(progress.cards), ...progress.custom.map((item) => item.id)]);
+  const textKey = (text: string) => text.trim().normalize('NFC').toLowerCase();
+  const existingTexts = new Set(progress.custom.map((item) => textKey(item.en)));
   const fresh: Item[] = [];
   const cards = { ...progress.cards };
   for (const it of items) {
     const en = it.en.trim();
     const pt = it.pt.trim();
-    if (!en || !pt) continue;
-    const id = customId(en);
-    if (known.has(id)) continue;
+    const key = textKey(en);
+    if (!en || !pt || existingTexts.has(key)) continue;
+    const base = customId(en);
+    let id = base;
+    if (known.has(base)) {
+      const derived = `${base}-${voiceHash(key)}`;
+      id = derived;
+      for (let suffix = 2; known.has(id); suffix++) id = `${derived}-${suffix}`;
+    }
     known.add(id);
+    existingTexts.add(key);
     const item: Item = { id, en, pt, pos: en.includes(' ') ? 'frase' : 'substantivo' };
     if (it.ex) item.ex = it.ex;
     if (it.exPt) item.exPt = it.exPt;

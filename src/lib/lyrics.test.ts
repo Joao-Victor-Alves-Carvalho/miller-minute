@@ -45,6 +45,21 @@ describe('letras de música', () => {
     expect(voiceTexts().some(({ text }) => verses.includes(text))).toBe(false);
   });
 
+  it('cria cartões distintos para versos compridos com o mesmo começo e preserva o ID antigo', () => {
+    const prefix = 'Invented rectangles slowly crossed the long painted corridor before ';
+    const en = prefix + 'turning blue';
+    const other = prefix + 'turning green';
+    const old = addCustomItems(normalizeProgress({}), [{ en, pt: 'Primeiro verso' }], 1, true);
+    const updated = addCustomItems(old, [{ en: other, pt: 'Segundo verso' }], 2);
+    expect(updated.custom).toHaveLength(2);
+    expect(updated.custom[0]).toBe(old.custom[0]);
+    expect(updated.cards).toEqual(old.cards);
+    const derived = updated.custom[1]!.id;
+    expect(derived).toMatch(new RegExp(`^${old.custom[0]!.id}-`));
+    expect(addCustomItems(old, [{ en: other, pt: 'Segundo verso' }], 3).custom[1]?.id).toBe(derived);
+    expect(addCustomItems(updated, [{ en: other, pt: 'Repetido' }], 3)).toBe(updated);
+  });
+
   it('lê progressos antigos e salva uma letra mesmo sem cartões vistos', () => {
     const key = 'miller-hub:frances:v1';
     expect(normalizeProgress({ cards: {} }).lyrics).toBeUndefined();
