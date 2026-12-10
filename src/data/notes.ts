@@ -3,6 +3,8 @@
  * Chave: o texto em inglês do item, em minúsculas.
  */
 export const notes: Readonly<Record<string, string>> = {
+  i: 'I é o sujeito (eu faço). Me recebe a ação ou vem após uma preposição (me liga, para mim).',
+  me: 'I é o sujeito (eu faço). Me recebe a ação ou vem após uma preposição (me liga, para mim).',
   do: '"Do" é fazer no sentido de realizar uma ação (do homework, do exercise). Para criar ou produzir algo, use "make" (make coffee, make a cake).',
   make: '"Make" é fazer no sentido de criar ou produzir (make dinner, make a plan). Para ações e tarefas, use "do" (do the dishes).',
   say: '"Say" é dizer algo (say hello). Quando você diz algo PARA alguém, use "tell" + pessoa: tell me, tell her.',
