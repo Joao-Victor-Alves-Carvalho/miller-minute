@@ -20,8 +20,10 @@ const hello = pack1.items.find((i) => i.en === 'Hello')!;
 
 describe('escada de formatos', () => {
   it('reconhecer → lembrar em contexto → produzir', () => {
-    const recall = new Set(Array.from({ length: 6 }, (_, s) => modeFor(2, s, remember)));
-    expect(recall).toEqual(new Set(['pt-en-choice', 'cloze-choice', 'listen-choice', 'speak', 'build', 'spot-error']));
+    for (const box of [2, 3]) {
+      const recall = new Set(Array.from({ length: 7 }, (_, s) => modeFor(box, s, remember)));
+      expect(recall).toEqual(new Set(['pt-en-choice', 'cloze-choice', 'pt-en-type', 'listen-choice', 'speak', 'build', 'spot-error']));
+    }
     const produce = new Set(Array.from({ length: 6 }, (_, s) => modeFor(5, s, remember)));
     expect(produce).toContain('listen-type');
     expect(produce).toContain('translate');
@@ -33,7 +35,7 @@ describe('escada de formatos', () => {
   it('formato que não cabe no item volta para o básico', () => {
     const noEx = { ...remember, id: 'x:1', ex: undefined, exPt: undefined };
     expect(fits('build', noEx)).toBe(false);
-    expect(modeFor(2, 4, noEx)).toBe('pt-en-choice');
+    expect(modeFor(2, 5, noEx)).toBe('pt-en-choice');
     expect(modeFor(5, 4, noEx)).toBe('pt-en-type');
     expect(resolveMode('translate', noEx, { audio: true, mic: true })).toBe('pt-en-type');
   });

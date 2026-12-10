@@ -19,7 +19,7 @@
   (contados a partir do início do dia). Errou: desce uma caixa e fica pendente na hora.
 - O tipo de pergunta acompanha a caixa e se alterna dentro da sessão (intercalação):
   - caixas 0–1: inglês → português; a cada 3 perguntas, uma é só de ouvir;
-  - caixas 2–3: português → inglês, completar a lacuna da frase, ouvir e falar no microfone;
+  - caixas 2–3: escolher ou digitar a partir do português, completar a lacuna, ouvir e falar no microfone;
   - caixas 4+: digitar em inglês, completar a lacuna e falar no microfone.
 - Perguntas de ouvir/falar podem ser pausadas por 15 minutos ("Não posso ouvir/falar agora");
   nesse tempo viram perguntas de escolha. O áudio pausado também silencia a voz e os sons.
@@ -112,11 +112,14 @@ intercalada).
   parecidas. O que você já escolheu errado volta como alternativa (`progress.confusions`).
 - **Escada de formatos** (`src/lib/modes.ts`), pela caixa do item:
   - reconhecer (0–1): significado, ouvir e escolher;
-  - lembrar em contexto (2–3): escolher o inglês, completar a lacuna, ouvir, falar,
+  - lembrar em contexto (2–3): escolher ou digitar no idioma estudado, completar a lacuna, ouvir, falar,
     **monte a frase** (blocos com duas palavras a mais) e **ache o erro** (palavra parecida
     trocada na frase);
   - produzir (4+): digitar, falar, **ouça e escreva**, **traduza a frase** (aceita 80% das
     palavras; "it's" e "it is" valem igual) e monte a frase.
+  - A digitação entra nas caixas 2–3 porque tentar puxar a resposta da memória, mesmo com
+    um erro, ajuda a fixar mais que só reconhecer uma alternativa. A primeira etapa
+    continua focada no reconhecimento.
   - Item sem o que o formato precisa (exemplo, lacuna) cai no básico da fase.
 - **Pares relâmpago**: depois das palavras novas, uma rodada de ligar inglês ↔ português.
   Não mexe na revisão espaçada e errar só pisca o par.

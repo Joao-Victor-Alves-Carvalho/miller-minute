@@ -114,7 +114,9 @@ describe('Leitner', () => {
     expect(modeFor(0, 2, item)).toBe('listen-choice');
     expect(modeFor(2, 0, item)).toBe('pt-en-choice');
     expect(modeFor(2, 1, item)).toBe('cloze-choice');
-    expect(modeFor(2, 3, item)).toBe('speak');
+    expect(modeFor(2, 2, item)).toBe('pt-en-type');
+    expect(modeFor(3, 2, item)).toBe('pt-en-type');
+    expect(modeFor(2, 4, item)).toBe('speak');
     expect(modeFor(4, 0, item)).toBe('pt-en-type');
   });
 });
