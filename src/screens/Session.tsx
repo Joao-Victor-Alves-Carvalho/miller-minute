@@ -807,7 +807,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
       <AnimatePresence>
         {outcome && (
           <motion.div
-            className={`sheet ${outcome.correct ? 'good' : 'bad'}${origin ? ' with-note' : ''}`}
+            className={`sheet ${outcome.correct ? 'good' : 'bad'}`}
             role="status"
             aria-live="assertive"
             initial={{ y: '100%' }}
