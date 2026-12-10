@@ -66,7 +66,7 @@ const rows: readonly Row[] = [
   ['it', 'isso / ele, ela (coisa)', 'pronome', 'It is cold today.', 'Está frio hoje.'],
   ['we', 'nós', 'pronome', 'We live in Brazil.', 'Nós moramos no Brasil.'],
   ['they', 'eles / elas', 'pronome', 'They are at home.', 'Eles estão em casa.'],
-  ['me', 'me / mim', 'pronome', 'Call me later.', 'Me liga mais tarde.'],
+  ['me', 'mim / me (objeto: para mim, me liga)', 'pronome', 'Call me later.', 'Me liga mais tarde.'],
   ['my', 'meu / minha', 'pronome', 'This is my car.', 'Este é meu carro.'],
   ['your', 'seu / sua (de você)', 'pronome', 'What is your name?', 'Qual é o seu nome?'],
   ['his', 'dele', 'pronome', 'His house is big.', 'A casa dele é grande.'],
