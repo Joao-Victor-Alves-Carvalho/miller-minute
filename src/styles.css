@@ -37,7 +37,7 @@
   --muted: #5b5878;
   --violet: #7c3aed;
   --cyan: #0e7490;
-  --good: #4d8a0b;
+  --good: #3e7309;
   --good-ink: #ffffff;
   --bad: #dc2650;
   --bad-ink: #ffffff;
@@ -83,7 +83,11 @@ button {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+.lyrics-preview:focus-visible {
   outline: 3px solid var(--cyan);
   outline-offset: 3px;
 }
@@ -643,6 +647,10 @@ input:focus-visible {
   z-index: 5;
   padding: 22px 18px max(18px, env(safe-area-inset-bottom));
   border-radius: 28px 28px 0 0;
+  max-height: calc(100vh - var(--safe-area-top) - 12px);
+  max-height: calc(100dvh - var(--safe-area-top) - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sheet-inner {
@@ -3411,10 +3419,6 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.sheet.with-note {
-  max-height: calc(100dvh - var(--safe-area-top) - 12px);
-  overflow-y: auto;
-}
 .note-review {
   display: grid;
   justify-items: start;
