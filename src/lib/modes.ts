@@ -99,7 +99,7 @@ const LADDER: Record<'recognize' | 'recall' | 'produce', readonly Mode[]> = {
   // Palavra nova: reconhecer (ver e ouvir).
   recognize: ['en-pt-choice', 'en-pt-choice', 'listen-choice'],
   // Já conhece: lembrar e usar em contexto.
-  recall: ['pt-en-choice', 'cloze-choice', 'listen-choice', 'speak', 'build', 'spot-error'],
+  recall: ['pt-en-choice', 'cloze-choice', 'pt-en-type', 'listen-choice', 'speak', 'build', 'spot-error'],
   // Firme: produzir sozinho (escrever, falar, ditado, frase inteira).
   produce: ['pt-en-type', 'cloze-choice', 'speak', 'listen-type', 'translate', 'build'],
 };
