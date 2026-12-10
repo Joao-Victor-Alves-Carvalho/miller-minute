@@ -1,4 +1,4 @@
-import { scenes } from '../data/scenes';
+import type { Situation } from './chat';
 import type { Progress } from './progress';
 import { isMastered } from './srs';
 import type { TaskKind } from './voyage';
@@ -22,7 +22,7 @@ export interface Cosmetic {
   shape?: 'classic' | 'round' | 'needle';
   /** Vem com o jogo (não aparece como achado). */
   starter?: boolean;
-  found: (p: Progress) => boolean;
+  found: (p: Progress, scenes: readonly Situation[]) => boolean;
 }
 
 const task = (p: Progress, kind: TaskKind) => p.voyage.tasks[kind] ?? 0;
@@ -46,7 +46,7 @@ export const cosmetics: Cosmetic[] = [
   { id: 'dourado', kind: 'suit', name: 'Dourado', emoji: '🏅', hint: 'Domine muitas palavras', colors: ['#facc15', '#7c2d12', '#fef3c7'], found: (p) => mastered(p) >= 100 },
   // Temas (cores do fundo)
   { id: 'espaco', kind: 'theme', name: 'Espaço profundo', emoji: '🌠', hint: 'O céu de sempre', colors: ['#8b5cf6', '#22d3ee', '#ec4899'], starter: true, found: () => true },
-  { id: 'cinema', kind: 'theme', name: 'Luzes de cinema', emoji: '🎬', hint: 'Entre numa cena de filme', colors: ['#f472b6', '#f97316', '#7c3aed'], found: (p) => scenes.some((s) => p.situations[s.id]) },
+  { id: 'cinema', kind: 'theme', name: 'Luzes de cinema', emoji: '🎬', hint: 'Entre numa cena de filme', colors: ['#f472b6', '#f97316', '#7c3aed'], found: (p, scenes) => scenes.some((s) => p.situations[s.id]) },
   { id: 'verde', kind: 'theme', name: 'Aurora verde', emoji: '🟢', hint: 'Viaje bastante', colors: ['#34d399', '#22d3ee', '#a3e635'], found: (p) => p.voyage.trips >= 10 },
   { id: 'eclipse', kind: 'theme', name: 'Eclipse', emoji: '🌘', hint: 'Treine muito o ouvido', colors: ['#f59e0b', '#ef4444', '#6d28d9'], found: (p) => p.ear.dictation + p.ear.shadowing >= 10 },
   { id: 'oceano', kind: 'theme', name: 'Oceano de Miller', emoji: '🌊', hint: 'Passe uma hora a bordo', colors: ['#0ea5e9', '#14b8a6', '#1e40af'], found: (p) => p.totalMs >= 60 * 60_000 },
@@ -63,8 +63,8 @@ export function owned(p: Progress, c: Cosmetic): boolean {
 }
 
 /** Achados novos: registra e devolve para avisar. */
-export function awardFinds(p: Progress, now: number): { progress: Progress; found: Cosmetic[] } {
-  const found = cosmetics.filter((c) => !c.starter && !p.hangar.found[c.id] && c.found(p));
+export function awardFinds(p: Progress, now: number, scenes: readonly Situation[] = []): { progress: Progress; found: Cosmetic[] } {
+  const found = cosmetics.filter((c) => !c.starter && !p.hangar.found[c.id] && c.found(p, scenes));
   if (found.length === 0) return { progress: p, found };
   const record = { ...p.hangar.found };
   for (const c of found) record[c.id] = now;

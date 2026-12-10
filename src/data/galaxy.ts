@@ -34,6 +34,12 @@ const PLANETS: Record<string, Planet> = {
   fr3: { id: 'fr3', name: 'Saint-Malo', emoji: '⛴️', tagline: 'Reservas, bagagens e encontros num porto de passagem', colors: ['#0369a1', '#fb7185'] },
   it3: { id: 'it3', name: 'Trastevere', emoji: '🧳', tagline: 'Faça uma reserva, peça uma recomendação e puxe conversa na praça', colors: ['#b45309', '#65a30d'] },
   mu2: { id: 'mu2', name: 'Cadência', emoji: '🎹', tagline: 'Uma estação de ensaio para ler cifras e reconhecer o papel dos acordes', colors: ['#7c3aed', '#f59e0b'] },
+  fr4: { id: 'fr4', name: 'Lyon', emoji: '🍲', tagline: 'Mesa posta, relógios e pedidos', colors: ['#f97316', '#fbbf24'] },
+  fr5: { id: 'fr5', name: 'Bordeaux', emoji: '🚋', tagline: 'Cruze a cidade e encontre o que precisa', colors: ['#0e7490', '#67e8f9'] },
+  fr6: { id: 'fr6', name: 'Annecy', emoji: '⛰️', tagline: 'Ações e sentimentos da vida diária', colors: ['#1d4ed8', '#c4b5fd'] },
+  it4: { id: 'it4', name: 'Bologna', emoji: '🍝', tagline: 'Sabores, números e horários', colors: ['#b91c1c', '#fb923c'] },
+  it5: { id: 'it5', name: 'Torino', emoji: '🚋', tagline: 'Da estação ao hotel por ruas novas', colors: ['#2563eb', '#a5b4fc'] },
+  it6: { id: 'it6', name: 'Perugia', emoji: '🌿', tagline: 'Verbos e estados para contar seu dia', colors: ['#15803d', '#bef264'] },
   mine: { id: 'mine', name: 'Eco', emoji: '🪞', tagline: 'Feito das suas próprias frases', colors: ['#ffc94d', '#22d3ee'] },
 };
 

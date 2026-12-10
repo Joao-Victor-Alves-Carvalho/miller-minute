@@ -337,6 +337,12 @@ traduções que aparecem nas duas vêm primeiro. Créditos em `public/dict/CREDI
 
 Métodos: input compreensível (entender o que lê e ouve sem travar) levando à repetição espaçada.
 
+## Francês e italiano em viagem
+
+Cada idioma ganhou três pacotes com vocabulário de viagem e conversa, além de quatro situações
+e três histórias básicas. O registro do módulo escolhe o conteúdo das telas, das sugestões e
+das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

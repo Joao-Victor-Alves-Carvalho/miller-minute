@@ -1,3 +1,10 @@
+import type { Situation } from '../../lib/chat';
+import { scenes } from '../scenes';
+import { situations } from '../situations';
+import { stories, type Story } from '../stories';
+import { frances4, frances5, frances6 } from './francesExtra';
+import { italiano4, italiano5, italiano6 } from './italianoExtra';
+import { travelSituations, travelStories } from './romanceContent';
 import type { CaseArchive } from '../../lib/cases';
 import type { Mode } from '../../lib/modes';
 import { ENGLISH, type Subject } from '../../lib/subject';
@@ -64,6 +71,9 @@ export interface LearningModule extends Subject {
   storageKey: string;
   packs: Pack[];
   caseArchive?: CaseArchive;
+  situations?: Situation[];
+  scenes?: Situation[];
+  stories?: Story[];
   features: readonly Feature[];
   /** Nome do pacote com os cartões criados por você. */
   mineTitle: string;
@@ -97,6 +107,9 @@ export const modules: LearningModule[] = [
     // Chave antiga: não mudar, senão o progresso do inglês se perde.
     storageKey: 'loop-english:v1',
     packs: englishPacks,
+    situations,
+    scenes,
+    stories,
     features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
@@ -114,8 +127,10 @@ export const modules: LearningModule[] = [
     greeting: ['Bonjour', 'Bon après-midi', 'Bonsoir'],
     modes: null,
     flavor: 'miller',
-    packs: [frances1, frances2, frances3],
-    features: [...CORE, 'ear', ...LANGUAGE_FEATURES],
+    packs: [frances1, frances2, frances3, frances4, frances5, frances6],
+    situations: travelSituations('fr'),
+    stories: travelStories('fr'),
+    features: [...CORE, 'ear', 'situations', 'stories', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {
@@ -132,8 +147,10 @@ export const modules: LearningModule[] = [
     greeting: ['Buongiorno', 'Buon pomeriggio', 'Buonasera'],
     modes: null,
     flavor: 'miller',
-    packs: [italiano1, italiano2, italiano3],
-    features: [...CORE, 'ear', ...LANGUAGE_FEATURES],
+    packs: [italiano1, italiano2, italiano3, italiano4, italiano5, italiano6],
+    situations: travelSituations('it'),
+    stories: travelStories('it'),
+    features: [...CORE, 'ear', 'situations', 'stories', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {

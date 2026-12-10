@@ -1,7 +1,6 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
-import { situations } from '../data/situations';
-import { stories } from '../data/stories';
+import type { LearningModule } from '../data/modules';
 import { IconArrowLeft } from '../components/Icons';
 import { medals } from '../lib/medals';
 import { FlavorLine } from '../components/FlavorLine';
@@ -119,7 +118,7 @@ function StudyChart({ progress }: { progress: Progress }) {
   );
 }
 
-export function ProgressScreen({ progress, onBack, onWords }: { progress: Progress; onBack: () => void; onWords: () => void }) {
+export function ProgressScreen({ progress, module, onBack, onWords }: { progress: Progress; module: LearningModule; onBack: () => void; onWords: () => void }) {
   const cards = Object.values(progress.cards);
   const mastered = cards.filter((c) => isMastered(c)).length;
   const earnedCount = medals.filter((m) => progress.medals[m.id]).length;
@@ -130,8 +129,8 @@ export function ProgressScreen({ progress, onBack, onWords }: { progress: Progre
     { label: 'de estudo', value: formatStudy(progress.totalMs) },
     { label: 'melhor sequência', value: `${progress.bestStreak} d` },
     { label: 'melhor combo', value: `x${progress.bestCombo}` },
-    { label: 'situações', value: `${Object.keys(progress.situations).length}/${situations.length}` },
-    { label: 'histórias', value: `${Object.keys(progress.stories).length}/${stories.length}` },
+    ...(module.situations ? [{ label: 'situações', value: `${module.situations.filter(({ id }) => progress.situations[id]).length}/${module.situations.length}` }] : []),
+    ...(module.stories ? [{ label: 'histórias', value: `${module.stories.filter(({ id }) => progress.stories[id]).length}/${module.stories.length}` }] : []),
     { label: 'ditados e shadowing', value: String(progress.ear.dictation + progress.ear.shadowing) },
   ];
 

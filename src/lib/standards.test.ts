@@ -58,3 +58,13 @@ describe('padrões de todo módulo', () => {
     for (const e of EXPERIMENTS) if (e.available) expect(experimentEnabled(e.id), `${e.id} deveria nascer ligado`).toBe(true);
   });
 });
+
+describe('conteúdo narrativo por módulo', () => {
+  it('exige conteúdo no registro para os módulos que oferecem situações, histórias ou cenas', () => {
+    for (const module of modules) {
+      for (const feature of ['situations', 'stories', 'scenes'] as const) {
+        if (module.features.includes(feature)) expect(module[feature]?.length, `${module.id}/${feature}`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
