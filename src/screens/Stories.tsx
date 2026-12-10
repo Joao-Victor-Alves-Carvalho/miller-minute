@@ -1,9 +1,9 @@
 import { motion } from 'motion/react';
-import { stories } from '../data/stories';
+import type { Story } from '../data/stories';
 import { IconArrowLeft } from '../components/Icons';
 import type { Progress } from '../lib/progress';
 
-export function Stories({ progress, seenWords, onOpen, onBack }: { progress: Progress; seenWords: number; onOpen: (id: string) => void; onBack: () => void }) {
+export function Stories({ stories, progress, seenWords, onOpen, onBack }: { stories: readonly Story[]; progress: Progress; seenWords: number; onOpen: (id: string) => void; onBack: () => void }) {
   return (
     <section className="screen" aria-label="Histórias">
       <div className="topbar">

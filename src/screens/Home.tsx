@@ -9,9 +9,6 @@ import { crewChapters } from '../data/crew';
 import type { LearningModule } from '../data/modules';
 import { greetingFor } from '../lib/subject';
 import type { Planet } from '../data/galaxy';
-import { scenes } from '../data/scenes';
-import { situations } from '../data/situations';
-import { stories } from '../data/stories';
 import { IconMic, IconSpeaker } from '../components/Icons';
 import { isUnlocked } from '../lib/chat';
 import { capsuleStatus } from '../lib/capsule';
@@ -66,6 +63,7 @@ export function Home(props: Props) {
   // Tema do módulo: Miller nos idiomas; música, livros e trabalho têm o seu.
   const theme = flavor();
   const fact = factOfDay(theme, now);
+  const { situations = [], scenes = [], stories = [] } = module;
   const openSituations = situations.filter((s) => isUnlocked(s, seenWords)).length;
   const openStories = stories.filter((s) => seenWords >= s.unlockAt).length;
   const openScenes = scenes.filter((s) => isUnlocked(s, seenWords)).length;
@@ -191,12 +189,12 @@ export function Home(props: Props) {
                 ✨ Descobrir mais palavras (+{Math.min(BONUS_STEP, unseenLeft)})
               </motion.button>
             )}
-            {module.features.includes('situations') && (
+            {(['situations', 'scenes', 'stories', 'ear'] as const).some((feature) => module.features.includes(feature)) && (
               <div className="suggest-row" role="group" aria-label="Outras formas de praticar">
-                <button type="button" className="suggest" onClick={() => onNavigate('situations')}>💬 Situação</button>
-                <button type="button" className="suggest" onClick={() => onNavigate('scenes')}>🎬 Cena</button>
-                <button type="button" className="suggest" onClick={() => onNavigate('stories')}>📖 História</button>
-                <button type="button" className="suggest" onClick={() => onNavigate('ear')}>🎧 Ditado</button>
+                {module.features.includes('situations') && <button type="button" className="suggest" onClick={() => onNavigate('situations')}>💬 Situação</button>}
+                {module.features.includes('scenes') && <button type="button" className="suggest" onClick={() => onNavigate('scenes')}>🎬 Cena</button>}
+                {module.features.includes('stories') && <button type="button" className="suggest" onClick={() => onNavigate('stories')}>📖 História</button>}
+                {module.features.includes('ear') && <button type="button" className="suggest" onClick={() => onNavigate('ear')}>🎧 Ditado</button>}
               </div>
             )}
             {seenAny && (

@@ -17,9 +17,6 @@ import { setSubject } from './lib/subject';
 import { takeSnapshot } from './lib/saves';
 import { Cards } from './screens/Cards';
 import { Memory } from './screens/Memory';
-import { scenes } from './data/scenes';
-import { situations } from './data/situations';
-import { stories } from './data/stories';
 import { Aurora, type Mood } from './components/Aurora';
 import { MedalToast, type ToastItem } from './components/MedalToast';
 import { crewChapters } from './data/crew';
@@ -201,8 +198,8 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
   // Medalhas: confere a cada mudança no progresso e avisa as novas.
   useEffect(() => {
     const now = Date.now();
-    const { progress: withMedals, awarded } = awardMedals(progress, now);
-    const { progress: next, found } = awardFinds(withMedals, now);
+    const { progress: withMedals, awarded } = awardMedals(progress, now, module);
+    const { progress: next, found } = awardFinds(withMedals, now, module.scenes);
     if (awarded.length > 0 || found.length > 0) {
       setProgress(next);
       setToasts((t) => [
@@ -349,6 +346,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
     setScreen({ name: 'home' });
   };
 
+  const { situations = [], scenes = [], stories = [] } = module;
   const metroSteps = buildMetroPlan(progress, Date.now(), { stories, chats: [...situations, ...scenes], audioOk: canSpeak() });
 
   const runMetroStep = (step: MetroStep) => {
@@ -381,8 +379,8 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
     ? capabilities(progress, Date.now(), speechSupport(canSpeak()))
     : undefined;
   const soundOn = progress.settings.sounds && pausedMinutes(progress, 'audio', Date.now()) === 0;
-  const chatSituation = screen.name === 'chat' ? [...situations, ...scenes].find((s) => s.id === screen.id) : undefined;
-  const story = screen.name === 'story' ? [...stories, ...crewChapters].find((s) => s.id === screen.id) : undefined;
+  const chatSituation = screen.name === 'chat' ? (screen.from === 'situations' ? situations : scenes).find((s) => s.id === screen.id) : undefined;
+  const story = screen.name === 'story' ? (screen.from === 'crew' ? crewChapters : stories).find((s) => s.id === screen.id) : undefined;
   const theme = cosmetic(progress.hangar.theme, 'theme');
   const screenKey = 'key' in screen ? `${screen.name}-${screen.key}` : screen.name;
 
@@ -459,7 +457,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             )}
             {screen.name === 'conversation-script' && scriptEnabled && scriptDefaults && scriptCapabilities && (
               <ConversationScript
-                lines={buildConversationScript(progress, module.packs, module.features.includes('situations') ? situations : [], scriptDefaults, Date.now(), module.mineTitle)}
+                lines={buildConversationScript(progress, module.packs, situations, scriptDefaults, Date.now(), module.mineTitle)}
                 audio={scriptCapabilities.audio}
                 microphone={scriptCapabilities.mic}
                 onMissing={onScriptMissing}
@@ -562,7 +560,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 notes={progress.notes}
                 mineTitle={module.mineTitle}
                 startCapture={screen.capture}
-                sources={phraseSources(module.packs, module.features.includes('situations') ? situations : [], module.features.includes('stories') ? stories : [])}
+                sources={phraseSources(module.packs, situations, stories)}
                 onCapture={(text) => {
                   const at = Date.now();
                   const id = crypto.randomUUID();
@@ -625,6 +623,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             )}
             {screen.name === 'stories' && (
               <Stories
+                stories={stories}
                 progress={progress}
                 seenWords={seenWords}
                 onOpen={(id) => setScreen({ name: 'story', id, key: Date.now(), from: 'stories' })}
@@ -676,7 +675,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 onBack={goHome}
               />
             )}
-            {screen.name === 'progress'  && <ProgressScreen progress={progress} onBack={goHome} onWords={() => setScreen({ name: 'words' })} />}
+            {screen.name === 'progress'  && <ProgressScreen module={module} progress={progress} onBack={goHome} onWords={() => setScreen({ name: 'words' })} />}
             {screen.name === 'settings' && (
               <Settings
                 progress={progress}

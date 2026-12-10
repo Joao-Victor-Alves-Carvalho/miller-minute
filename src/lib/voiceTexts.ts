@@ -1,10 +1,7 @@
 import { startingScripts } from '../data/conversationScripts';
 import { crewChapters } from '../data/crew';
 import { modules } from '../data/modules';
-import { scenes } from '../data/scenes';
-import { situations } from '../data/situations';
 import { translationScripts } from '../data/translationScripts';
-import { stories } from '../data/stories';
 import { pairWords } from './pronunciation';
 import { cleanText, voiceKeyFor, type VoiceKey } from './voiceKeys';
 
@@ -43,15 +40,14 @@ export function voiceTexts(): { key: VoiceKey; text: string }[] {
         }
       }
     }
-    if (m.id === 'ingles') {
-      for (const s of [...situations, ...scenes]) {
-        for (const step of s.steps) {
-          if (step.kind === 'choose') for (const o of step.options) add(key, o.text);
-          else add(key, step.text);
-        }
+    for (const script of [...(m.situations ?? []), ...(m.scenes ?? [])]) {
+      for (const step of script.steps) {
+        if (step.kind === 'choose') for (const option of step.options) add(key, option.text);
+        else add(key, step.text);
       }
-      for (const story of [...stories, ...crewChapters]) for (const s of story.sentences) add(key, s.en);
     }
+    const readings = [...(m.stories ?? []), ...(m.features.includes('crew') ? crewChapters : [])];
+    for (const story of readings) for (const line of story.sentences) add(key, line.en);
   }
   return [...out.values()];
 }
