@@ -40,6 +40,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/dictionary.ts`, `dictionaryStore.ts`, `src/screens/Dictionary.tsx`, `public/dict/`, `scripts/dictionary.mjs` | Dicionário offline (beta, recurso `dictionary`): consulta e sugestões de tradução nos idiomas |
 | `src/lib/placement.ts`, `src/screens/Placement.tsx` | Nivelamento "Já sei isso?" (beta, recurso `placement`): testa itens sem cartão e pula o que já sabe |
 | `src/data/selfExplain.ts`, `src/lib/selfExplain.ts`, `src/screens/SelfExplain.tsx` | Explique com suas palavras (beta, recurso `explain`): explicar um conceito sem consultar e comparar com os pontos essenciais |
+| `src/lib/mission.ts`, `src/screens/Mission.tsx` | Missão final do planeta (beta, recurso `mission`, tipo em `mission` no registro): produção com o que o pacote ensinou |
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
 | `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |

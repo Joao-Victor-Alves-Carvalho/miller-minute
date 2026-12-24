@@ -9,7 +9,7 @@ import type { Song } from './lyrics';
 
 type Lang = 'en' | 'fr' | 'it' | string;
 
-const STOP: Record<string, ReadonlySet<string>> = {
+export const STOP: Record<string, ReadonlySet<string>> = {
   en: new Set(("a an the and or but so if of to in on at by for from with as is am are was were be been "
     + "i you he she it we they me him her us them my your his its our their this that these those "
     + "do does did not no yes oh ooh yeah la na hey uh ah don't i'm it's you're i'll i've can't won't").split(' ')),

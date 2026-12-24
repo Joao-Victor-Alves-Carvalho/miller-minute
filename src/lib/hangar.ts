@@ -2,6 +2,7 @@ import type { Situation } from './chat';
 import type { Progress } from './progress';
 import { isMastered } from './srs';
 import type { TaskKind } from './voyage';
+import { missionPlanets } from './mission';
 
 /**
  * Hangar: naves, trajes e temas que aparecem como surpresa enquanto você joga.
@@ -36,6 +37,7 @@ export const cosmetics: Cosmetic[] = [
   { id: 'cometa', kind: 'ship', name: 'Cometa', emoji: '☄️', hint: 'Acerte muitas seguidas', colors: ['#ffc94d', '#7c2d12', '#f97316'], shape: 'needle', found: (p) => p.bestCombo >= 15 },
   { id: 'nebulosa', kind: 'ship', name: 'Nebulosa', emoji: '🌸', hint: 'Pouse em planetas diferentes', colors: ['#f472b6', '#4c1d95', '#c084fc'], shape: 'classic', found: (p) => Object.keys(p.voyage.landed).length >= 3 },
   { id: 'relampago', kind: 'ship', name: 'Relâmpago', emoji: '⚡', hint: 'Alinhe os motores várias vezes', colors: ['#b6ff5c', '#14532d', '#facc15'], shape: 'needle', found: (p) => task(p, 'engines') >= 15 },
+  { id: 'sonda', kind: 'ship', name: 'Sonda de missão', emoji: '🛰️', hint: 'Cumpra missões finais em três planetas', colors: ['#f8fafc', '#0f766e', '#facc15'], shape: 'round', found: (p) => missionPlanets(p.missions) >= 3 },
   { id: 'boreal', kind: 'ship', name: 'Aurora Boreal', emoji: '🌌', hint: 'Uma longa jornada', colors: ['#a5f3fc', '#312e81', '#34d399'], shape: 'round', found: (p) => p.voyage.trips >= 30 },
   // Trajes
   { id: 'classico', kind: 'suit', name: 'Clássico', emoji: '🧑‍🚀', hint: 'O traje de sempre', colors: ['#f1f5f9', '#22d3ee', '#8b5cf6'], starter: true, found: () => true },
@@ -43,6 +45,7 @@ export const cosmetics: Cosmetic[] = [
   { id: 'lunar', kind: 'suit', name: 'Prata lunar', emoji: '🌙', hint: 'Limpe muitas transmissões', colors: ['#cbd5e1', '#0ea5e9', '#64748b'], found: (p) => task(p, 'noise') >= 20 },
   { id: 'tripulacao', kind: 'suit', name: 'Uniforme da tripulação', emoji: '📖', hint: 'Leia o diário da tripulação', colors: ['#1e3a8a', '#ffc94d', '#93c5fd'], found: (p) => !!p.stories['crew-1'] },
   { id: 'voz', kind: 'suit', name: 'Céu noturno', emoji: '🎙️', hint: 'Dê muitos comandos de voz', colors: ['#312e81', '#f472b6', '#a5b4fc'], found: (p) => task(p, 'voice') >= 25 },
+  { id: 'pioneiro', kind: 'suit', name: 'Traje de pioneiro', emoji: '🏁', hint: 'Cumpra a missão final de um planeta', colors: ['#0f766e', '#facc15', '#ccfbf1'], found: (p) => missionPlanets(p.missions) >= 1 },
   { id: 'dourado', kind: 'suit', name: 'Dourado', emoji: '🏅', hint: 'Domine muitas palavras', colors: ['#facc15', '#7c2d12', '#fef3c7'], found: (p) => mastered(p) >= 100 },
   // Temas (cores do fundo)
   { id: 'espaco', kind: 'theme', name: 'Espaço profundo', emoji: '🌠', hint: 'O céu de sempre', colors: ['#8b5cf6', '#22d3ee', '#ec4899'], starter: true, found: () => true },
@@ -50,6 +53,7 @@ export const cosmetics: Cosmetic[] = [
   { id: 'verde', kind: 'theme', name: 'Aurora verde', emoji: '🟢', hint: 'Viaje bastante', colors: ['#34d399', '#22d3ee', '#a3e635'], found: (p) => p.voyage.trips >= 10 },
   { id: 'eclipse', kind: 'theme', name: 'Eclipse', emoji: '🌘', hint: 'Treine muito o ouvido', colors: ['#f59e0b', '#ef4444', '#6d28d9'], found: (p) => p.ear.dictation + p.ear.shadowing >= 10 },
   { id: 'oceano', kind: 'theme', name: 'Oceano de Miller', emoji: '🌊', hint: 'Passe uma hora a bordo', colors: ['#0ea5e9', '#14b8a6', '#1e40af'], found: (p) => p.totalMs >= 60 * 60_000 },
+  { id: 'horizonte', kind: 'theme', name: 'Horizonte', emoji: '🌅', hint: 'Cumpra missões finais em seis planetas', colors: ['#fb7185', '#facc15', '#0ea5e9'], found: (p) => missionPlanets(p.missions) >= 6 },
   { id: 'sol', kind: 'theme', name: 'Sol dourado', emoji: '☀️', hint: 'Conclua o capítulo 8 do diário da tripulação', colors: ['#facc15', '#fb923c', '#f472b6'], found: (p) => !!p.stories['crew-8'] },
 ];
 

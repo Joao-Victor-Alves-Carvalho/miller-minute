@@ -7,6 +7,7 @@ import { italiano4, italiano5, italiano6 } from './italianoExtra';
 import { travelSituations, travelStories } from './romanceContent';
 import type { CaseArchive } from '../../lib/cases';
 import type { Mode } from '../../lib/modes';
+import type { MissionKind } from '../../lib/mission';
 import { ENGLISH, type Subject } from '../../lib/subject';
 import { packs as englishPacks } from '../packs';
 import type { Pack } from '../types';
@@ -41,6 +42,8 @@ export type Feature =
   | 'placement'
   /** Explique com suas palavras: conceitos com referência e pontos (src/data/explain.ts). */
   | 'explain'
+  /** Missão final do planeta (o tipo vem de `mission` no registro). */
+  | 'mission'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -79,11 +82,13 @@ export interface LearningModule extends Subject {
   scenes?: Situation[];
   stories?: Story[];
   features: readonly Feature[];
+  /** Tipo da missão final do planeta (recurso `mission`). */
+  mission?: MissionKind;
   /** Nome do pacote com os cartões criados por você. */
   mineTitle: string;
 }
 
-const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed', 'placement'];
+const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed', 'placement', 'mission'];
 const LANGUAGE_FEATURES: readonly Feature[] = ['phrase-needs', 'notebook-import', 'daily-writing', 'conversation-script', 'translation-script', 'lyrics', 'dictionary'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
@@ -96,6 +101,7 @@ const CASE_MODULE = {
   greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
   modes: CONCEPT_MODES,
   features: [...CORE, 'cases', 'explain'],
+  mission: 'concept',
   mineTitle: 'Meus cartões',
 } as const satisfies Partial<LearningModule>;
 
@@ -114,7 +120,8 @@ export const modules: LearningModule[] = [
     situations,
     scenes,
     stories,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', 'placement', ...LANGUAGE_FEATURES],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', 'placement', 'mission', ...LANGUAGE_FEATURES],
+    mission: 'language',
     mineTitle: 'Minhas frases',
   },
   {
@@ -135,6 +142,7 @@ export const modules: LearningModule[] = [
     situations: travelSituations('fr'),
     stories: travelStories('fr'),
     features: [...CORE, 'ear', 'situations', 'stories', ...LANGUAGE_FEATURES],
+    mission: 'language',
     mineTitle: 'Minhas frases',
   },
   {
@@ -155,6 +163,7 @@ export const modules: LearningModule[] = [
     situations: travelSituations('it'),
     stories: travelStories('it'),
     features: [...CORE, 'ear', 'situations', 'stories', ...LANGUAGE_FEATURES],
+    mission: 'language',
     mineTitle: 'Minhas frases',
   },
   {
@@ -174,6 +183,7 @@ export const modules: LearningModule[] = [
     flavor: 'musica',
     packs: [musica1, musica2],
     features: [...CORE, 'music-ear'],
+    mission: 'music',
     mineTitle: 'Meus cartões',
   },
   {
@@ -194,6 +204,7 @@ export const modules: LearningModule[] = [
     flavor: 'livros',
     packs: [leisDoPoder, manualPersuasaoFbi],
     features: [...CORE, 'explain'],
+    mission: 'concept',
     mineTitle: 'Meus cartões',
   },
   {
@@ -213,6 +224,7 @@ export const modules: LearningModule[] = [
     flavor: 'trabalho',
     packs: [],
     features: CORE,
+    mission: 'work',
     mineTitle: 'Meus cartões',
   },
   {

@@ -2,6 +2,7 @@ import { voiceHash } from './voiceKeys';
 import { normalizeLyrics, type Song } from './lyrics';
 import { normalizePlacement, type PlacementState } from './placement';
 import { normalizeExplanations, type Explanations } from './selfExplain';
+import { normalizeMissions, type Missions } from './mission';
 import { normalizeTranslationDrafts, type TranslationDrafts } from './translationScripts';
 import type { TaskKind } from './voyage';
 import type { Anchor, Palace } from './memory';
@@ -84,6 +85,8 @@ export interface Progress {
   placement?: PlacementState;
   /** Explique com suas palavras (beta): explicações guardadas por conceito. */
   explanations?: Explanations;
+  /** Missão final do planeta (beta): missões concluídas por pacote. */
+  missions?: Missions;
   /** Fila da IA: textos escritos (inclusive offline) esperando correção. */
   aiQueue: AiJob[];
   /** Chamadas da Endurance concluídas. */
@@ -365,6 +368,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     lyrics: normalizeLyrics(parsed.lyrics),
     placement: normalizePlacement(parsed.placement),
     explanations: normalizeExplanations(parsed.explanations),
+    missions: normalizeMissions(parsed.missions),
     aiQueue: Array.isArray(parsed.aiQueue) ? parsed.aiQueue : [],
     calls: { ...base.calls, ...parsed.calls },
     confusions: { ...parsed.confusions },

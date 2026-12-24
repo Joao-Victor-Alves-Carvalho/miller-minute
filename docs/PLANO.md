@@ -370,6 +370,20 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
 - Textos com as nossas palavras, nunca trechos dos livros. Sem IA nesta versão. Começou com 12 conceitos
   (3 por área); entram mais pelo mesmo arquivo.
 
+## Missão final do planeta (beta, v2.39)
+
+- Método: produção e uso real. Aparece quando 80% do pacote foi visto; é opcional, não trava o próximo
+  planeta e pode ser refeita (cartão "Missão final" com selo, e botão no planeta da Galáxia).
+- O tipo vem do registro (`mission` em `src/data/modules/index.ts`):
+  - idiomas: contar uma situação usando pelo menos 5 expressões do pacote, escrevendo ou falando pelo
+    microfone do teclado. O app mostra quais reconheceu (`foundExpressions`). Com o servidor da IA
+    configurado, oferece também a Chamada da Endurance (no inglês, onde ela existe).
+  - livros, estratégia, comunicação e psicologia: conceito + situação real + decisão + resultado esperado.
+  - música: tocar ou identificar algo do pacote e registrar como foi.
+  - trabalho: descrever um procedimento de memória e comparar com os cartões ("Meus cartões" é o planeta).
+- Concluir marca o planeta (🏆 na Galáxia) e libera achados do hangar: traje (1 planeta), sonda
+  (3 planetas) e tema Horizonte (6 planetas). Dado opcional `missions` no progresso.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".
