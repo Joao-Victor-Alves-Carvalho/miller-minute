@@ -1,5 +1,9 @@
 import { newNotes } from '../lib/notes';
+import { homeGroups, type HomeGroupId } from '../lib/homeGroups';
+import type { PlanStep } from '../lib/today';
+import { TodayPlan } from '../components/TodayPlan';
 import { motion } from 'motion/react';
+import { useRef } from 'react';
 import type { NavTarget } from '../App';
 import { ModuleIcon } from '../components/ModuleIcon';
 import { Astronaut } from '../components/Astronaut';
@@ -7,7 +11,7 @@ import { PlanetOrb } from '../components/PlanetOrb';
 import { Ship } from '../components/Ship';
 import { crewChapters } from '../data/crew';
 import type { LearningModule } from '../data/modules';
-import { greetingFor } from '../lib/subject';
+import { greetingFor, groupTitle } from '../lib/subject';
 import type { Planet } from '../data/galaxy';
 import { IconMic, IconSpeaker } from '../components/Icons';
 import { isUnlocked } from '../lib/chat';
@@ -17,7 +21,7 @@ import { factOfDay, flavor } from '../lib/flavor';
 import { formatStudy } from '../lib/miller';
 import { cosmetics, owned, type Cosmetic } from '../lib/hangar';
 import { experimentEnabled, memoryEnabled, type ExperimentId } from '../lib/beta';
-import { pausedMinutes, todayMs, BONUS_STEP, doneToday, type PauseKind, type Progress } from '../lib/progress';
+import { pausedMinutes, todayMs, BONUS_STEP, type PauseKind, type Progress } from '../lib/progress';
 import { missionPacks, pendingMissions } from '../lib/mission';
 import { minePack } from '../data/packs';
 import { openFlight } from '../lib/testFlight';
@@ -46,8 +50,13 @@ interface Props {
   dimStars: number;
   module: LearningModule;
   onHub: () => void;
+  /** Plano "Hoje": até 3 etapas curtas. */
+  steps: readonly PlanStep[];
+  onStep: (step: PlanStep) => void;
+  /** Grupo de ferramentas aberto. */
+  group: HomeGroupId | null;
+  onGroup: (group: HomeGroupId | null) => void;
 }
-
 
 const enter = (i: number) => ({
   initial: { opacity: 0, y: 20 },
@@ -56,7 +65,7 @@ const enter = (i: number) => ({
 });
 
 export function Home(props: Props) {
-  const { progress, dueCount, newCount, mistakesCount, seenWords, onStart, onExtra, unseenLeft, onMoreWords, aiReady, pendingAi, onMistakes, onNavigate, onResume, nextPlanet, ship, suit, dimStars, module, onHub } = props;
+  const { progress, dueCount, newCount, mistakesCount, seenWords, onStart, onExtra, unseenLeft, onMoreWords, aiReady, pendingAi, onMistakes, onNavigate, onResume, nextPlanet, ship, suit, dimStars, module, onHub, steps, onStep, group, onGroup } = props;
   const now = Date.now();
   const hasWork = dueCount + newCount > 0;
   const seenAny = seenWords > 0;
@@ -70,7 +79,6 @@ export function Home(props: Props) {
   const openSituations = situations.filter((s) => isUnlocked(s, seenWords)).length;
   const openStories = stories.filter((s) => seenWords >= s.unlockAt).length;
   const openScenes = scenes.filter((s) => isUnlocked(s, seenWords)).length;
-  const metroDone = Math.min(3, doneToday(progress, now).length);
   const capsule = capsuleStatus(progress.capsules, now);
   const crewOpen = crewChapters.filter((c) => progress.voyage.trips >= c.unlockAt);
   const crewNew = crewOpen.filter((c) => !progress.stories[c.id]).length;
@@ -85,7 +93,7 @@ export function Home(props: Props) {
     ...(module.caseArchive
       ? [{ id: 'cases', emoji: module.emoji, title: module.caseArchive.title, sub: `${module.caseArchive.scenarios.length} casos para decidir`, onClick: () => onNavigate('cases') }]
       : []),
-    ...(noteCount > 0 ? [{ id: 'note-process', beta: 'note-process' as const, emoji: '📥', title: 'Caixa de entrada', sub: 'Transforme ideias em cartões · beta', badge: noteCount, onClick: () => onNavigate('note-process') }] : []),
+    { id: 'note-process', beta: 'note-process', emoji: '📥', title: 'Caixa de entrada', sub: 'Transforme ideias em cartões · beta', badge: noteCount, onClick: () => onNavigate('note-process') },
     { id: 'test-flight', beta: 'test-flight', emoji: '🛫', title: 'Voo de teste', sub: flightOpen ? 'Continuar de onde parou · beta' : 'Fale, repare e fale de novo · beta', onClick: () => onNavigate('test-flight') },
     { id: 'mission', beta: 'mission', emoji: '🏁', title: 'Missão final', sub: missionBadge > 0 ? 'Use o que aprendeu num planeta · beta' : 'Libera com 80% do planeta · beta', badge: missionBadge, onClick: () => onNavigate('mission') },
     { id: 'explain', beta: 'explain', emoji: '🗣️', title: 'Explique com suas palavras', sub: 'Escreva sem consultar e compare · beta', onClick: () => onNavigate('explain') },
@@ -104,9 +112,9 @@ export function Home(props: Props) {
     { id: 'pronunciation', beta: 'pronunciation', emoji: '👂', title: 'Pares de pronúncia', sub: 'Ship ou sheep? · beta', onClick: () => onNavigate('pronunciation') },
     { id: 'radio', beta: 'radio', emoji: '📻', title: 'Rádio Miller', sub: 'Revisão só de áudio · beta', onClick: () => onNavigate('radio') },
     { id: 'memory', emoji: '🧠', title: 'Estação da Memória', sub: 'Palácio, ganchos e gênero · beta', onClick: () => onNavigate('memory') },
-    { id: 'cards', emoji: '🗒️', title: module.mineTitle, sub: `${progress.custom.length} ${progress.custom.length === 1 ? 'criado' : 'criados'} por você`, onClick: () => onNavigate('cards') },
+    { id: 'cards', emoji: '🗒️', title: module.mineTitle, sub: `${progress.custom.length} ${progress.custom.length === 1 ? 'criado' : 'criados'} por você`, badge: noteCount + phraseCount, onClick: () => onNavigate('cards') },
     { id: 'endurance', emoji: '📞', title: 'Chamada da Endurance', sub: aiReady ? 'Conversa por voz com a IA' : 'Configure em Ajustes', onClick: () => onNavigate('endurance') },
-    { id: 'journal', emoji: '✍️', title: 'Diário e frases', sub: pendingAi > 0 ? `${pendingAi} na fila` : 'Funciona offline', onClick: () => onNavigate('journal'), badge: pendingAi },
+    { id: 'journal', emoji: '✍️', title: 'Escrever', sub: pendingAi > 0 ? `${pendingAi} na fila` : 'Diário, frases e desafio', onClick: () => onNavigate('journal'), badge: pendingAi },
     { id: 'situations', emoji: '💬', title: 'Situações reais', sub: `${openSituations} de ${situations.length} liberadas`, onClick: () => onNavigate('situations') },
     { id: 'scenes', emoji: '🎬', title: 'Cenas de filme', sub: `${openScenes} de ${scenes.length} liberadas`, onClick: () => onNavigate('scenes') },
     { id: 'stories', emoji: '📖', title: 'Histórias', sub: `${openStories} de ${stories.length} liberadas`, onClick: () => onNavigate('stories') },
@@ -119,7 +127,6 @@ export function Home(props: Props) {
       onClick: onMistakes,
       badge: mistakesCount,
     },
-    { id: 'metro', emoji: '🚇', title: 'Missão do metrô', sub: `${metroDone}/3 hoje · funciona offline`, onClick: () => onNavigate('metro') },
     {
       id: 'capsule',
       emoji: '📼',
@@ -130,6 +137,15 @@ export function Home(props: Props) {
     },
     { id: 'progress', emoji: '📈', title: 'Progresso', sub: `Gráfico, medalhas e ${seenWords} palavras`, onClick: () => onNavigate('progress') },
   ];
+
+  const toolsRef = useRef<HTMLDivElement>(null);
+  const next = steps.find((s) => !s.done);
+  const available = new Set(tiles.filter((t) => (t.id === 'memory' ? memoryEnabled() : (module.features as readonly string[]).includes(t.id) && (!t.beta || experimentEnabled(t.beta)))).map((t) => t.id));
+  const groups = homeGroups(available).map((g) => {
+    const list = g.tiles.flatMap((id) => tiles.filter((t) => t.id === id));
+    return { ...g, list, badge: list.reduce((n, t) => n + (t.badge ?? 0), 0) };
+  });
+  const open = groups.find((g) => g.id === group);
 
   return (
     <section className="screen" aria-label="Início">
@@ -177,34 +193,27 @@ export function Home(props: Props) {
           </div>
           {hasWork && <PlanetOrb planet={nextPlanet} size={52} ring />}
         </div>
-        {hasWork ? (
+        {steps.length > 1 && <TodayPlan steps={steps} onStep={onStep} />}
+        {next || hasWork ? (
           <motion.button
             type="button"
             className="btn btn-primary btn-block"
-            onClick={onStart}
+            onClick={() => (next ? onStep(next) : onStart())}
             whileTap={{ scale: 0.96 }}
             animate={{ boxShadow: ['0 10px 40px -10px rgba(139,92,246,.7)', '0 10px 50px -6px rgba(34,211,238,.7)', '0 10px 40px -10px rgba(139,92,246,.7)'] }}
             transition={{ duration: 3, repeat: Infinity }}
           >
-            🚀 {seenAny ? 'Decolar' : 'Primeira decolagem'}
+            {next && next.slot !== 'review' ? `${next.emoji} ${next.title}` : `🚀 ${!seenAny ? 'Primeira decolagem' : next ? 'Decolar' : 'Mais uma viagem'}`}
           </motion.button>
         ) : (
           <>
             <p className="muted" style={{ margin: 0 }}>
-              Revisões em dia. Você pode descobrir mais ou praticar de outro jeito.
+              {steps.length > 1 ? 'Plano de hoje feito. ' : 'Revisões em dia. '}Se quiser continuar:
             </p>
             {unseenLeft > 0 && (
               <motion.button type="button" className="btn btn-primary btn-block" onClick={onMoreWords} whileTap={{ scale: 0.96 }}>
                 ✨ Descobrir mais palavras (+{Math.min(BONUS_STEP, unseenLeft)})
               </motion.button>
-            )}
-            {(['situations', 'scenes', 'stories', 'ear'] as const).some((feature) => module.features.includes(feature)) && (
-              <div className="suggest-row" role="group" aria-label="Outras formas de praticar">
-                {module.features.includes('situations') && <button type="button" className="suggest" onClick={() => onNavigate('situations')}>💬 Situação</button>}
-                {module.features.includes('scenes') && <button type="button" className="suggest" onClick={() => onNavigate('scenes')}>🎬 Cena</button>}
-                {module.features.includes('stories') && <button type="button" className="suggest" onClick={() => onNavigate('stories')}>📖 História</button>}
-                {module.features.includes('ear') && <button type="button" className="suggest" onClick={() => onNavigate('ear')}>🎧 Ditado</button>}
-              </div>
             )}
             {seenAny && (
               <button type="button" className="btn btn-ghost btn-block" onClick={onExtra}>
@@ -213,9 +222,39 @@ export function Home(props: Props) {
             )}
           </>
         )}
+        {(module.features as readonly string[]).includes('metro') && (
+          <button type="button" className="link-btn" onClick={() => onNavigate('metro')}>🚇 Vai ficar sem internet? Conferir</button>
+        )}
       </motion.div>
 
-      <motion.div className="miller glass" {...enter(2)}>
+      <motion.div className="tiles" {...enter(2)}>
+        {groups.map((g) => (
+          <motion.button key={g.id} type="button" className={`tile group-tile glass${open === g ? ' open' : ''}`} aria-expanded={open === g} aria-controls="ferramentas"
+            onClick={() => {
+              onGroup(open === g ? null : g.id);
+              // Mostra as ferramentas que acabaram de abrir (no celular elas ficam abaixo da dobra).
+              if (open !== g) setTimeout(() => toolsRef.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60);
+            }} whileTap={{ scale: 0.96 }}>
+            <span className="tile-emoji" aria-hidden="true">{g.emoji}</span>
+            <strong>{groupTitle(g.id)}</strong>
+            <span className="muted">{g.list.slice(0, 3).map((t) => t.title).join(', ')}{g.list.length > 3 ? '…' : ''}</span>
+            {g.badge ? <span className="badge-count">{g.badge}</span> : null}
+          </motion.button>
+        ))}
+      </motion.div>
+
+      <div id="ferramentas" ref={toolsRef} className="group-tools" hidden={!open}>
+        {open && <p className="eyebrow">{groupTitle(open.id)}</p>}
+        {open?.list.map((t) => (
+          <button key={t.id} type="button" className="situation glass" onClick={t.onClick} disabled={t.id === 'mistakes' && !mistakesCount}>
+            <span className="avatar" aria-hidden="true">{t.emoji}</span>
+            <span className="texts"><strong>{t.title}</strong><span>{t.sub}</span></span>
+            {t.badge ? <span className="badge-count inline">{t.badge}</span> : null}
+          </button>
+        ))}
+      </div>
+
+      <motion.div className="miller glass" {...enter(3)}>
         <div className="row" style={{ alignItems: 'center', gap: 14 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p className="eyebrow">{theme.title}</p>
@@ -255,19 +294,6 @@ export function Home(props: Props) {
           )}
         </motion.div>
       )}
-
-      <motion.div className="tiles" {...enter(4)}>
-        {tiles.filter((t) => (t.id === 'memory' ? memoryEnabled() : (module.features as readonly string[]).includes(t.id) && (!t.beta || experimentEnabled(t.beta)))).map((t) => (
-          <motion.button key={t.id} type="button" className="tile glass" onClick={t.onClick} whileTap={{ scale: 0.96 }} disabled={t.id === 'mistakes' && !mistakesCount}>
-            <span className="tile-emoji" aria-hidden="true">
-              {t.emoji}
-            </span>
-            <strong>{t.title}</strong>
-            <span className="muted">{t.sub}</span>
-            {t.badge ? <span className="badge-count">{t.badge}</span> : null}
-          </motion.button>
-        ))}
-      </motion.div>
 
       <p className="version">
         {module.name} · Alexandria v{__APP_VERSION__}

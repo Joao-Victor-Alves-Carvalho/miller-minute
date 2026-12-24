@@ -203,6 +203,9 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
       <div className="settings-card glass">
         <p className="eyebrow">Palavras novas por dia</p>
         <Choice value={s.newPerDay} options={[10, 15, 20, 30]} suffix="" onChange={(v) => set({ newPerDay: v })} />
+        <p className="muted small" style={{ margin: 0 }}>
+          De 10 a 15 costuma render mais: sobra tempo para ouvir e falar.
+        </p>
       </div>
 
       <div className="settings-card glass">

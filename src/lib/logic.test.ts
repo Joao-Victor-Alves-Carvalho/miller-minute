@@ -589,33 +589,6 @@ describe('notificações', () => {
   });
 });
 
-describe('missão do metrô', () => {
-  it('monta 3 etapas offline e marca o que já foi feito hoje', async () => {
-    const { buildMetroPlan, pickNext } = await import('./metro');
-    const { markActivity, doneToday, completeStory } = await import('./progress');
-    const { stories } = await import('../data/stories');
-    const { situations } = await import('../data/situations');
-    const { scenes } = await import('../data/scenes');
-    let p = emptyProgress();
-    const content = { stories, chats: [...situations, ...scenes], audioOk: true };
-    const plan = buildMetroPlan(p, NOW, content);
-    expect(plan.map((s) => s.activity)).toEqual(expect.arrayContaining(['session', 'story']));
-    expect(plan).toHaveLength(3);
-    expect(plan.every((s) => !s.done)).toBe(true);
-    p = markActivity(p, NOW, 'session');
-    p = markActivity(p, NOW, 'session');
-    expect(doneToday(p, NOW)).toEqual(['session']);
-    expect(doneToday(p, NOW + DAY)).toEqual([]);
-    p = completeStory(p, 'manha-tom', 3, NOW);
-    expect(buildMetroPlan(p, NOW, content).filter((s) => s.done).map((s) => s.activity)).toEqual(['session', 'story']);
-    // A próxima história sugerida é uma ainda não lida (quando liberada).
-    expect(pickNext(stories, { 'manha-tom': { done: 1, best: 3 } }, 40)?.id).toBe('cafe-ana');
-    expect(pickNext(stories, { 'manha-tom': { done: 1, best: 3 } }, 0)?.id).toBe('manha-tom');
-    // Sem áudio, a 3ª etapa é uma conversa (nunca ditado).
-    expect(buildMetroPlan(p, NOW, { ...content, audioOk: false }).at(-1)?.activity).toBe('chat');
-  });
-});
-
 describe('cápsula do tempo', () => {
   it('conta os meses a partir da primeira mensagem e libera a próxima depois de 30 dias', async () => {
     const { capsuleStatus, beforeAndNow, promptForMonth, MONTH_MS } = await import('./capsule');

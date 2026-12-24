@@ -6,10 +6,12 @@ import type { Progress } from '../lib/progress';
 import { dayKey } from '../lib/srs';
 import { inTarget } from '../lib/subject';
 
-export function WritingChallenge({ progress, items, updateProgress, onBack }: {
+export function WritingChallenge({ progress, items, updateProgress, embedded, onBack }: {
   progress: Progress;
   items: readonly Item[];
   updateProgress: (update: (progress: Progress) => Progress) => void;
+  /** Dentro da tela Escrever: sem o cabeçalho próprio. */
+  embedded?: boolean;
   onBack: () => void;
 }) {
   const [now, setNow] = useState(Date.now);
@@ -32,11 +34,11 @@ export function WritingChallenge({ progress, items, updateProgress, onBack }: {
 
   return (
     <>
-      <div className="topbar">
+      {!embedded && <div className="topbar">
         <button className="icon-btn" type="button" aria-label="Voltar" onClick={onBack}><IconArrowLeft /></button>
         <h1 className="page-title">✍️ Desafio do dia</h1>
         <span className="beta-tag">beta</span>
-      </div>
+      </div>}
       <WritingPage key={day} entry={entry}
         onChange={(changes) => updateProgress((p) => saveWriting(p, day, entry, changes))}
       />
