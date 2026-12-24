@@ -1,6 +1,7 @@
 import type { Item } from '../data/types';
 import { modeFor, type Mode } from './modes';
 import { isDue, type CardState } from './srs';
+import { allowedMode } from './subject';
 
 /** Pares relâmpago: quantos itens no máximo por rodada (cabe na tela do celular). */
 export const MATCH_SIZE = 5;
@@ -121,12 +122,12 @@ export function buildSession(
     out.push({ itemId: matchItems[0]?.id ?? '', kind: 'match', graded: false, mode: 'en-pt-choice', group: matchItems.map((i) => i.id) });
   }
 
-  // Rodada de fixação: os itens novos aparecem mais uma vez, já na direção inversa.
-  const practice = shuffle(fresh.slice(0, opts.maxNew), rng).map<Step>((item) => ({
+  // Rodada de fixação: os itens novos aparecem mais uma vez, na direção inversa; um escolhe, outro digita.
+  const practice = shuffle(fresh.slice(0, opts.maxNew), rng).map<Step>((item, i) => ({
     itemId: item.id,
     kind: 'quiz',
     graded: false,
-    mode: 'pt-en-choice',
+    mode: i % 2 === 0 ? 'pt-en-choice' : allowedMode('pt-en-type', 2),
   }));
   return [...out, ...practice];
 }
