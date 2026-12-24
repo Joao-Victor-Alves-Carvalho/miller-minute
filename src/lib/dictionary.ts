@@ -132,6 +132,23 @@ export function searchDictionary(dict: Dictionary, keys: readonly string[], quer
   return out;
 }
 
+/** Do português para o idioma (1 ou 2 palavras): entradas que têm essa tradução, as mais confiáveis antes. */
+export function reverseLookup(dict: Dictionary, query: string, limit = 3): { en: string; pt: string }[] {
+  const key = (text: string) => text.replace(/\s*\([^)]*\)\s*$/u, '').normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '').trim();
+  const wanted = key(query);
+  if (!wanted || wanted.split(/\s+/).length > 2) return [];
+  const out: { en: string; pt: string; rank: number }[] = [];
+  for (const [word, entry] of dict) {
+    const at = (items: readonly string[]) => items.findIndex((text) => key(text) === wanted);
+    const places = [at(entry.short), at(entry.muse), at(entry.rev)];
+    const hits = places.filter((i) => i >= 0);
+    // Tradução principal em alguma fonte, ou presente em duas: evita sugerir sentidos raros.
+    if (hits.length > 1 || hits[0] === 0) out.push({ en: word, pt: query.trim(), rank: Math.min(...hits) - 2 * hits.length });
+  }
+  return out.sort((a, b) => a.rank - b.rank || a.en.length - b.en.length).slice(0, limit).map(({ en, pt }) => ({ en, pt }));
+}
+
 /** Chaves em ordem (mesma ordem de código de caractere do gerador) para a busca por começo. */
 export function sortedKeys(dict: Dictionary): string[] {
   return [...dict.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));

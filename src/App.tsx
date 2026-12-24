@@ -1,6 +1,8 @@
 import { Lyrics } from './screens/Lyrics';
 import { Dictionary } from './screens/Dictionary';
 import { Placement } from './screens/Placement';
+import { TestFlight } from './screens/TestFlight';
+import { phraseKey } from './lib/phraseText';
 import { SelfExplain } from './screens/SelfExplain';
 import { EXPLAIN_CONCEPTS } from './data/selfExplain';
 import { saveExplanation } from './lib/selfExplain';
@@ -116,6 +118,7 @@ type Screen =
   | { name: 'lyrics' }
   | { name: 'dictionary' }
   | { name: 'placement' }
+  | { name: 'test-flight' }
   | { name: 'explain' }
   | { name: 'mission'; packId?: string }
   | { name: 'phrase-needs'; capture?: boolean }
@@ -132,10 +135,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'mission' | 'explain' | 'placement' | 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'test-flight' | 'mission' | 'explain' | 'placement' | 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['mission', 'explain', 'placement', 'lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['test-flight', 'mission', 'explain', 'placement', 'lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -519,6 +522,31 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                   openSession(quizSteps(shuffle(known, Math.random).slice(0, 12)), 'extra');
                   return true;
                 }}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'test-flight' && module.features.includes('test-flight') && experimentEnabled('test-flight') && (
+              <TestFlight
+                state={progress.testFlights}
+                sources={phraseSources(allPacks, situations, stories)}
+                dictionaryLang={module.features.includes('dictionary') && experimentEnabled('dictionary') ? langOf(module.speechLang ?? '') : null}
+                cardTitle={module.mineTitle}
+                micPaused={pausedMinutes(progress, 'mic', Date.now()) > 0}
+                audioOn={pausedMinutes(progress, 'audio', Date.now()) === 0}
+                caller={caller}
+                onChange={(fn) => updateProgress((p) => ({ ...p, testFlights: fn(p.testFlights) }))}
+                onCard={(en, pt) => {
+                  if (plan.pool.some((item) => phraseKey(item.en) === phraseKey(en))) return false;
+                  updateProgress((p) => addCustomItems(p, [{ en, pt, origin: 'Voo de teste', deviceVoice: true }], Date.now()));
+                  return true;
+                }}
+                onQueue={module.features.includes('phrase-needs') && experimentEnabled('phrase-needs')
+                  ? (text) => {
+                      const at = Date.now();
+                      const id = crypto.randomUUID();
+                      updateProgress((p) => ({ ...p, notes: appendNote(p.notes, id, text, at, 'phrase') }));
+                    }
+                  : undefined}
                 onBack={goHome}
               />
             )}

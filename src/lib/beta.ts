@@ -59,7 +59,16 @@ export const MISSION_BETA_AVAILABLE = true;
 
 export const ROUTE_BETA_AVAILABLE = true;
 
+export const TEST_FLIGHT_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'test-flight',
+    available: TEST_FLIGHT_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-voo-de-teste',
+    label: 'Voo de teste',
+    description: 'Fale até 2 minutos sem preparo, marque onde travou, repare cada trava e voe de novo no mesmo tema.',
+  },
   {
     id: 'route',
     available: ROUTE_BETA_AVAILABLE,

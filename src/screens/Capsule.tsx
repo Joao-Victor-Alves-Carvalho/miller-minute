@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import { IconArrowLeft, IconMic } from '../components/Icons';
 import { BASE_PROMPT, beforeAndNow, capsuleStatus, formatDuration, MAX_RECORDING_MS, promptForMonth } from '../lib/capsule';
 import { deleteRecording, loadRecording, saveRecording } from '../lib/capsuleStore';
+import { StoredAudio } from '../components/StoredAudio';
 import { saveFile } from '../lib/files';
 import type { CapsuleEntry, Progress } from '../lib/progress';
 import { canRecord, extensionFor, startRecording, type RecordKind, type Recording } from '../lib/recorder';
@@ -19,33 +20,6 @@ interface Draft {
   mime: string;
   durationMs: number;
   url: string;
-}
-
-/** Player que carrega o áudio guardado no aparelho só quando aparece. */
-function StoredAudio({ id, label }: { id: string; label: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [missing, setMissing] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    let objectUrl: string | null = null;
-    void loadRecording(id)
-      .then((blob) => {
-        if (!alive) return;
-        if (!blob) {
-          setMissing(true);
-          return;
-        }
-        objectUrl = URL.createObjectURL(blob);
-        setUrl(objectUrl);
-      })
-      .catch(() => alive && setMissing(true));
-    return () => {
-      alive = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [id]);
-  if (missing) return <p className="muted small">Áudio não encontrado neste aparelho.</p>;
-  return url ? <audio controls src={url} aria-label={label} preload="metadata" className="capsule-audio" /> : <p className="muted small">Carregando…</p>;
 }
 
 export function Capsule({ progress, setProgress, onBack }: Props) {
@@ -241,11 +215,11 @@ export function Capsule({ progress, setProgress, onBack }: Props) {
           <p className="small" style={{ margin: 0 }}>
             <strong>Mês {pair[0].month}</strong> · {new Date(pair[0].at).toLocaleDateString('pt-BR')}
           </p>
-          <StoredAudio id={pair[0].id} label={`Mensagem do mês ${pair[0].month}`} />
+          <StoredAudio load={loadRecording} id={pair[0].id} label={`Mensagem do mês ${pair[0].month}`} />
           <p className="small" style={{ margin: 0 }}>
             <strong>Mês {pair[1].month}</strong> · {new Date(pair[1].at).toLocaleDateString('pt-BR')}
           </p>
-          <StoredAudio id={pair[1].id} label={`Mensagem do mês ${pair[1].month}`} />
+          <StoredAudio load={loadRecording} id={pair[1].id} label={`Mensagem do mês ${pair[1].month}`} />
           <p className="muted small" style={{ margin: 0 }}>
             Em breve: a IA vai comparar palavras por minuto, pausas, vocabulário e erros entre as mensagens.
           </p>
@@ -264,7 +238,7 @@ export function Capsule({ progress, setProgress, onBack }: Props) {
                     {new Date(c.at).toLocaleDateString('pt-BR')} · {formatDuration(c.durationMs)}
                   </span>
                 </div>
-                <StoredAudio id={c.id} label={`Mensagem do mês ${c.month}`} />
+                <StoredAudio load={loadRecording} id={c.id} label={`Mensagem do mês ${c.month}`} />
                 <div className="row">
                   <button type="button" className="link-btn" onClick={() => void exportAudio(c)}>
                     Exportar

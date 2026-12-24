@@ -20,6 +20,7 @@ import { experimentEnabled, memoryEnabled, type ExperimentId } from '../lib/beta
 import { pausedMinutes, todayMs, BONUS_STEP, doneToday, type PauseKind, type Progress } from '../lib/progress';
 import { missionPacks, pendingMissions } from '../lib/mission';
 import { minePack } from '../data/packs';
+import { openFlight } from '../lib/testFlight';
 
 interface Props {
   progress: Progress;
@@ -77,6 +78,7 @@ export function Home(props: Props) {
   const planetsVisited = Object.keys(progress.voyage.landed).length;
 
   const noteCount = newNotes(progress.notes).length;
+  const flightOpen = !!openFlight(progress.testFlights);
   const missionBadge = pendingMissions(missionPacks([...module.packs, minePack(progress.custom, module.mineTitle)], module.mission), progress.cards, progress.missions);
   const phraseCount = newNotes(progress.notes, 'phrase').length;
   const tiles: { id: string; emoji: string; title: string; sub: string; onClick: () => void; badge?: number; beta?: ExperimentId }[] = [
@@ -84,6 +86,7 @@ export function Home(props: Props) {
       ? [{ id: 'cases', emoji: module.emoji, title: module.caseArchive.title, sub: `${module.caseArchive.scenarios.length} casos para decidir`, onClick: () => onNavigate('cases') }]
       : []),
     ...(noteCount > 0 ? [{ id: 'note-process', beta: 'note-process' as const, emoji: '📥', title: 'Caixa de entrada', sub: 'Transforme ideias em cartões · beta', badge: noteCount, onClick: () => onNavigate('note-process') }] : []),
+    { id: 'test-flight', beta: 'test-flight', emoji: '🛫', title: 'Voo de teste', sub: flightOpen ? 'Continuar de onde parou · beta' : 'Fale, repare e fale de novo · beta', onClick: () => onNavigate('test-flight') },
     { id: 'mission', beta: 'mission', emoji: '🏁', title: 'Missão final', sub: missionBadge > 0 ? 'Use o que aprendeu num planeta · beta' : 'Libera com 80% do planeta · beta', badge: missionBadge, onClick: () => onNavigate('mission') },
     { id: 'explain', beta: 'explain', emoji: '🗣️', title: 'Explique com suas palavras', sub: 'Escreva sem consultar e compare · beta', onClick: () => onNavigate('explain') },
     { id: 'placement', beta: 'placement', emoji: '🎯', title: 'Já sei isso?', sub: 'Pule o que você já sabe · beta', onClick: () => onNavigate('placement') },

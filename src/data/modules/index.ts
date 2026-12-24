@@ -46,6 +46,8 @@ export type Feature =
   | 'mission'
   /** Pode entrar na rota de 4 semanas da central. */
   | 'route'
+  /** Voo de teste: falar sem preparo, reparar as travas e falar de novo. */
+  | 'test-flight'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -122,7 +124,7 @@ export const modules: LearningModule[] = [
     situations,
     scenes,
     stories,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', 'placement', 'mission', 'route', ...LANGUAGE_FEATURES],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', 'placement', 'mission', 'route', 'test-flight', ...LANGUAGE_FEATURES],
     mission: 'language',
     mineTitle: 'Minhas frases',
   },
