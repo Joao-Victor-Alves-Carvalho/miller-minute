@@ -14,8 +14,9 @@ import { allowedMode } from './subject';
  * - spot-error: acha a palavra trocada na frase de exemplo (uma parecida no lugar da certa).
  * - translate: escreve em inglês a frase de exemplo inteira, a partir da tradução.
  *
- * Escada de dificuldade (pela caixa): reconhecer (0–1) → lembrar e usar em contexto (2–3)
- * → produzir sozinho (4+). Formatos misturados em todas as fases (prática intercalada).
+ * Escada de dificuldade (pela caixa): reconhecer (0: nova ou errada) → meio a meio (1, primeira
+ * revisão) → lembrar falando ou digitando (2–3) → produzir a frase (4+). Produzir é o padrão:
+ * múltipla escolha a partir da caixa 2 é exceção. Formatos misturados em todas as fases.
  */
 export type Mode =
   | 'en-pt-choice'
@@ -95,21 +96,24 @@ export function fits(mode: Mode, item: Item): boolean {
   return true;
 }
 
-const LADDER: Record<'recognize' | 'recall' | 'produce', readonly Mode[]> = {
+const LADDER: Record<'recognize' | 'first' | 'recall' | 'produce', readonly Mode[]> = {
   // Palavra nova: reconhecer (ver e ouvir).
   recognize: ['en-pt-choice', 'en-pt-choice', 'listen-choice'],
-  // Já conhece: lembrar e usar em contexto.
-  recall: ['pt-en-choice', 'cloze-choice', 'pt-en-type', 'listen-choice', 'speak', 'build', 'spot-error'],
-  // Firme: produzir sozinho (escrever, falar, ditado, frase inteira).
-  produce: ['pt-en-type', 'cloze-choice', 'speak', 'listen-type', 'translate', 'build'],
+  // Primeira revisão (ou errou há pouco): metade com apoio, metade puxando da memória.
+  first: ['pt-en-type', 'listen-choice', 'speak', 'pt-en-choice'],
+  // Já conhece: puxar da memória, falando ou digitando.
+  recall: ['speak', 'pt-en-type', 'build', 'speak', 'cloze-choice', 'pt-en-type', 'listen-type'],
+  // Firme: produzir sozinho (falar, escrever, ditado, frase inteira).
+  produce: ['speak', 'translate', 'pt-en-type', 'listen-type', 'speak', 'build', 'spot-error'],
 };
 
 /** Tipo de pergunta base por caixa, alternando pelo "slot" da sessão (intercalação). */
 export function modeFor(box: number, slot: number, item: Item): Mode {
-  const stage = box <= 1 ? 'recognize' : box <= 3 ? 'recall' : 'produce';
+  const stage = box <= 0 ? 'recognize' : box === 1 ? 'first' : box <= 3 ? 'recall' : 'produce';
   const list = LADDER[stage];
   const mode = list[slot % list.length] ?? 'pt-en-choice';
-  if (!fits(mode, item)) return allowedMode(box <= 3 ? 'pt-en-choice' : 'pt-en-type', box);
+  // O formato não cabe no item (sem frase de exemplo): alterna falar e digitar.
+  if (!fits(mode, item)) return allowedMode(slot % 2 === 0 ? 'speak' : 'pt-en-type', box);
   return allowedMode(mode, box);
 }
 
@@ -123,8 +127,9 @@ export function needs(mode: Mode): 'audio' | 'mic' | null {
 export function resolveMode(mode: Mode, item: Item, caps: Caps): Mode {
   if (mode === 'listen-choice' && !caps.audio) return 'en-pt-choice';
   if (mode === 'listen-type' && !caps.audio) return 'pt-en-type';
-  if (mode === 'speak' && !caps.mic) return 'pt-en-choice';
-  if (!fits(mode, item)) return allowedMode(mode === 'translate' ? 'pt-en-type' : 'pt-en-choice', 2);
+  // Sem microfone (metrô, pausa) continua sendo produção: digitar no lugar de falar.
+  if (mode === 'speak' && !caps.mic) return allowedMode('pt-en-type', 2);
+  if (!fits(mode, item)) return allowedMode('pt-en-type', 2);
   return allowedMode(mode, 2);
 }
 

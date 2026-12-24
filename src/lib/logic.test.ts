@@ -112,12 +112,11 @@ describe('Leitner', () => {
     const item = pack1.items.find((i) => i.en === 'remember')!;
     expect(modeFor(0, 0, item)).toBe('en-pt-choice');
     expect(modeFor(0, 2, item)).toBe('listen-choice');
-    expect(modeFor(2, 0, item)).toBe('pt-en-choice');
-    expect(modeFor(2, 1, item)).toBe('cloze-choice');
-    expect(modeFor(2, 2, item)).toBe('pt-en-type');
-    expect(modeFor(3, 2, item)).toBe('pt-en-type');
-    expect(modeFor(2, 4, item)).toBe('speak');
-    expect(modeFor(4, 0, item)).toBe('pt-en-type');
+    expect(modeFor(2, 0, item)).toBe('speak');
+    expect(modeFor(2, 1, item)).toBe('pt-en-type');
+    expect(modeFor(3, 2, item)).toBe('build');
+    expect(modeFor(2, 4, item)).toBe('cloze-choice');
+    expect(modeFor(4, 1, item)).toBe('translate');
   });
 });
 
@@ -303,8 +302,7 @@ describe('tipos de pergunta', () => {
     expect(clozeParts(hello)).toBeNull(); // frase pronta não vira lacuna
     const won = pack1.items.find((i) => i.en === 'win')!; // exemplo usa "won", não serve
     expect(clozeParts(won)).toBeNull();
-    expect(modeFor(2, 1, won)).toBe('pt-en-choice');
-    expect(modeFor(4, 1, won)).toBe('pt-en-type');
+    expect(modeFor(2, 4, won)).toBe('speak');
   });
 
   it('boa parte do pacote tem lacuna possível', () => {
@@ -314,7 +312,7 @@ describe('tipos de pergunta', () => {
 
   it('esconde áudio e microfone quando pausados', () => {
     expect(resolveMode('listen-choice', remember, { audio: false, mic: true })).toBe('en-pt-choice');
-    expect(resolveMode('speak', remember, { audio: true, mic: false })).toBe('pt-en-choice');
+    expect(resolveMode('speak', remember, { audio: true, mic: false })).toBe('pt-en-type');
     expect(resolveMode('speak', remember, { audio: true, mic: true })).toBe('speak');
     expect(answerField('listen-choice')).toBe('pt');
     expect(answerField('cloze-choice')).toBe('en');

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pack1 } from '../data/pack1';
 import { pack2 } from '../data/pack2';
 import { buildPuzzle, checkBuild, checkTranslation, expandContractions, spotPuzzle } from './exercises';
-import { buildSource, canSpotError, fits, modeFor, needs, resolveMode, translateSource } from './modes';
+import { buildSource, canSpotError, fits, isChoice, modeFor, needs, resolveMode, translateSource } from './modes';
 import { addConfusion, emptyProgress, MAX_CONFUSIONS, normalizeProgress } from './progress';
 import { buildSession, MATCH_SIZE } from './session';
 
@@ -22,9 +22,9 @@ describe('escada de formatos', () => {
   it('reconhecer → lembrar em contexto → produzir', () => {
     for (const box of [2, 3]) {
       const recall = new Set(Array.from({ length: 7 }, (_, s) => modeFor(box, s, remember)));
-      expect(recall).toEqual(new Set(['pt-en-choice', 'cloze-choice', 'pt-en-type', 'listen-choice', 'speak', 'build', 'spot-error']));
+      expect(recall).toEqual(new Set(['speak', 'pt-en-type', 'build', 'cloze-choice', 'listen-type']));
     }
-    const produce = new Set(Array.from({ length: 6 }, (_, s) => modeFor(5, s, remember)));
+    const produce = new Set(Array.from({ length: 7 }, (_, s) => modeFor(5, s, remember)));
     expect(produce).toContain('listen-type');
     expect(produce).toContain('translate');
     expect(produce).not.toContain('en-pt-choice');
@@ -35,9 +35,18 @@ describe('escada de formatos', () => {
   it('formato que não cabe no item volta para o básico', () => {
     const noEx = { ...remember, id: 'x:1', ex: undefined, exPt: undefined };
     expect(fits('build', noEx)).toBe(false);
-    expect(modeFor(2, 5, noEx)).toBe('pt-en-choice');
-    expect(modeFor(5, 4, noEx)).toBe('pt-en-type');
+    expect(modeFor(2, 2, noEx)).toBe('speak');
+    expect(modeFor(5, 1, noEx)).toBe('pt-en-type');
     expect(resolveMode('translate', noEx, { audio: true, mic: true })).toBe('pt-en-type');
+  });
+
+  it('do segundo acerto em diante, produzir é o padrão (com ou sem microfone)', () => {
+    const choice = (caps: { audio: boolean; mic: boolean }) => {
+      const modes = pool.flatMap((item) => [2, 3, 4, 5, 6].flatMap((box) => Array.from({ length: 7 }, (_, s) => resolveMode(modeFor(box, s, item), item, caps))));
+      return modes.filter(isChoice).length / modes.length;
+    };
+    expect(choice({ audio: true, mic: true })).toBeLessThan(0.15);
+    expect(choice({ audio: false, mic: false })).toBeLessThan(0.15);
   });
 
   it('ditado da palavra precisa de áudio', () => {

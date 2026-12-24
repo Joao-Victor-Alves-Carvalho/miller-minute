@@ -412,6 +412,14 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   5 últimos temas, com aviso antes de apagar. O progresso (`testFlights`, opcional) guarda só textos e referências.
 - IA: corrige o texto escrito ou transcrito pelo João, só quando ele pede. O áudio nunca é enviado.
 
+## Revisões com mais produção (v2.42)
+
+- Revisão geral de dezembro: cerca de 80% das perguntas eram de múltipla escolha, e a meta do João é conversar.
+- Agora: palavra nova ou errada reconhece; na primeira revisão, metade das perguntas já pede para falar ou digitar;
+  a partir do segundo acerto, produzir é o padrão. Sem microfone, digitar entra no lugar de falar.
+- Na simulação de 60 dias (88% de acerto), as perguntas com produção passaram de ~20% para ~50%, contando montar a frase.
+- Disciplinas de conceitos continuam só com os formatos permitidos no registro (`modes`).
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

@@ -37,7 +37,7 @@ import {
 import { MAX_RETRIES_PER_ITEM, scheduleRetry, type Step } from '../lib/session';
 import { playCorrect, playLaunch, playTask, playWrong } from '../lib/sfx';
 import { canSpeak, canSpeakOnDevice, speakItem, vibrate } from '../lib/speech';
-import { inTarget, labelFor } from '../lib/subject';
+import { allowedMode, inTarget, labelFor } from '../lib/subject';
 import { memoryEnabled } from '../lib/beta';
 import { GENDER_ROOM, genderLang, genderOf, needsAnchor } from '../lib/memory';
 import { setAnchor } from '../lib/progress';
@@ -141,11 +141,11 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
     const resolved = resolveMode(step.mode, item, itemCaps(item, capabilities(progress, Date.now(), support())));
     if (resolved === 'build') {
       const puzzle = buildPuzzle(item, pool, Math.random);
-      return puzzle ? { mode: resolved, build: puzzle, spot: null } : { mode: 'pt-en-choice' as Mode, build: null, spot: null };
+      return puzzle ? { mode: resolved, build: puzzle, spot: null } : { mode: allowedMode('pt-en-type', 2), build: null, spot: null };
     }
     if (resolved === 'spot-error') {
       const puzzle = spotPuzzle(item, pool, Math.random);
-      return puzzle ? { mode: resolved, build: null, spot: puzzle } : { mode: 'pt-en-choice' as Mode, build: null, spot: null };
+      return puzzle ? { mode: resolved, build: null, spot: puzzle } : { mode: allowedMode('pt-en-type', 2), build: null, spot: null };
     }
     return { mode: resolved, build: null, spot: null };
   }, [index, step, item, progress.pauses]);
