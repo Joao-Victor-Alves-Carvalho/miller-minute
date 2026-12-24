@@ -37,6 +37,8 @@ export type Feature =
   | 'lyrics'
   /** Dicionário offline do idioma (public/dict/). */
   | 'dictionary'
+  /** Nivelamento: testa itens sem cartão e pula o que já sabe. */
+  | 'placement'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -79,7 +81,7 @@ export interface LearningModule extends Subject {
   mineTitle: string;
 }
 
-const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed'];
+const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed', 'placement'];
 const LANGUAGE_FEATURES: readonly Feature[] = ['phrase-needs', 'notebook-import', 'daily-writing', 'conversation-script', 'translation-script', 'lyrics', 'dictionary'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
@@ -110,7 +112,7 @@ export const modules: LearningModule[] = [
     situations,
     scenes,
     stories,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', ...LANGUAGE_FEATURES],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', 'placement', ...LANGUAGE_FEATURES],
     mineTitle: 'Minhas frases',
   },
   {

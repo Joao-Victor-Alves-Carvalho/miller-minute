@@ -1,5 +1,7 @@
 import { Lyrics } from './screens/Lyrics';
 import { Dictionary } from './screens/Dictionary';
+import { Placement } from './screens/Placement';
+import { markKnown, markTried, placementMode, resetTried } from './lib/placement';
 import { lyricsToCards } from './lib/lyrics';
 import { langOf, matchSongWords, prioritizeSongItems, songItemIds, songWordCard } from './lib/songWords';
 import { TranslationScripts } from './screens/TranslationScripts';
@@ -108,6 +110,7 @@ type Screen =
   | { name: 'translation-script' }
   | { name: 'lyrics' }
   | { name: 'dictionary' }
+  | { name: 'placement' }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -122,10 +125,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'placement' | 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['placement', 'lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -509,6 +512,21 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                   openSession(quizSteps(shuffle(known, Math.random).slice(0, 12)), 'extra');
                   return true;
                 }}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'placement' && module.features.includes('placement') && experimentEnabled('placement') && (
+              <Placement
+                packs={plan.unlocked.filter((p) => p.kind !== 'mine')}
+                pool={plan.pool}
+                cards={progress.cards}
+                placement={progress.placement}
+                mode={placementMode(module.modes)}
+                sounds={progress.settings.sounds}
+                audioOn={!!module.speechLang && pausedMinutes(progress, 'audio', Date.now()) === 0}
+                onKnown={(item) => updateProgress((p) => markKnown(p, item.id, Date.now()))}
+                onTried={(item) => updateProgress((p) => markTried(p, item.id))}
+                onReset={(pack) => updateProgress((p) => resetTried(p, pack))}
                 onBack={goHome}
               />
             )}

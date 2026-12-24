@@ -346,6 +346,19 @@ Cada idioma ganhou três pacotes com vocabulário de viagem e conversa, além de
 e três histórias básicas. O registro do módulo escolhe o conteúdo das telas, das sugestões e
 das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
 
+## Nivelamento "Já sei isso?" (beta, v2.37)
+
+- Objetivo: não gastar tempo com o que o João já sabe. Método: prática de recuperação.
+- Por pacote liberado, testa só itens sem cartão, em blocos de até 20; dá para parar e continuar depois.
+- Formato: digitar do português para o idioma; nos módulos sem digitação em `modes`, o formato mais
+  exigente permitido (`placementMode`). "Não sei" sempre visível.
+- Acerto exato: cartão com nota "fácil" do FSRS na caixa 3 (não é dominado até ser confirmado numa
+  revisão). Erro, "Não sei" ou erro de digitação: nada muda, o item segue como novo, fora do caderno de erros.
+- Não usa o limite diário de novas; os cartões criados contam como vistos para liberar pacotes.
+- Primeiras revisões espalhadas: no máximo 15 vencendo por dia (`spreadDue`), até 14 dias depois.
+- Dados: `placement.tried` (opcional) guarda os testados que ficaram para aprender, para não voltarem
+  no teste; "Testar de novo" devolve os do pacote. Recurso `placement` (núcleo), interruptor `placement`.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".
