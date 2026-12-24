@@ -81,6 +81,7 @@ export function Home(props: Props) {
       ? [{ id: 'cases', emoji: module.emoji, title: module.caseArchive.title, sub: `${module.caseArchive.scenarios.length} casos para decidir`, onClick: () => onNavigate('cases') }]
       : []),
     ...(noteCount > 0 ? [{ id: 'note-process', beta: 'note-process' as const, emoji: '📥', title: 'Caixa de entrada', sub: 'Transforme ideias em cartões · beta', badge: noteCount, onClick: () => onNavigate('note-process') }] : []),
+    { id: 'placement', beta: 'placement', emoji: '🎯', title: 'Já sei isso?', sub: 'Pule o que você já sabe · beta', onClick: () => onNavigate('placement') },
     { id: 'dictionary', beta: 'dictionary', emoji: '📖', title: 'Dicionário', sub: 'Consulte palavras offline · beta', onClick: () => onNavigate('dictionary') },
     { id: 'lyrics', beta: 'lyrics', emoji: '🎵', title: 'Letras de música', sub: 'Traduza versos e crie cartões · beta', onClick: () => onNavigate('lyrics') },
     { id: 'translation-script', beta: 'translation-script', emoji: '📝', title: 'Completar roteiros', sub: 'Traduza diálogos nos dois sentidos · beta', onClick: () => onNavigate('translation-script') },

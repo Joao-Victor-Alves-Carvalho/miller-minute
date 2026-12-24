@@ -51,7 +51,16 @@ export const LYRICS_BETA_AVAILABLE = true;
 
 export const DICTIONARY_BETA_AVAILABLE = true;
 
+export const PLACEMENT_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'placement',
+    available: PLACEMENT_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-nivelamento',
+    label: 'Já sei isso? (nivelamento)',
+    description: 'Teste os itens novos de um pacote: o que você acertar de primeira vai direto para a revisão, sem gastar o limite do dia.',
+  },
   {
     id: 'dictionary',
     available: DICTIONARY_BETA_AVAILABLE,
