@@ -118,7 +118,7 @@ export type AiJob =
   | { id: string; kind: 'diary'; text: string; at: number; status: 'pending' | 'done' | 'error'; error?: string; result?: { corrected: string; natural: string; mistakes: AiMistake[]; tip_pt: string } }
   | { id: string; kind: 'phrase'; text: string; context?: string; at: number; status: 'pending' | 'done' | 'error'; error?: string; result?: { en: string; pt: string; explanation_pt: string; example: string } };
 
-export type Activity = 'session' | 'story' | 'ear' | 'chat' | 'call';
+export type Activity = 'session' | 'story' | 'ear' | 'chat' | 'call' | 'flight' | 'case' | 'explain';
 
 export interface CapsuleEntry {
   /** Id da gravação no IndexedDB. */

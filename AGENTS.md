@@ -38,6 +38,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/data/translationScripts.ts`, `src/lib/translationScripts.ts`, `src/screens/TranslationScripts.tsx` | Completar roteiros (beta), tradução bidirecional de diálogos e rascunhos dos idiomas |
 | `src/lib/lyrics.ts`, `songWords.ts`, `src/screens/Lyrics.tsx` | Letras de música (beta), separação de versos, traduções, cartões privados e palavras da música na fila |
 | `src/lib/dictionary.ts`, `dictionaryStore.ts`, `src/screens/Dictionary.tsx`, `public/dict/`, `scripts/dictionary.mjs` | Dicionário offline (beta, recurso `dictionary`): consulta e sugestões de tradução nos idiomas |
+| `src/lib/today.ts`, `src/components/TodayPlan.tsx`, `src/lib/homeGroups.ts` | Plano "Hoje" (revisar, ouvir ou ler, falar) e os 4 grupos da tela inicial; ferramenta nova entra num grupo ou dentro de uma tela (`HOSTS`) |
 | `src/lib/placement.ts`, `src/screens/Placement.tsx` | Nivelamento "Já sei isso?" (beta, recurso `placement`): testa itens sem cartão e pula o que já sabe |
 | `src/data/selfExplain.ts`, `src/lib/selfExplain.ts`, `src/screens/SelfExplain.tsx` | Explique com suas palavras (beta, recurso `explain`): explicar um conceito sem consultar e comparar com os pontos essenciais |
 | `src/lib/mission.ts`, `src/screens/Mission.tsx` | Missão final do planeta (beta, recurso `mission`, tipo em `mission` no registro): produção com o que o pacote ensinou |
@@ -142,8 +143,8 @@ módulo; não mude o teste para passar.
       só de alguns módulos vira um `Feature` novo e um cartão filtrado por `features` na tela inicial.
 - [ ] Mesmo visual e mesmas regras de jogo em todos os módulos: não esconda placar, combo ou
       telas só num módulo. Se a ideia for boa, ela vale para todos; se for específica, vira `Feature`.
-- [ ] Nada de botões grandes fora do padrão na tela inicial: o botão principal é o de decolar; o
-      resto são cartões.
+- [ ] Tela inicial enxuta: o botão principal abre a próxima etapa do plano "Hoje"; ferramenta nova entra
+      num dos 4 grupos de `src/lib/homeGroups.ts` (cobrado em teste), nunca como cartão solto.
 - [ ] Textos por disciplina em `src/lib/subject.ts` ou no tema; nada de "inglês" fixo no motor.
 - [ ] Texto falado novo entra em `voiceTexts()` para ganhar voz gravada.
 

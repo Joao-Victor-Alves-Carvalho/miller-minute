@@ -420,6 +420,17 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
 - Na simulação de 60 dias (88% de acerto), as perguntas com produção passaram de ~20% para ~50%, contando montar a frase.
 - Disciplinas de conceitos continuam só com os formatos permitidos no registro (`modes`).
 
+## Plano "Hoje" e tela inicial em grupos (v2.43)
+
+- Revisão geral: a tela inicial tinha 27 cartões, e o botão principal só levava às viagens de revisão.
+- **Plano "Hoje"** (`src/lib/today.ts`): revisar → ouvir ou ler → falar (nos conceitos, revisar → aplicar). As atividades
+  se alternam por dia; qualquer uma do mesmo tipo cumpre a etapa. O botão principal abre a próxima etapa.
+  É sugestão, sem cobrança, e recomeça limpo no dia seguinte. O Modo metrô mostra o mesmo plano e confere o offline.
+- **Quatro grupos** (`src/lib/homeGroups.ts`): Falar, Ouvir e ler, Frases e escrita, Explorar.
+- **Ferramentas reunidas**, sem apagar dados: Como se diz?, Colar do caderno e Caixa de entrada abrem em Minhas frases;
+  Preparar roteiro e Completar roteiros, em Situações reais; o Desafio do dia virou aba de Escrever.
+- **Combinado:** nenhum recurso novo por 3 a 4 semanas; depois, tirar os betas que o João não usou.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

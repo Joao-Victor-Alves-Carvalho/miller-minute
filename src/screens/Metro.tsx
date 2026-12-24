@@ -1,16 +1,14 @@
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { IconArrowLeft, IconCheck } from '../components/Icons';
-import type { MetroStep } from '../lib/metro';
+import type { PlanStep } from '../lib/today';
 import { offlineChecks, type OfflineCheck } from '../lib/offline';
 
 interface Props {
-  steps: MetroStep[];
-  onStep: (step: MetroStep) => void;
+  steps: PlanStep[];
+  onStep: (step: PlanStep) => void;
   onBack: () => void;
 }
-
-const EMOJI: Record<MetroStep['activity'], string> = { session: '🧠', story: '📖', ear: '🎧', chat: '💬', call: '📞' };
 
 export function Metro({ steps, onStep, onBack }: Props) {
   const [checks, setChecks] = useState<OfflineCheck[]>(() => offlineChecks());
@@ -38,16 +36,16 @@ export function Metro({ steps, onStep, onBack }: Props) {
   const allOk = checks.every((c) => c.ok || c.id === 'mic');
 
   return (
-    <section className="screen" aria-label="Missão do metrô">
+    <section className="screen" aria-label="Modo metrô">
       <div className="topbar">
         <button type="button" className="icon-btn" onClick={onBack} aria-label="Voltar">
           <IconArrowLeft />
         </button>
-        <h1 className="page-title">🚇 Missão do metrô</h1>
+        <h1 className="page-title">🚇 Modo metrô</h1>
       </div>
 
       <p className="muted" style={{ margin: 0 }}>
-        Cerca de {total} minutos de estudo que funcionam sem internet. Faça na ordem; cada etapa concluída fica marcada.
+        O plano de hoje sem internet: cerca de {total} minutos. Confira embaixo se está tudo pronto antes de entrar.
       </p>
 
       <div className={`net-pill ${online ? 'on' : 'off'}`} role="status">
@@ -69,7 +67,7 @@ export function Metro({ steps, onStep, onBack }: Props) {
               onClick={() => onStep(s)}
             >
               <span className="metro-num" aria-hidden="true">
-                {s.done ? <IconCheck /> : EMOJI[s.activity]}
+                {s.done ? <IconCheck /> : s.emoji}
               </span>
               <span className="texts">
                 <strong>
@@ -89,7 +87,7 @@ export function Metro({ steps, onStep, onBack }: Props) {
 
       {done === steps.length && (
         <motion.p className="flash" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-          🎉 Missão do metrô cumprida! Bom trabalho, tripulante.
+          🎉 Plano de hoje feito! Bom trabalho, tripulante.
         </motion.p>
       )}
 

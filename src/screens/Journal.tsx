@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { IconArrowLeft } from '../components/Icons';
 import type { AiJob } from '../lib/progress';
 
@@ -11,6 +11,8 @@ interface Props {
   onAdd: (job: { kind: 'diary'; text: string } | { kind: 'phrase'; text: string; context?: string }) => void;
   onSync: () => void;
   onSettings: () => void;
+  /** Desafio do dia (tema e palavras para usar), quando o módulo tem. */
+  challenge?: ReactNode;
   onBack: () => void;
 }
 
@@ -71,8 +73,8 @@ function JobCard({ job }: { job: AiJob }) {
   );
 }
 
-export function Journal({ jobs, configured, online, syncing, onAdd, onSync, onSettings, onBack }: Props) {
-  const [tab, setTab] = useState<'diary' | 'phrase'>('diary');
+export function Journal({ jobs, configured, online, syncing, onAdd, onSync, onSettings, challenge, onBack }: Props) {
+  const [tab, setTab] = useState<'diary' | 'phrase' | 'challenge'>('diary');
   const [text, setText] = useState('');
   const [context, setContext] = useState('');
   const pending = jobs.filter((j) => j.status !== 'done').length;
@@ -87,12 +89,12 @@ export function Journal({ jobs, configured, online, syncing, onAdd, onSync, onSe
   };
 
   return (
-    <section className="screen" aria-label="Diário e frases">
+    <section className="screen" aria-label="Escrever">
       <div className="topbar">
         <button type="button" className="icon-btn" onClick={onBack} aria-label="Voltar">
           <IconArrowLeft />
         </button>
-        <h1 className="page-title">✍️ Diário e frases</h1>
+        <h1 className="page-title">✍️ Escrever</h1>
       </div>
       <p className="muted" style={{ margin: 0 }}>
         Funciona offline: escreva no metrô e a IA corrige quando voltar a internet. Os erros vão para o Caderno de erros e as frases viram cartões em "Minhas frases".
@@ -107,15 +109,21 @@ export function Journal({ jobs, configured, online, syncing, onAdd, onSync, onSe
         </div>
       )}
 
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" style={challenge ? { gridTemplateColumns: 'repeat(3, 1fr)' } : undefined}>
         <button type="button" role="tab" aria-selected={tab === 'diary'} className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>
           ✍️ Diário
         </button>
         <button type="button" role="tab" aria-selected={tab === 'phrase'} className={tab === 'phrase' ? 'on' : ''} onClick={() => setTab('phrase')}>
-          🎯 Capturar frase
+          🎯 Frase
         </button>
+        {challenge && (
+          <button type="button" role="tab" aria-selected={tab === 'challenge'} className={tab === 'challenge' ? 'on' : ''} onClick={() => setTab('challenge')}>
+            🎲 Desafio
+          </button>
+        )}
       </div>
 
+      {tab === 'challenge' ? challenge : (
       <form className="settings-card glass" onSubmit={submit}>
         {tab === 'diary' ? (
           <>
@@ -137,6 +145,7 @@ export function Journal({ jobs, configured, online, syncing, onAdd, onSync, onSe
           {online && configured ? 'Enviar para correção' : 'Guardar na fila'}
         </button>
       </form>
+      )}
 
       <div className="row">
         <p className="eyebrow" style={{ flex: 1 }}>

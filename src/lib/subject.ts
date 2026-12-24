@@ -1,4 +1,5 @@
 import type { FlavorId } from './flavor';
+import type { HomeGroupId } from './homeGroups';
 import type { Mode } from './modes';
 
 /**
@@ -82,6 +83,14 @@ export function allowedMode(mode: Mode, box: number, s: Subject = current): Mode
   const prefs: Mode[] =
     box <= 1 ? ['en-pt-choice', 'pt-en-choice'] : box <= 3 ? ['pt-en-choice', 'en-pt-choice'] : ['pt-en-type', 'pt-en-choice', 'en-pt-choice'];
   return prefs.find((m) => allowed.includes(m)) ?? allowed[0] ?? 'en-pt-choice';
+}
+
+/** Nome dos grupos da tela inicial (nos idiomas, falar; nos conceitos, aplicar). */
+export function groupTitle(id: HomeGroupId, s: Subject = current): string {
+  if (id === 'speak') return s.target ? 'Falar' : 'Aplicar';
+  if (id === 'input') return s.target ? 'Ouvir e ler' : 'Ouvir';
+  if (id === 'phrases') return s.target ? 'Frases e escrita' : 'Cartões';
+  return 'Explorar';
 }
 
 /** Nome no seletor de direção dos roteiros, em maiúscula inicial. */

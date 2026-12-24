@@ -51,6 +51,7 @@ import {
   registerStudyDay,
   addCustomItems,
   markActivity,
+  type Activity,
   addBonusNew,
   finishVoyage,
   BONUS_STEP,
@@ -67,7 +68,7 @@ import { Radio } from './screens/Radio';
 import { experimentEnabled } from './lib/beta';
 import { recordRadioMiss } from './lib/radio';
 import { Chat } from './screens/Chat';
-import { appendNote, archiveNote, processNote } from './lib/notes';
+import { appendNote, archiveNote, newNotes, processNote } from './lib/notes';
 import { phraseSources, resolvePhraseNeed } from './lib/phraseNeeds';
 import { importNotebook } from './lib/notebookImport';
 import { WritingChallenge } from './screens/WritingChallenge';
@@ -90,7 +91,9 @@ import { Journal } from './screens/Journal';
 import { enqueue, loadAiConfig, makeCaller, pendingJobs, processQueue, saveAiConfig, type AiConfig } from './lib/ai';
 import { Capsule } from './screens/Capsule';
 import { Metro } from './screens/Metro';
-import { buildMetroPlan, type MetroStep } from './lib/metro';
+import { buildTodayPlan, type PlanStep } from './lib/today';
+import type { HomeGroupId } from './lib/homeGroups';
+import { openFlight, retestDue, type TestFlights } from './lib/testFlight';
 import { canSpeak } from './lib/speech';
 
 type ChatScreen = { name: 'chat'; id: string; key: number; from: 'situations' | 'scenes' };
@@ -349,9 +352,15 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
   // Dentro da Missão do metrô, "voltar" das atividades retorna para a missão.
   const [inMetro, setInMetro] = useState(false);
 
+  // Ferramenta aberta de dentro de outra tela (ex.: "Como se diz?" em Minhas frases): volta para ela.
+  const [host, setHost] = useState<NavTarget | null>(null);
+  // Grupo aberto na tela inicial (continua aberto ao voltar de uma ferramenta).
+  const [homeGroup, setHomeGroup] = useState<HomeGroupId | null>(null);
+
   const goHome = () => {
     setMood('idle');
-    setScreen(inMetro ? { name: 'metro' } : { name: 'home' });
+    setHost(null);
+    setScreen(host ? ({ name: host } as Screen) : inMetro ? { name: 'metro' } : { name: 'home' });
   };
 
   const leaveMetro = () => {
@@ -360,9 +369,21 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
   };
 
   const { situations = [], scenes = [], stories = [] } = module;
-  const metroSteps = buildMetroPlan(progress, Date.now(), { stories, chats: [...situations, ...scenes], audioOk: canSpeak() });
+  const flightOn = module.features.includes('test-flight') && experimentEnabled('test-flight');
+  const todaySteps = buildTodayPlan(progress, Date.now(), {
+    stories,
+    chats: [...situations, ...scenes],
+    has: {
+      ear: module.features.includes('ear') && canSpeak() && seenWords > 0,
+      flight: flightOn,
+      cases: Boolean(module.caseArchive),
+      explain: module.features.includes('explain') && experimentEnabled('explain'),
+    },
+    flightWaiting: Boolean(openFlight(progress.testFlights) ?? retestDue(progress.testFlights, Date.now())),
+    hasWork: plan.due.length + plan.newCount > 0,
+  });
 
-  const runMetroStep = (step: MetroStep) => {
+  const runPlanStep = (step: PlanStep) => {
     if (step.activity === 'session') {
       if (plan.due.length + plan.newCount > 0) start();
       else if (plan.unseen.length > 0) moreWords();
@@ -372,12 +393,23 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
     } else if (step.activity === 'chat' && step.targetId) {
       const from = scenes.some((x) => x.id === step.targetId) ? 'scenes' : 'situations';
       setScreen({ name: 'chat', id: step.targetId, key: Date.now(), from });
+    } else if (step.activity === 'flight') {
+      setScreen({ name: 'test-flight' });
+    } else if (step.activity === 'case') {
+      setScreen({ name: 'cases' });
+    } else if (step.activity === 'explain') {
+      setScreen({ name: 'explain' });
     } else {
       setScreen({ name: 'ear' });
     }
   };
 
-  const navigate = (target: NavTarget) => {
+  /** Registra a atividade no plano de hoje (e o dia de estudo). */
+  const markToday = (p: Progress, activity: Activity): Progress => markActivity(registerStudyDay(p, Date.now()), Date.now(), activity);
+  const takesOf = (state: TestFlights | undefined) => (state?.flights ?? []).reduce((n, f) => n + (f.first ? 1 : 0) + (f.second ? 1 : 0), 0);
+
+  const navigate = (target: NavTarget, from: NavTarget | null = null) => {
+    setHost(from);
     if (target === 'metro') setInMetro(true);
     setScreen({ name: target } as Screen);
   };
@@ -391,6 +423,18 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
   const scriptCapabilities = screen.name === 'conversation-script'
     ? capabilities(progress, Date.now(), speechSupport(canSpeak()))
     : undefined;
+  const toolOn = (id: 'phrase-needs' | 'note-process' | 'notebook-import' | 'translation-script' | 'daily-writing') =>
+    module.features.includes(id) && experimentEnabled(id);
+  const inboxCount = newNotes(progress.notes).length;
+  const cardTools = [
+    ...(toolOn('phrase-needs') ? [{ emoji: '💬', title: 'Como se diz?', count: newNotes(progress.notes, 'phrase').length, onClick: () => navigate('phrase-needs', 'cards') }] : []),
+    ...(toolOn('notebook-import') ? [{ emoji: '📋', title: 'Colar do caderno', onClick: () => navigate('notebook-import', 'cards') }] : []),
+    ...(toolOn('note-process') && inboxCount > 0 ? [{ emoji: '📥', title: 'Caixa de entrada', count: inboxCount, onClick: () => navigate('note-process', 'cards') }] : []),
+  ];
+  const rehearsalTools = [
+    ...(scriptEnabled ? [{ emoji: '🎙️', title: 'Preparar 5 frases', onClick: () => openScript({ name: 'situations' }) }] : []),
+    ...(toolOn('translation-script') ? [{ emoji: '📝', title: 'Traduzir diálogos', onClick: () => navigate('translation-script', 'situations') }] : []),
+  ];
   const soundOn = progress.settings.sounds && pausedMinutes(progress, 'audio', Date.now()) === 0;
   const chatSituation = screen.name === 'chat' ? (screen.from === 'situations' ? situations : scenes).find((s) => s.id === screen.id) : undefined;
   const story = screen.name === 'story' ? (screen.from === 'crew' ? crewChapters : stories).find((s) => s.id === screen.id) : undefined;
@@ -436,6 +480,10 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 ship={ship}
                 suit={cosmetic(progress.hangar.suit, 'suit')}
                 dimStars={plan.due.length}
+                steps={todaySteps}
+                onStep={runPlanStep}
+                group={homeGroup}
+                onGroup={setHomeGroup}
               />
             )}
             {screen.name === 'session' && (
@@ -534,7 +582,10 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 micPaused={pausedMinutes(progress, 'mic', Date.now()) > 0}
                 audioOn={pausedMinutes(progress, 'audio', Date.now()) === 0}
                 caller={caller}
-                onChange={(fn) => updateProgress((p) => ({ ...p, testFlights: fn(p.testFlights) }))}
+                onChange={(fn) => updateProgress((p) => {
+                  const next = { ...p, testFlights: fn(p.testFlights) };
+                  return takesOf(next.testFlights) > takesOf(p.testFlights) ? markToday(next, 'flight') : next;
+                })}
                 onCard={(en, pt) => {
                   if (plan.pool.some((item) => phraseKey(item.en) === phraseKey(en))) return false;
                   updateProgress((p) => addCustomItems(p, [{ en, pt, origin: 'Voo de teste', deviceVoice: true }], Date.now()));
@@ -573,7 +624,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 explanations={progress.explanations}
                 custom={progress.custom}
                 cardTitle={module.mineTitle}
-                onSave={(itemId, text, cited) => updateProgress((p) => saveExplanation(p, itemId, text, cited, Date.now()))}
+                onSave={(itemId, text, cited) => updateProgress((p) => markToday(saveExplanation(p, itemId, text, cited, Date.now()), 'explain'))}
                 onCard={(card) => updateProgress((p) => addCustomItems(p, [card], Date.now()))}
                 onBack={goHome}
               />
@@ -675,7 +726,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 progress={progress}
                 seenWords={seenWords}
                 onOpen={(id) => setScreen({ name: 'chat', id, key: Date.now(), from: 'situations' })}
-                onPrepare={scriptEnabled ? () => openScript({ name: 'situations' }) : undefined}
+                tools={rehearsalTools}
                 onBack={goHome}
               />
             )}
@@ -723,7 +774,10 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
               <Cases
                 archive={module.caseArchive}
                 progress={progress.cases}
-                onSave={(id, record) => setProgress((p) => ({ ...p, cases: { ...p.cases, [id]: record } }))}
+                onSave={(id, record) => setProgress((p) => {
+                  const next = { ...p, cases: { ...p.cases, [id]: record } };
+                  return record.completed && !p.cases?.[id]?.completed ? markToday(next, 'case') : next;
+                })}
                 onBack={goHome}
               />
             )}
@@ -806,10 +860,11 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 onAdd={(job) => setProgress((p) => enqueue(p, job, Date.now()))}
                 onSync={() => void sync()}
                 onSettings={() => setScreen({ name: 'settings' })}
+                challenge={toolOn('daily-writing') ? <WritingChallenge embedded progress={progress} items={plan.pool} updateProgress={updateProgress} onBack={goHome} /> : undefined}
                 onBack={goHome}
               />
             )}
-            {screen.name === 'metro' && <Metro steps={metroSteps} onStep={runMetroStep} onBack={leaveMetro} />}
+            {screen.name === 'metro' && <Metro steps={todaySteps} onStep={runPlanStep} onBack={leaveMetro} />}
             {screen.name === 'galaxy' && (
               <Galaxy
                 packs={allPacks.filter((p) => p.items.length > 0)}
@@ -838,6 +893,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 items={progress.custom}
                 title={module.mineTitle}
                 language={module.target}
+                tools={cardTools}
                 onAdd={(card) => setProgress((p) => addCustomItems(p, [card], Date.now()))}
                 onRemove={(id) => setProgress((p) => ({ ...p, custom: p.custom.filter((i) => i.id !== id) }))}
                 onBack={goHome}

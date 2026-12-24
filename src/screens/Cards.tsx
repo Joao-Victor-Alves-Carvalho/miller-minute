@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
+import { ToolRow, type Tool } from '../components/ToolRow';
 import { IconArrowLeft, IconX } from '../components/Icons';
 import type { Item } from '../data/types';
 
@@ -11,6 +12,8 @@ interface Props {
   language: string | null;
   onAdd: (card: { en: string; pt: string; ex?: string; exPt?: string }) => void;
   onRemove: (id: string) => void;
+  /** Outras formas de criar cartões (fila de frases, caixa de entrada, colar do caderno). */
+  tools?: readonly Tool[];
   onBack: () => void;
 }
 
@@ -18,7 +21,7 @@ interface Props {
  * Cartões criados por você (vale para todos os módulos). Entram no planeta "Eco" e passam pela
  * mesma revisão espaçada e pelos mesmos formatos que o conteúdo pronto.
  */
-export function Cards({ items, title, language, onAdd, onRemove, onBack }: Props) {
+export function Cards({ items, title, language, onAdd, onRemove, tools = [], onBack }: Props) {
   const [front, setFront] = useState('');
   const [back, setBack] = useState('');
   const [ex, setEx] = useState('');
@@ -56,15 +59,17 @@ export function Cards({ items, title, language, onAdd, onRemove, onBack }: Props
           : 'Transforme o que você precisa lembrar (manuais, procedimentos, conceitos) em cartões curtos: de um lado o termo ou a pergunta, do outro a resposta. Eles entram nas viagens com os mesmos formatos e a mesma revisão espaçada.'}
       </p>
 
+      <ToolRow tools={tools} label="Outras formas de criar cartões" />
+
       <form className="settings-card glass" onSubmit={submit}>
         <label className="eyebrow" htmlFor="card-front">
           {frontLabel}
         </label>
-        <input id="card-front" className="type-input" value={front} onChange={(e) => setFront(e.target.value)} placeholder={language ? 'Ex.: Je voudrais un café' : 'Ex.: Prazo para responder um chamado'} autoComplete="off" />
+        <input id="card-front" className="type-input" value={front} onChange={(e) => setFront(e.target.value)} placeholder={language ? 'A frase que você quer aprender' : 'Ex.: Prazo para responder um chamado'} autoComplete="off" />
         <label className="eyebrow" htmlFor="card-back">
           {backLabel}
         </label>
-        <input id="card-back" className="type-input" value={back} onChange={(e) => setBack(e.target.value)} placeholder={language ? 'Ex.: Eu queria um café' : 'Ex.: 24 horas úteis'} autoComplete="off" maxLength={90} />
+        <input id="card-back" className="type-input" value={back} onChange={(e) => setBack(e.target.value)} placeholder={language ? 'O que ela quer dizer' : 'Ex.: 24 horas úteis'} autoComplete="off" maxLength={90} />
         <label className="eyebrow" htmlFor="card-ex">
           {language ? 'Frase de exemplo (opcional)' : 'Frase de contexto (opcional)'}
         </label>
