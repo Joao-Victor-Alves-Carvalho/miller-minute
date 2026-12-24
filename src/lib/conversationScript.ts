@@ -42,13 +42,16 @@ function itemCandidates(items: readonly Item[], source: string, priority: number
   });
 }
 
+/** Pacotes com frases prontas para ensaiar uma conversa. */
+const CONVERSATION_PACKS = new Set(['conversa', 'papo', 'planos']);
+
 export function buildConversationScript(
   progress: Progress, packs: readonly Pack[], situations: readonly Situation[], defaults: StartingScript, now: number,
   mineTitle: string,
 ): ScriptLine[] {
   const candidates = [
     ...itemCandidates(progress.custom.filter((item) => !item.deviceVoice), mineTitle, 8, progress, now),
-    ...packs.filter((pack) => pack.id === 'conversa').flatMap((pack) => itemCandidates(pack.items, pack.title, 5, progress, now)),
+    ...packs.filter((pack) => CONVERSATION_PACKS.has(pack.id)).flatMap((pack) => itemCandidates(pack.items, pack.title, 5, progress, now)),
     ...situations.filter((situation) => (progress.situations[situation.id]?.done ?? 0) > 0).flatMap(
       (situation) => phrasesOf(situation, true).map(({ text, pt }) => ({ en: text, pt, source: situation.title, priority: 6 })),
     ),

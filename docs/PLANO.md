@@ -431,6 +431,13 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   Preparar roteiro e Completar roteiros, em Situações reais; o Desafio do dia virou aba de Escrever.
 - **Combinado:** nenhum recurso novo por 3 a 4 semanas; depois, tirar os betas que o João não usou.
 
+## Mais conteúdo de conversa (v2.44)
+
+- Revisão geral: o inglês tinha 739 itens, e com 20 novos por dia acabaria em umas 6 semanas.
+- Seis planetas novos em `src/data/conversaExtra.ts`: conhecer pessoas, contar histórias, planos e convites,
+  resolver problemas, verbos do dia a dia (phrasal verbs) e reações. Frases curtas, para falar e digitar.
+- Continua faltando conteúdo para 6 meses inteiros nesse ritmo; as frases do próprio João completam.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

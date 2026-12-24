@@ -40,6 +40,12 @@ const PLANETS: Record<string, Planet> = {
   it4: { id: 'it4', name: 'Bologna', emoji: '🍝', tagline: 'Sabores, números e horários', colors: ['#b91c1c', '#fb923c'] },
   it5: { id: 'it5', name: 'Torino', emoji: '🚋', tagline: 'Da estação ao hotel por ruas novas', colors: ['#2563eb', '#a5b4fc'] },
   it6: { id: 'it6', name: 'Perugia', emoji: '🌿', tagline: 'Verbos e estados para contar seu dia', colors: ['#15803d', '#bef264'] },
+  papo: { id: 'papo', name: 'Varanda', emoji: '🪑', tagline: 'Um deque aberto onde desconhecidos viram companhia', colors: ['#f97316', '#facc15'] },
+  contar: { id: 'contar', name: 'Fogueira', emoji: '🔥', tagline: 'Todo viajante que chega traz uma história', colors: ['#dc2626', '#f59e0b'] },
+  planos: { id: 'planos', name: 'Calendária', emoji: '🗓️', tagline: 'Luas que marcam encontros, convites e desencontros', colors: ['#0d9488', '#a3e635'] },
+  resolver: { id: 'resolver', name: 'Oficina', emoji: '🧰', tagline: 'Aqui todo imprevisto tem conserto, se você souber pedir', colors: ['#475569', '#38bdf8'] },
+  phrasal: { id: 'phrasal', name: 'Engrenagem', emoji: '⚙️', tagline: 'Verbos pequenos que movem conversas inteiras', colors: ['#9333ea', '#f43f5e'] },
+  reacoes: { id: 'reacoes', name: 'Maré', emoji: '🌊', tagline: 'Um oceano que muda de humor a cada resposta', colors: ['#2563eb', '#f472b6'] },
   mine: { id: 'mine', name: 'Eco', emoji: '🪞', tagline: 'Feito das suas próprias frases', colors: ['#ffc94d', '#22d3ee'] },
 };
 
