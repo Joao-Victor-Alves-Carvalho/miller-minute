@@ -55,7 +55,16 @@ export const PLACEMENT_BETA_AVAILABLE = true;
 
 export const EXPLAIN_BETA_AVAILABLE = true;
 
+export const MISSION_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'mission',
+    available: MISSION_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-missao-final',
+    label: 'Missão final do planeta',
+    description: 'Com 80% de um planeta visto, use o que aprendeu numa missão opcional. Concluir marca o planeta na Galáxia e rende achados no hangar.',
+  },
   {
     id: 'explain',
     available: EXPLAIN_BETA_AVAILABLE,

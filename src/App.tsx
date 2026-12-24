@@ -4,6 +4,8 @@ import { Placement } from './screens/Placement';
 import { SelfExplain } from './screens/SelfExplain';
 import { EXPLAIN_CONCEPTS } from './data/selfExplain';
 import { saveExplanation } from './lib/selfExplain';
+import { Mission } from './screens/Mission';
+import { missionPacks, saveMission } from './lib/mission';
 import { markKnown, markTried, placementMode, resetTried } from './lib/placement';
 import { lyricsToCards } from './lib/lyrics';
 import { langOf, matchSongWords, prioritizeSongItems, songItemIds, songWordCard } from './lib/songWords';
@@ -115,6 +117,7 @@ type Screen =
   | { name: 'dictionary' }
   | { name: 'placement' }
   | { name: 'explain' }
+  | { name: 'mission'; packId?: string }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -129,10 +132,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'explain' | 'placement' | 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'mission' | 'explain' | 'placement' | 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['explain', 'placement', 'lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['mission', 'explain', 'placement', 'lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -519,6 +522,21 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 onBack={goHome}
               />
             )}
+            {screen.name === 'mission' && module.mission && module.features.includes('mission') && experimentEnabled('mission') && (
+              <Mission
+                packs={missionPacks(allPacks, module.mission)}
+                cards={progress.cards}
+                missions={progress.missions}
+                kind={module.mission}
+                speechLang={module.speechLang}
+                target={module.target}
+                planetName={(pack) => planetFor(pack).name}
+                initialPack={screen.packId}
+                onCall={caller && module.features.includes('endurance') ? () => setScreen({ name: 'endurance' }) : undefined}
+                onSave={(packId, record) => updateProgress((p) => saveMission(p, packId, record))}
+                onBack={screen.packId ? () => setScreen({ name: 'galaxy' }) : goHome}
+              />
+            )}
             {screen.name === 'explain' && module.features.includes('explain') && experimentEnabled('explain') && (
               <SelfExplain
                 concepts={EXPLAIN_CONCEPTS}
@@ -772,6 +790,8 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 seenWords={seenWords}
                 concepts={module.target === null}
                 onExplore={explorePlanet}
+                missionIds={new Set(missionPacks(allPacks, module.mission).map((p) => p.id))}
+                onMission={module.mission && module.features.includes('mission') && experimentEnabled('mission') ? (packId) => setScreen({ name: 'mission', packId }) : undefined}
                 onFocus={(id) => setProgress((p) => ({ ...p, settings: { ...p.settings, focusPack: id } }))}
                 onBack={goHome}
               />
