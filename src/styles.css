@@ -3121,6 +3121,11 @@ summary:focus-visible,
   min-height: 210px;
 }
 
+.hub-card.on-route {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan);
+}
+
 .hub-card strong {
   font-size: 18px;
   letter-spacing: -0.02em;

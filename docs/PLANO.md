@@ -384,6 +384,20 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
 - Concluir marca o planeta (🏆 na Galáxia) e libera achados do hangar: traje (1 planeta), sonda
   (3 planetas) e tema Horizonte (6 planetas). Dado opcional `missions` no progresso.
 
+## Rota de 4 semanas (beta, v2.40)
+
+- Método: prática espaçada e intercalada, com foco. Na central, o João escolhe 1 módulo principal,
+  até 2 secundários e um objetivo em uma frase (sugestão inicial: inglês, conversar com estrangeiros).
+- A central destaca esses módulos (no topo da grade, com selo "🧭 Rota") e sugere a próxima atividade
+  de cada um: revisões vencidas primeiro, depois missão final pronta, depois itens novos.
+- Os outros módulos continuam abertos. A Viagem mista não mudou: continua com as revisões vencidas de
+  todos os módulos. A rota orienta conteúdo novo e nunca esconde revisão.
+- No fim das 4 semanas: o que avançou (itens vistos e dominados a mais), uma reflexão curta e
+  renovar, ajustar ou encerrar. Sem contagem de atraso.
+- Guardada fora do progresso dos módulos (`alexandria:route`, `src/lib/route.ts`) e incluída nos
+  salvamentos automáticos, na cópia exportada e na nuvem (`route` em `SaveData`). Recurso `route`
+  no registro (quais módulos podem entrar), interruptor `route`.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".
