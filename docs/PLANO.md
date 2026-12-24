@@ -438,6 +438,19 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   resolver problemas, verbos do dia a dia (phrasal verbs) e reações. Frases curtas, para falar e digitar.
 - Continua faltando conteúdo para 6 meses inteiros nesse ritmo; as frases do próprio João completam.
 
+## Ideias para decidir depois da pausa de recursos novos
+
+A pausa começou em 24/12/2026 e dura de 3 a 4 semanas (decidir entre 14 e 21/01/2027). Não implementar antes sem o João pedir.
+
+- **Palavras cruzadas** (ideia do João, vista no Easynglish). Método: prática de recuperação e escrita. É complemento:
+  não treina fala e rende menos por minuto que as viagens.
+  - Grade de 6 a 8 palavras (uns 5 minutos), offline, com as palavras do João: as erradas e as que estão perto de vencer.
+  - Pista: frase com lacuna ou definição simples no idioma; o português entra como ajuda.
+  - Ao acertar, ouvir a palavra e a frase; no fim, falar duas ou três em voz alta.
+  - Sem vidas nem corações: errar não é punido, e a palavra errada volta nas revisões.
+  - Vale para inglês, francês e italiano, dentro de um dos grupos da tela inicial.
+  - **Para decidir:** o João abriu um jogo desses por vontade própria durante a pausa?
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".
