@@ -120,7 +120,7 @@ export const EXPLAIN_CONCEPTS: readonly ExplainConcept[] = [
     points: [
       { cue: 'Culpa no jeito de ser', text: 'Atribuímos a ação a um traço da pessoa ("ela é descuidada").' },
       { cue: 'Situação esquecida', text: 'Subestimamos pressões do momento, como pressa, regras ou falta de informação.' },
-      { cue: 'Com nós é diferente', text: 'Para os próprios erros, costumamos lembrar das circunstâncias.' },
+      { cue: 'Conosco é diferente', text: 'Para os próprios erros, costumamos lembrar das circunstâncias.' },
     ],
   },
   {
