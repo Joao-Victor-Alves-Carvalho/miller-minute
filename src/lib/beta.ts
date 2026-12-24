@@ -57,7 +57,16 @@ export const EXPLAIN_BETA_AVAILABLE = true;
 
 export const MISSION_BETA_AVAILABLE = true;
 
+export const ROUTE_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'route',
+    available: ROUTE_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-rota',
+    label: 'Rota de 4 semanas',
+    description: 'Escolha na central um módulo principal, até dois secundários e um objetivo. A central destaca esses módulos e sugere o próximo passo; as revisões de todos continuam.',
+  },
   {
     id: 'mission',
     available: MISSION_BETA_AVAILABLE,

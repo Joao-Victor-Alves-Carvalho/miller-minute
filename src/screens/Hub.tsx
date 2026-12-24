@@ -10,6 +10,11 @@ import { collectSave, daysSinceExport, hasProgress } from '../lib/saves';
 import { experimentEnabled } from '../lib/beta';
 import { dueCount, mixedQueue, mixedReviews } from '../lib/mixed';
 import { readLastExport } from './Saves';
+import { useState } from 'react';
+import { RouteCard } from './RouteCard';
+import { loadRoute, nextActivity, routeModules, routePhase, snapshotOf, storeRoute, type Route } from '../lib/route';
+import { missionPacks, pendingMissions } from '../lib/mission';
+import { minePack } from '../data/packs';
 
 const enter = (i: number) => ({
   initial: { opacity: 0, y: 20 },
@@ -60,6 +65,27 @@ export function Hub({ onOpen, onSaves, onMixed, onCapture, capture, captured, sh
     ? modules.filter((m) => m.features.includes('mixed')).map((m) => ({ id: m.id, due: dueCount(loadProgress(m.storageKey).cards, now) }))
     : [];
   const queue = mixedQueue(mixedEntries);
+  // Rota de 4 semanas (beta): fica fora do progresso dos módulos.
+  const routeOn = experimentEnabled('route');
+  const routeChoices = modules.filter((m) => m.features.includes('route'));
+  const [route, setRoute] = useState<Route | null>(() => loadRoute(modules.map((m) => m.id)));
+  const changeRoute = (next: Route | null) => {
+    storeRoute(next);
+    setRoute(next);
+  };
+  const snapshots = routeOn ? Object.fromEntries(modules.map((m) => [m.id, snapshotOf(loadProgress(m.storageKey).cards)])) : {};
+  const onRoute = new Set(routeOn && route && routePhase(route, now) === 'active' ? routeModules(route) : []);
+  const routeIds = [...onRoute];
+  const routeRank = (id: string) => (onRoute.has(id) ? routeIds.indexOf(id) : routeIds.length);
+  const nextOf = (id: string) => {
+    const m = modules.find((x) => x.id === id);
+    if (!m) return '';
+    const p = loadProgress(m.storageKey);
+    const packs = [...m.packs, minePack(p.custom, m.mineTitle)];
+    const missions = experimentEnabled('mission') && m.features.includes('mission') ? pendingMissions(missionPacks(packs, m.mission), p.cards, p.missions) : 0;
+    const total = packs.reduce((n, pack) => n + pack.items.length, 0);
+    return nextActivity({ cards: p.cards, unseen: Math.max(0, total - Object.keys(p.cards).length), missions }, now);
+  };
   return (
     <section className="screen" aria-label="Central de aprendizado">
       <motion.header className="row" {...enter(0)}>
@@ -112,15 +138,20 @@ export function Hub({ onOpen, onSaves, onMixed, onCapture, capture, captured, sh
         </motion.button>
       )}
 
+      {routeOn && routeChoices.length > 0 && (
+        <RouteCard route={route} modules={routeChoices} snapshots={snapshots} nextOf={nextOf} onChange={changeRoute} onOpen={onOpen} />
+      )}
+
       <VoiceBanner />
 
       <div className="hub-grid">
-        {modules.map((m, i) => {
+        {[...modules].sort((a, b) => routeRank(a.id) - routeRank(b.id)).map((m, i) => {
           const s = stats(m);
           return (
-            <motion.button key={m.id} type="button" className="hub-card glass" onClick={() => onOpen(m.id)} whileTap={{ scale: 0.97 }} {...enter(2 + i)}>
+            <motion.button key={m.id} type="button" className={`hub-card glass${onRoute.has(m.id) ? ' on-route' : ''}`} onClick={() => onOpen(m.id)} whileTap={{ scale: 0.97 }} {...enter(2 + i)}>
               <span className="hub-top">
                 <ModuleIcon module={m} size={52} />
+                {onRoute.has(m.id) && <span className="hub-status ativo">🧭 Rota</span>}
                 <span className={`hub-status ${m.status}`}>{m.status === 'ativo' ? 'Ativo' : '🚧 Em construção'}</span>
               </span>
               <span className="hub-area">

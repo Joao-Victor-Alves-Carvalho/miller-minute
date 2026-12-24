@@ -2,6 +2,7 @@ import { hasTranslation } from './translationScripts';
 import { modules } from '../data/modules';
 import { normalizeProgress, type Progress } from './progress';
 import { isMastered } from './srs';
+import { normalizeRoute, ROUTE_KEY, type Route } from './route';
 
 /**
  * Salvamentos da Alexandria (todos os módulos de uma vez).
@@ -17,6 +18,8 @@ export interface SaveData {
   /** Progresso de cada módulo, pela chave de armazenamento. */
   modules: Record<string, unknown>;
   appearance?: string;
+  /** Rota de 4 semanas (central, fora dos módulos). */
+  route?: Route;
 }
 
 export interface Snapshot {
@@ -29,6 +32,15 @@ export interface Snapshot {
 const APPEARANCE_KEY = 'miller-hub:appearance';
 export const LAST_EXPORT_KEY = 'alexandria:last-export';
 const KNOWN_KEYS = new Set(modules.map((m) => m.storageKey));
+const MODULE_IDS = modules.map((m) => m.id);
+
+function readRoute(raw: unknown): Route | null {
+  try {
+    return normalizeRoute(typeof raw === 'string' ? JSON.parse(raw) : raw, MODULE_IDS);
+  } catch {
+    return null;
+  }
+}
 
 /** Junta o progresso guardado de todos os módulos. */
 export function collectSave(storage: Pick<Storage, 'getItem'>, now: number): SaveData {
@@ -44,6 +56,8 @@ export function collectSave(storage: Pick<Storage, 'getItem'>, now: number): Sav
   }
   const appearance = storage.getItem(APPEARANCE_KEY);
   if (appearance) data.appearance = appearance;
+  const route = readRoute(storage.getItem(ROUTE_KEY));
+  if (route) data.route = route;
   return data;
 }
 
@@ -99,8 +113,9 @@ export function summarizeSave(data: SaveData): ModuleSummary[] {
 
 export function describeSave(data: SaveData): string {
   const s = summarizeSave(data);
-  if (s.length === 0) return 'sem progresso';
-  return s.map((m) => {
+  const route = data.route && !data.route.endedAt ? `Rota de 4 semanas: ${modules.find((m) => m.id === data.route?.main)?.area ?? ''}` : '';
+  if (s.length === 0) return route || 'sem progresso';
+  return [...s.map((m) => {
     const cards = (!m.cases && !m.notes && !m.ownCards && !m.writing && !m.translationScripts && !m.lyrics) || m.seen > 0 ? `${m.seen} ${m.seen === 1 ? 'palavra' : 'palavras'}` : '';
     const cases = m.cases ? `${m.cases} ${m.cases === 1 ? 'caso' : 'casos'}` : '';
     const notes = m.notes ? `${m.notes} ${m.notes === 1 ? 'anotação' : 'anotações'}` : '';
@@ -109,12 +124,12 @@ export function describeSave(data: SaveData): string {
     const scripts = m.translationScripts ? `${m.translationScripts} ${m.translationScripts === 1 ? 'roteiro praticado' : 'roteiros praticados'}` : '';
     const lyrics = m.lyrics ? `${m.lyrics} ${m.lyrics === 1 ? 'letra' : 'letras'}` : '';
     return `${m.area}: ${[cards, cases, notes, ownCards, writing, scripts, lyrics].filter(Boolean).join(', ')}`;
-  }).join(' · ');
+  }), route].filter(Boolean).join(' · ');
 }
 
 /** Tem algum progresso para salvar? */
 export function hasProgress(data: SaveData): boolean {
-  return summarizeSave(data).length > 0;
+  return summarizeSave(data).length > 0 || !!data.route;
 }
 
 export type ParseResult = { ok: true; data: SaveData } | { ok: false; error: string };
@@ -144,6 +159,8 @@ export function parseSave(text: string, now: number): ParseResult {
     for (const [key, p] of Object.entries(obj.modules as Record<string, unknown>)) if (KNOWN_KEYS.has(key) && asProgress(p)) mods[key] = p;
     const data: SaveData = { app: 'alexandria', v: 1, at: typeof obj.at === 'number' ? obj.at : now, modules: mods };
     if (typeof obj.appearance === 'string') data.appearance = obj.appearance;
+    const route = readRoute(obj.route);
+    if (route) data.route = route;
     return { ok: true, data };
   }
   const single = obj.app === 'miller-minute' ? obj.progress : obj;
@@ -155,6 +172,7 @@ export function parseSave(text: string, now: number): ParseResult {
 export function applySave(data: SaveData, storage: Pick<Storage, 'setItem'>): void {
   for (const [key, p] of Object.entries(data.modules)) if (KNOWN_KEYS.has(key) && asProgress(p)) storage.setItem(key, JSON.stringify(p));
   if (data.appearance) storage.setItem(APPEARANCE_KEY, data.appearance);
+  if (data.route) storage.setItem(ROUTE_KEY, JSON.stringify(data.route));
 }
 
 const DAY = 86_400_000;
@@ -180,7 +198,7 @@ export function snapshotsToDrop(list: readonly Snapshot[], now: number): number[
 
 /** Mesmo conteúdo do último salvamento (para não guardar repetido). */
 export function sameContent(a: SaveData, b: SaveData): boolean {
-  return JSON.stringify(a.modules) === JSON.stringify(b.modules);
+  return JSON.stringify(a.modules) === JSON.stringify(b.modules) && JSON.stringify(a.route ?? null) === JSON.stringify(b.route ?? null);
 }
 
 /** Dias desde a última cópia fora do celular (null = nunca). */

@@ -44,6 +44,8 @@ export type Feature =
   | 'explain'
   /** Missão final do planeta (o tipo vem de `mission` no registro). */
   | 'mission'
+  /** Pode entrar na rota de 4 semanas da central. */
+  | 'route'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -88,7 +90,7 @@ export interface LearningModule extends Subject {
   mineTitle: string;
 }
 
-const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed', 'placement', 'mission'];
+const CORE: readonly Feature[] = ['galaxy', 'hangar', 'cards', 'mistakes', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'mixed', 'placement', 'mission', 'route'];
 const LANGUAGE_FEATURES: readonly Feature[] = ['phrase-needs', 'notebook-import', 'daily-writing', 'conversation-script', 'translation-script', 'lyrics', 'dictionary'];
 const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-type', 'cloze-choice'];
 
@@ -120,7 +122,7 @@ export const modules: LearningModule[] = [
     situations,
     scenes,
     stories,
-    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', 'placement', 'mission', ...LANGUAGE_FEATURES],
+    features: ['galaxy', 'crew', 'hangar', 'cards', 'endurance', 'journal', 'situations', 'scenes', 'stories', 'ear', 'mistakes', 'metro', 'capsule', 'progress', 'radio', 'notes', 'note-process', 'note-context', 'repeat-lines', 'pronunciation', 'mixed', 'placement', 'mission', 'route', ...LANGUAGE_FEATURES],
     mission: 'language',
     mineTitle: 'Minhas frases',
   },
