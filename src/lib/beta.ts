@@ -53,7 +53,16 @@ export const DICTIONARY_BETA_AVAILABLE = true;
 
 export const PLACEMENT_BETA_AVAILABLE = true;
 
+export const EXPLAIN_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'explain',
+    available: EXPLAIN_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-explique',
+    label: 'Explique com suas palavras',
+    description: 'Escreva o que lembra de um conceito, compare com os pontos essenciais e transforme o que faltou em cartões.',
+  },
   {
     id: 'placement',
     available: PLACEMENT_BETA_AVAILABLE,

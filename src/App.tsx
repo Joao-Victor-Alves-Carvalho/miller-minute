@@ -1,6 +1,9 @@
 import { Lyrics } from './screens/Lyrics';
 import { Dictionary } from './screens/Dictionary';
 import { Placement } from './screens/Placement';
+import { SelfExplain } from './screens/SelfExplain';
+import { EXPLAIN_CONCEPTS } from './data/selfExplain';
+import { saveExplanation } from './lib/selfExplain';
 import { markKnown, markTried, placementMode, resetTried } from './lib/placement';
 import { lyricsToCards } from './lib/lyrics';
 import { langOf, matchSongWords, prioritizeSongItems, songItemIds, songWordCard } from './lib/songWords';
@@ -111,6 +114,7 @@ type Screen =
   | { name: 'lyrics' }
   | { name: 'dictionary' }
   | { name: 'placement' }
+  | { name: 'explain' }
   | { name: 'phrase-needs'; capture?: boolean }
   | { name: 'memory' }
   | { name: 'radio' }
@@ -125,10 +129,10 @@ type Screen =
   | { name: 'endurance' }
   | { name: 'journal' };
 
-export type NavTarget = 'placement' | 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
+export type NavTarget = 'explain' | 'placement' | 'lyrics' | 'dictionary' | 'translation-script' | 'pronunciation' | 'conversation-script' | 'daily-writing' | 'notebook-import' | 'phrase-needs' | 'note-process' | 'music-ear' | 'radio' | 'memory' | 'cases' | 'galaxy' | 'hangar' | 'crew' | 'cards' | 'words' | 'situations' | 'scenes' | 'stories' | 'ear' | 'progress' | 'settings' | 'metro' | 'capsule' | 'endurance' | 'journal';
 
 /** Telas em que o relógio de estudo (Tempo de Miller) conta. */
-const STUDY_SCREENS = new Set<Screen['name']>(['placement', 'lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
+const STUDY_SCREENS = new Set<Screen['name']>(['explain', 'placement', 'lyrics', 'translation-script', 'conversation-script', 'daily-writing', 'music-ear', 'radio', 'cases', 'session', 'chat', 'story', 'ear', 'endurance', 'journal']);
 
 interface AppProps {
   /** Disciplina aberta na central (o motor é o mesmo para todas). */
@@ -512,6 +516,19 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                   openSession(quizSteps(shuffle(known, Math.random).slice(0, 12)), 'extra');
                   return true;
                 }}
+                onBack={goHome}
+              />
+            )}
+            {screen.name === 'explain' && module.features.includes('explain') && experimentEnabled('explain') && (
+              <SelfExplain
+                concepts={EXPLAIN_CONCEPTS}
+                items={allPacks.flatMap((p) => p.items)}
+                cards={progress.cards}
+                explanations={progress.explanations}
+                custom={progress.custom}
+                cardTitle={module.mineTitle}
+                onSave={(itemId, text, cited) => updateProgress((p) => saveExplanation(p, itemId, text, cited, Date.now()))}
+                onCard={(card) => updateProgress((p) => addCustomItems(p, [card], Date.now()))}
                 onBack={goHome}
               />
             )}
