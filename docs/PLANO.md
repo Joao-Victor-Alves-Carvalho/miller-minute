@@ -398,6 +398,20 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   salvamentos automáticos, na cópia exportada e na nuvem (`route` em `SaveData`). Recurso `route`
   no registro (quais módulos podem entrar), interruptor `route`.
 
+## Voo de teste (beta, v2.41, só no inglês)
+
+- Métodos: produção com correção, recuperação e repetição espaçada. Recurso e interruptor `test-flight`.
+- Fluxo (salvo a cada etapa, dá para parar e retomar): decolar (até 2 min sem preparo, ou por escrito) →
+  caixa-preta (até 3 travas, cada uma com a causa) → reparo → novo voo no mesmo tema → antes e depois.
+- Reparo: tentativa primeiro (dá para pular); depois sugestões dos pacotes, conversas, histórias, cartões e
+  dicionário (português → inglês, `reverseLookup`); o João confirma a frase. Treino pela causa: "não sabia" cria
+  cartão sem duplicar; "confundi" compara as duas formas e escolhe em contexto; "não lembrei na hora" é
+  fala rápida de 5 segundos, intercalada com travas antigas, sem erro quando o tempo acaba.
+- Reteste do mesmo tema sugerido depois de 2 dias, sem prazo; as soluções antigas só aparecem depois de falar.
+- Áudios só no aparelho, num banco separado do da Cápsula (mesmo código, `capsuleStore.ts`); ficam os dos
+  5 últimos temas, com aviso antes de apagar. O progresso (`testFlights`, opcional) guarda só textos e referências.
+- IA: corrige o texto escrito ou transcrito pelo João, só quando ele pede. O áudio nunca é enviado.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".
