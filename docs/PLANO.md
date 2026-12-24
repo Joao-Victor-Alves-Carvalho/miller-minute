@@ -359,6 +359,17 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
 - Dados: `placement.tried` (opcional) guarda os testados que ficaram para aprender, para não voltarem
   no teste; "Testar de novo" devolve os do pacote. Recurso `placement` (núcleo), interruptor `placement`.
 
+## Explique com suas palavras (beta, v2.38)
+
+- Método: prática de recuperação + produção com correção. Módulos: livros, estratégia, comunicação e
+  psicologia (recurso `explain`; os conceitos ficam em `src/data/selfExplain.ts`).
+- Mostra só o nome de um conceito que já passou por revisão; o João escreve sem consultar.
+- Depois vê a referência e de 2 a 4 pontos essenciais, marca os que citou e guarda a explicação
+  (`explanations`, até 10 por conceito, opcional no progresso). A anterior aparece para comparar.
+- Cada ponto que faltou vira cartão com um toque ("Conceito · ponto"), sem duplicar.
+- Textos com as nossas palavras, nunca trechos dos livros. Sem IA nesta versão. Começou com 12 conceitos
+  (3 por área); entram mais pelo mesmo arquivo.
+
 ## Próximas fases
 
 1. **Fase 2 — FSRS**: trocar o Leitner pelo FSRS, com botões "difícil / bom / fácil".

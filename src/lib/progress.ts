@@ -1,6 +1,7 @@
 import { voiceHash } from './voiceKeys';
 import { normalizeLyrics, type Song } from './lyrics';
 import { normalizePlacement, type PlacementState } from './placement';
+import { normalizeExplanations, type Explanations } from './selfExplain';
 import { normalizeTranslationDrafts, type TranslationDrafts } from './translationScripts';
 import type { TaskKind } from './voyage';
 import type { Anchor, Palace } from './memory';
@@ -81,6 +82,8 @@ export interface Progress {
   lyrics?: Song[];
   /** Nivelamento (beta): itens testados que ficaram para aprender. */
   placement?: PlacementState;
+  /** Explique com suas palavras (beta): explicações guardadas por conceito. */
+  explanations?: Explanations;
   /** Fila da IA: textos escritos (inclusive offline) esperando correção. */
   aiQueue: AiJob[];
   /** Chamadas da Endurance concluídas. */
@@ -361,6 +364,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     translationDrafts: normalizeTranslationDrafts(parsed.translationDrafts),
     lyrics: normalizeLyrics(parsed.lyrics),
     placement: normalizePlacement(parsed.placement),
+    explanations: normalizeExplanations(parsed.explanations),
     aiQueue: Array.isArray(parsed.aiQueue) ? parsed.aiQueue : [],
     calls: { ...base.calls, ...parsed.calls },
     confusions: { ...parsed.confusions },

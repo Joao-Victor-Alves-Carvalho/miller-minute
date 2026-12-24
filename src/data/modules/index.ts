@@ -39,6 +39,8 @@ export type Feature =
   | 'dictionary'
   /** Nivelamento: testa itens sem cartão e pula o que já sabe. */
   | 'placement'
+  /** Explique com suas palavras: conceitos com referência e pontos (src/data/explain.ts). */
+  | 'explain'
   | 'repeat-lines'
   | 'music-ear'
   | 'radio'
@@ -93,7 +95,7 @@ const CASE_MODULE = {
   target: null,
   greeting: ['Bom dia', 'Boa tarde', 'Boa noite'],
   modes: CONCEPT_MODES,
-  features: [...CORE, 'cases'],
+  features: [...CORE, 'cases', 'explain'],
   mineTitle: 'Meus cartões',
 } as const satisfies Partial<LearningModule>;
 
@@ -191,7 +193,7 @@ export const modules: LearningModule[] = [
     modes: ['en-pt-choice', 'pt-en-choice'],
     flavor: 'livros',
     packs: [leisDoPoder, manualPersuasaoFbi],
-    features: CORE,
+    features: [...CORE, 'explain'],
     mineTitle: 'Meus cartões',
   },
   {
