@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { newNotes } from '../lib/notes';
 import { motion } from 'motion/react';
-import { modules, type LearningModule } from '../data/modules';
+import type { LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
 import { isMastered } from '../lib/srs';
 import { ModuleIcon } from '../components/ModuleIcon';
+import { shownModules } from '../lib/shownModules';
 import { SyncLine } from '../components/SyncCard';
 import { VoiceBanner } from '../components/VoicePanel';
 import { collectSave, daysSinceExport, hasProgress } from '../lib/saves';
@@ -47,11 +48,13 @@ function stats(m: LearningModule): { seen: number; mastered: number; total: numb
 }
 
 /** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
-export function Hub({ synced, onOpen, onSaves, onMixed, onCapture, capture, captured, showNotes, showPhrases }: {
+export function Hub({ synced, onOpen, onSaves, onModules, onMixed, onCapture, capture, captured, showNotes, showPhrases }: {
   /** Muda quando chega progresso de outro aparelho. */
   synced: number;
   onOpen: (id: string) => void;
   onSaves: () => void;
+  /** Escolher quais módulos aparecem aqui. */
+  onModules: () => void;
   /** Viagem mista (beta): fila de módulos com revisões. */
   onMixed: (queue: string[]) => void;
   onCapture?: () => void;
@@ -60,6 +63,7 @@ export function Hub({ synced, onOpen, onSaves, onMixed, onCapture, capture, capt
   showNotes: boolean;
   showPhrases: boolean;
 }) {
+  const modules = shownModules();
   const now = Date.now();
   const days = daysSinceExport(readLastExport(), now);
   const needsCopy = hasProgress(collectSave(localStorage, now)) && (days === null || days >= 7);
@@ -172,6 +176,8 @@ export function Hub({ synced, onOpen, onSaves, onMixed, onCapture, capture, capt
           );
         })}
       </div>
+
+      <button type="button" className="link-btn" style={{ alignSelf: 'center' }} onClick={onModules}>Escolher módulos</button>
 
       <motion.div className="glass hub-shared" {...enter(3 + modules.length)}>
         <p className="eyebrow">Compartilhado entre todos os apps</p>

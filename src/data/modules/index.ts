@@ -76,6 +76,8 @@ export interface LearningModule extends Subject {
   tagline: string;
   /** ativo: módulo completo; construcao: já dá para estudar, mas ainda está crescendo. */
   status: 'ativo' | 'construcao';
+  /** Começa fora da central (o João liga em "Escolher módulos"; ver `src/lib/shownModules.ts`). */
+  hidden?: true;
   /** Cores do planeta do módulo na central. */
   colors: [string, string];
   /** Onde o progresso do módulo fica salvo no aparelho. */
@@ -99,6 +101,7 @@ const CONCEPT_MODES: readonly Mode[] = ['en-pt-choice', 'pt-en-choice', 'pt-en-t
 const CASE_MODULE = {
   // Como os outros módulos novos: "ativo" só quando o João aprovar.
   status: 'construcao',
+  hidden: true,
   // Como música, livros e trabalho: os cartões são lidos em português.
   speechLang: 'pt-BR',
   target: null,
@@ -213,6 +216,7 @@ export const modules: LearningModule[] = [
   },
   {
     id: 'trabalho',
+    hidden: true,
     name: 'Minute Manual',
     area: 'Trabalho',
     emoji: '🗂️',

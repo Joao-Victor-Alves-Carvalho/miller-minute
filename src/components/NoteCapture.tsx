@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { modules } from '../data/modules';
+import { shownModules } from '../lib/shownModules';
 
 import type { NoteKind } from '../lib/notes';
 
@@ -10,8 +10,9 @@ export function NoteCapture({ initial, allowNotes, phraseModules, onSave, onClos
   onSave: (moduleId: string, text: string, kind: NoteKind) => boolean;
   onClose: () => void;
 }) {
-  const [moduleId, setModuleId] = useState('trabalho');
+  const [moduleId, setModuleId] = useState('ingles');
   const [kind, setKind] = useState<NoteKind>(allowNotes ? 'note' : 'phrase');
+  const modules = shownModules();
   const available = kind === 'note' ? modules : modules.filter((module) => phraseModules.includes(module.id));
   const destination = available.find((module) => module.id === moduleId)?.id ?? available[0]?.id;
   const [text, setText] = useState(initial);

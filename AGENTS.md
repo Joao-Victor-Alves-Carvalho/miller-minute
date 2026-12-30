@@ -15,6 +15,10 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
   Poder e Manual de Persuasão do FBI), trabalho (cartões que o João cria) e três módulos com
   **casos interativos**: estratégia (Minute Bússola), comunicação (Minute Ágora) e psicologia
   (Minute Prisma).
+- **Na central aparecem só cinco:** inglês, francês, italiano, música e livros (decisão do João, 30/12/2026).
+  Trabalho, estratégia, comunicação e psicologia começam desligados (`hidden: true` no registro). O João liga e
+  desliga qualquer um em "Escolher módulos", no fim da central. Não apague o código nem os dados; telas da central
+  usam `shownModules()` (`src/lib/shownModules.ts`).
 - **Meta do João:** conversar com estrangeiros em qualquer lugar em ~6 meses, estudando 1h a 1h30
   por dia, 30 a 40 min offline no metrô. Ele usa o app no celular.
 - **O que ele valoriza:** aprender jogando (viagens, tarefas, galáxia, hangar), sem metas cobrando,
@@ -28,6 +32,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/Root.tsx` | Central: galeria (`Hub`), salvamentos (`Saves`) e o módulo aberto (`App`) |
 | `src/App.tsx` | Motor de um módulo: telas, sessão, plano do dia, IA, relógio de estudo |
 | `src/data/modules/index.ts` | Registro dos módulos (voz, formatos permitidos, pacotes, `storageKey`, `features`, `flavor`) |
+| `src/lib/shownModules.ts`, `src/screens/ModulePicker.tsx` | Quais módulos aparecem na central (escolha do João, por aparelho) |
 | `src/lib/subject.ts` | Textos e regras que mudam por disciplina (rótulos, saudação, formatos) |
 | `src/lib/flavor.ts` | Tema de cada módulo (Miller nos idiomas; ensaio, leitura e foco nos outros) |
 | `src/lib/srs.ts`, `session.ts`, `modes.ts`, `choices.ts`, `exercises.ts` | Revisão espaçada (FSRS), montagem da sessão, escada de formatos, alternativas, quebra-cabeças |
