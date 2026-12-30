@@ -148,7 +148,7 @@ export function Home(props: Props) {
   const open = groups.find((g) => g.id === group);
 
   return (
-    <section className="screen" aria-label="Início">
+    <section className="screen wide home" aria-label="Início">
       <motion.header className="row" {...enter(0)}>
         <button type="button" className="hub-back" onClick={onHub} aria-label="Voltar para a central de aprendizado">
           <ModuleIcon module={module} size={44} />
@@ -227,6 +227,7 @@ export function Home(props: Props) {
         )}
       </motion.div>
 
+      <div className="home-side">
       <motion.div className="tiles" {...enter(2)}>
         {groups.map((g) => (
           <motion.button key={g.id} type="button" className={`tile group-tile glass${open === g ? ' open' : ''}`} aria-expanded={open === g} aria-controls="ferramentas"
@@ -252,6 +253,8 @@ export function Home(props: Props) {
             {t.badge ? <span className="badge-count inline">{t.badge}</span> : null}
           </button>
         ))}
+      </div>
+
       </div>
 
       <motion.div className="miller glass" {...enter(3)}>

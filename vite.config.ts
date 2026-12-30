@@ -50,7 +50,7 @@ export default defineConfig({
         },
         scope: '.',
         display: 'standalone',
-        orientation: 'portrait',
+        // Sem `orientation`: o app gira junto com o aparelho (tela deitada no tablet).
         background_color: '#07070d',
         theme_color: '#07070d',
         icons: [

@@ -688,7 +688,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
   };
 
   return (
-    <section className="screen" aria-label="Sessão de estudo">
+    <section className="screen wide session" aria-label="Sessão de estudo">
       <div className="topbar">
         <button type="button" className="icon-btn" onClick={onExit} aria-label="Sair da sessão">
           <IconX />
@@ -751,7 +751,7 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
       {briefed && <AnimatePresence mode="wait">
         <motion.div
           key={`${index}-${step.itemId}-${mode}`}
-          className="stage"
+          className={`stage${step.kind === 'match' || step.kind === 'intro' ? '' : ' split'}`}
           initial={{ opacity: 0, y: 28, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -28, scale: 0.98 }}
@@ -797,8 +797,8 @@ export function Session({ noteContext, steps, kind, pool, progress, updateProgre
                 <p className="mission-how">{labelFor(mode)}</p>
                 {renderPrompt()}
               </div>
-              {renderAnswerArea()}
-              {outcome && <div style={{ height: outcome.correct ? 320 : 340 }} aria-hidden="true" />}
+              <div className="answer-area">{renderAnswerArea()}</div>
+              {outcome && <div className="sheet-space" style={{ height: outcome.correct ? 320 : 340 }} aria-hidden="true" />}
             </>
           )}
         </motion.div>

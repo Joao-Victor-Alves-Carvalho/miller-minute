@@ -34,7 +34,7 @@ export function Galaxy({ packs, progress, unlockedIds, seenWords, concepts, onEx
   const items = concepts ? 'conceitos' : 'palavras';
 
   return (
-    <section className="screen" aria-label="Galáxia">
+    <section className="screen wide galaxy-screen" aria-label="Galáxia">
       <div className="topbar">
         <button type="button" className="icon-btn" onClick={onBack} aria-label="Voltar">
           <IconArrowLeft />

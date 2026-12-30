@@ -3592,3 +3592,180 @@ summary:focus-visible,
   position: static;
   margin-left: auto;
 }
+
+.home-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.answer-area {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.story-quiz {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.story-beside {
+  display: none;
+}
+
+/* ---------- Tablet ----------
+ * Só largura, nunca altura: o teclado aberto muda a altura e não pode trocar o layout.
+ * 700 px: tablet em pé (uma coluna mais larga, listas em duas). 1000 px: deitado (duas colunas nas
+ * telas marcadas com `wide`; as outras continuam numa coluna central, boa de ler).
+ */
+@media (min-width: 700px) {
+  .app {
+    max-width: 1160px;
+    padding-inline: 28px;
+  }
+
+  section.screen {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .sheet-inner,
+  .chat {
+    max-width: 720px;
+  }
+
+  .situation-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .situation-list > li {
+    display: grid;
+  }
+
+  .hub-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+
+  .story-line {
+    padding: 14px 18px;
+  }
+
+  .story-line .en {
+    font-size: 20px;
+  }
+
+  .story-line .pt {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1000px) {
+  section.screen.wide {
+    max-width: none;
+  }
+
+  /* Início: plano de hoje à esquerda, grupos e ferramentas à direita. */
+  .home {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr auto;
+    align-items: start;
+    column-gap: 24px;
+  }
+
+  .home > * {
+    grid-column: 1;
+  }
+
+  .home > header,
+  .home > .version {
+    grid-column: 1 / -1;
+  }
+
+  .home > .version {
+    grid-row: 5;
+  }
+
+  .home > .home-side {
+    grid-column: 2;
+    grid-row: 2 / 5;
+  }
+
+  .galaxy-screen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+
+  .galaxy-screen > :not(.galaxy-planet) {
+    grid-column: 1 / -1;
+  }
+
+  /* Viagem: pergunta à esquerda, resposta à direita. */
+  .stage.split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 36px;
+    align-content: start;
+    align-items: start;
+    padding-top: 24px;
+  }
+
+  .stage.split > .sheet-space {
+    grid-column: 1 / -1;
+  }
+
+  .session > .stage:not(.split),
+  .session > .briefing,
+  .story-screen > .chat-done {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  /* História: cada frase com a tradução ao lado, na mesma linha. */
+  .story-screen .story-line {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    align-items: center;
+  }
+
+  .story-screen .story-line[aria-expanded='false']::after {
+    content: 'Toque para ver a tradução';
+    content: 'Toque para ver a tradução' / '';
+    font-size: 14px;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  .story-quiz {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 28px;
+  }
+
+  .story-quiz .stage {
+    justify-content: flex-start;
+  }
+
+  .story-beside {
+    display: block;
+    position: sticky;
+    top: calc(var(--safe-area-top) + 16px);
+    max-height: calc(100dvh - var(--safe-area-top) - 110px);
+    overflow-y: auto;
+    padding: 18px 22px;
+    font-size: 19px;
+    line-height: 1.55;
+  }
+
+  .story-beside p {
+    margin: 0 0 10px;
+  }
+}

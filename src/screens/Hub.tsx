@@ -87,7 +87,7 @@ export function Hub({ onOpen, onSaves, onMixed, onCapture, capture, captured, sh
     return nextActivity({ cards: p.cards, unseen: Math.max(0, total - Object.keys(p.cards).length), missions }, now);
   };
   return (
-    <section className="screen" aria-label="Central de aprendizado">
+    <section className="screen wide" aria-label="Central de aprendizado">
       <motion.header className="row" {...enter(0)}>
         <img className="logo-mark" src="./icon.svg" alt="" width={44} height={44} />
         <h1 className="logo">
