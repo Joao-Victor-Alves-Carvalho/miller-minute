@@ -438,6 +438,15 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   resolver problemas, verbos do dia a dia (phrasal verbs) e reações. Frases curtas, para falar e digitar.
 - Continua faltando conteúdo para 6 meses inteiros nesse ritmo; as frases do próprio João completam.
 
+## Tela de tablet (v2.45)
+
+- Pedido do João para o Galaxy Tab S6 Lite. Continua PWA: nada de APK. Não é recurso novo, só layout.
+- Só CSS, pela **largura** (no fim de `src/styles.css`): 700 px (em pé, uma coluna mais larga e listas em duas) e
+  1000 px (deitado, duas colunas). Nunca usar altura na regra: o teclado aberto trocaria o layout.
+- Tela que ganha duas colunas leva a classe `wide`: central, início, viagem, histórias e Galáxia.
+  As outras ficam numa coluna central de 720 px.
+- O manifesto não trava mais o app em pé. O progresso ainda não sincroniza entre aparelhos.
+
 ## Ideias para decidir depois da pausa de recursos novos
 
 A pausa começou em 24/12/2026 e dura de 3 a 4 semanas (decidir entre 14 e 21/01/2027). Não implementar antes sem o João pedir.

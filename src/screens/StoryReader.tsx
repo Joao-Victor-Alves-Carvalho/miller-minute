@@ -7,6 +7,7 @@ import { pausedMinutes, type Progress } from '../lib/progress';
 import { shuffle } from '../lib/session';
 import { playComplete, playCorrect, playWrong } from '../lib/sfx';
 import { canSpeak, speak, speakSequence, stopSpeaking, vibrate } from '../lib/speech';
+import { subject } from '../lib/subject';
 
 export function StoryReader({ story, progress, onComplete, onBack }: { story: Story; progress: Progress; onComplete: (score: number) => void; onBack: () => void }) {
   const [phase, setPhase] = useState<'read' | 'quiz' | 'done'>('read');
@@ -61,7 +62,7 @@ export function StoryReader({ story, progress, onComplete, onBack }: { story: St
   };
 
   return (
-    <section className="screen" aria-label={`História: ${story.title}`}>
+    <section className="screen wide story-screen" aria-label={`História: ${story.title}`}>
       <div className="topbar">
         <button
           type="button"
@@ -134,6 +135,11 @@ export function StoryReader({ story, progress, onComplete, onBack }: { story: St
       )}
 
       {phase === 'quiz' && question && (
+        <div className="story-quiz">
+        {/* Só na tela deitada do tablet: o texto fica ao lado, sem a tradução. */}
+        <div className="story-beside glass" role="region" aria-label="Texto da história" tabIndex={0}>
+          {story.sentences.map((s, i) => <p key={i} lang={subject().speechLang ?? undefined}>{s.en}</p>)}
+        </div>
         <AnimatePresence mode="wait">
           <motion.div key={q} className="stage" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>
             <p className="eyebrow">
@@ -172,6 +178,7 @@ export function StoryReader({ story, progress, onComplete, onBack }: { story: St
             )}
           </motion.div>
         </AnimatePresence>
+        </div>
       )}
 
       {phase === 'done' && (
