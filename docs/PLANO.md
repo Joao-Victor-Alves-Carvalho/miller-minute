@@ -438,6 +438,19 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   resolver problemas, verbos do dia a dia (phrasal verbs) e reações. Frases curtas, para falar e digitar.
 - Continua faltando conteúdo para 6 meses inteiros nesse ritmo; as frases do próprio João completam.
 
+## Sincronização entre aparelhos (v2.46, beta)
+
+- Pedido do João (iPhone + Galaxy Tab S6 Lite). Usa o servidor da Cloudflare; não precisa da chave da Anthropic.
+- **Junção de três vias** (`src/lib/syncMerge.ts`): compara cada aparelho com o último estado em comum. Contadores somam só
+  o que cada um fez; cartão revisto nos dois fica com a revisão mais recente; apagar vale; texto escrito nos dois fica inteiro.
+  Sem estado em comum (primeira vez ou arquivo), é união: nada some e nada conta em dobro.
+- **Servidor** guarda um estado com revisão e recusa gravação em cima de versão velha. Cada envio tem id: resposta perdida ou
+  app fechado no meio não duplica nada (testado com sorteio de falhas em `src/lib/sync.test.ts`).
+- Com um módulo aberto, só envia; o que veio do outro aparelho entra ao voltar para a central.
+- Não viajam: gravações de voz, claro/escuro, pausas, endereço e código do servidor.
+- **Juntar** um arquivo ou a cópia da nuvem em Salvamentos faz a mesma união sem servidor.
+- Falta o João configurar a Cloudflare (passos no README); o servidor nunca foi publicado.
+
 ## Tela de tablet (v2.45)
 
 - Pedido do João para o Galaxy Tab S6 Lite. Continua PWA: nada de APK. Não é recurso novo, só layout.
@@ -445,7 +458,7 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   1000 px (deitado, duas colunas). Nunca usar altura na regra: o teclado aberto trocaria o layout.
 - Tela que ganha duas colunas leva a classe `wide`: central, início, viagem, histórias e Galáxia.
   As outras ficam numa coluna central de 720 px.
-- O manifesto não trava mais o app em pé. O progresso ainda não sincroniza entre aparelhos.
+- O manifesto não trava mais o app em pé. Sincronização: seção acima.
 
 ## Ideias para decidir depois da pausa de recursos novos
 

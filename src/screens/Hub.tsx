@@ -5,12 +5,13 @@ import { modules, type LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
 import { isMastered } from '../lib/srs';
 import { ModuleIcon } from '../components/ModuleIcon';
+import { SyncLine } from '../components/SyncCard';
 import { VoiceBanner } from '../components/VoicePanel';
 import { collectSave, daysSinceExport, hasProgress } from '../lib/saves';
 import { experimentEnabled } from '../lib/beta';
 import { dueCount, mixedQueue, mixedReviews } from '../lib/mixed';
 import { readLastExport } from './Saves';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RouteCard } from './RouteCard';
 import { loadRoute, nextActivity, routeModules, routePhase, snapshotOf, storeRoute, type Route } from '../lib/route';
 import { missionPacks, pendingMissions } from '../lib/mission';
@@ -46,7 +47,9 @@ function stats(m: LearningModule): { seen: number; mastered: number; total: numb
 }
 
 /** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
-export function Hub({ onOpen, onSaves, onMixed, onCapture, capture, captured, showNotes, showPhrases }: {
+export function Hub({ synced, onOpen, onSaves, onMixed, onCapture, capture, captured, showNotes, showPhrases }: {
+  /** Muda quando chega progresso de outro aparelho. */
+  synced: number;
   onOpen: (id: string) => void;
   onSaves: () => void;
   /** Viagem mista (beta): fila de módulos com revisões. */
@@ -69,6 +72,7 @@ export function Hub({ onOpen, onSaves, onMixed, onCapture, capture, captured, sh
   const routeOn = experimentEnabled('route');
   const routeChoices = modules.filter((m) => m.features.includes('route'));
   const [route, setRoute] = useState<Route | null>(() => loadRoute(modules.map((m) => m.id)));
+  useEffect(() => setRoute(loadRoute(modules.map((m) => m.id))), [synced]);
   const changeRoute = (next: Route | null) => {
     storeRoute(next);
     setRoute(next);
@@ -183,6 +187,7 @@ export function Hub({ onOpen, onSaves, onMixed, onCapture, capture, captured, sh
         </p>
       </motion.div>
 
+      <SyncLine />
       <p className="version">Alexandria v{__APP_VERSION__}</p>
     </section>
   );

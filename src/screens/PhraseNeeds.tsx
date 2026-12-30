@@ -40,7 +40,7 @@ export function PhraseNeeds({ notes, sources, mineTitle, startCapture, onCapture
         }}>
           <label htmlFor="need-capture">O que você quis dizer em português?</label>
           <textarea id="need-capture" rows={3} required value={text} onChange={(event) => setText(event.target.value)} />
-          <p className="small muted" style={{ margin: 0 }}>Fica só no seu celular. Evite senhas e dados de clientes.</p>
+          <p className="small muted" style={{ margin: 0 }}>Fica nos seus aparelhos e, se você ativou, no seu servidor. Evite senhas e dados de clientes.</p>
           <div className="row">
             <button className="btn btn-primary" type="submit" disabled={!text.trim()}>Guardar na fila</button>
             <button className="btn btn-ghost" type="button" onClick={() => setCapturing(false)}>Cancelar</button>

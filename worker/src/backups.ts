@@ -2,7 +2,7 @@
  * Cofre das cópias do progresso (Durable Object com SQLite, do plano gratuito da Cloudflare).
  * Guarda as 10 cópias mais recentes, em pedaços. Só o app com o código de acesso chega aqui.
  */
-import { backupsToDrop, BadRequest, checkBackupPayload, chunkText } from './logic';
+import { backupsToDrop, BadRequest, checkBackupPayload, checkSyncPut, chunkText, SYNC_IDS } from './logic';
 
 /** Tipos mínimos do Durable Object (sem depender do pacote de tipos da Cloudflare). */
 interface DOStorage {
@@ -29,6 +29,16 @@ interface Meta {
   size: number;
 }
 
+/** Estado sincronizado entre os aparelhos: um só, com número de revisão. */
+interface SyncMeta {
+  rev: number;
+  parts: number;
+  /** Últimos envios aceitos (o aparelho reconhece o seu, mesmo se a resposta se perdeu). */
+  ids: string[];
+}
+
+const SYNC_META = 's:meta';
+const syncKey = (rev: number, i: number) => `s:p:${rev}:${i}`;
 const metaKey = (at: number) => `m:${String(at).padStart(16, '0')}`;
 const partKey = (at: number, i: number) => `p:${String(at).padStart(16, '0')}:${i}`;
 const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -64,6 +74,27 @@ export class BackupStore {
         const keys = Array.from({ length: meta.parts }, (_, i) => partKey(meta.at, i));
         const parts = await this.state.storage.get<string>(keys);
         return reply({ at: meta.at, data: keys.map((k) => parts.get(k) ?? '').join('') });
+      }
+      if (op === 'sync-get') {
+        const meta = await this.state.storage.get<SyncMeta>(SYNC_META);
+        if (!meta) return reply({ rev: 0, ids: [] });
+        if (body.rev === meta.rev) return reply({ rev: meta.rev, ids: meta.ids });
+        const keys = Array.from({ length: meta.parts }, (_, i) => syncKey(meta.rev, i));
+        const parts = await this.state.storage.get<string>(keys);
+        return reply({ rev: meta.rev, ids: meta.ids, data: keys.map((k) => parts.get(k) ?? '').join('') });
+      }
+      if (op === 'sync-put') {
+        const { rev, id, data } = checkSyncPut(body);
+        const meta = await this.state.storage.get<SyncMeta>(SYNC_META);
+        // Só grava em cima da revisão que o aparelho leu: ninguém apaga o que o outro acabou de enviar.
+        if ((meta?.rev ?? 0) !== rev) return reply({ conflict: true, rev: meta?.rev ?? 0 });
+        const parts = chunkText(data);
+        const next = rev + 1;
+        const entries: Record<string, unknown> = { [SYNC_META]: { rev: next, parts: parts.length, ids: [...(meta?.ids ?? []), id].slice(-SYNC_IDS) } satisfies SyncMeta };
+        parts.forEach((p, i) => (entries[syncKey(next, i)] = p));
+        await this.state.storage.put(entries);
+        if (meta) await this.state.storage.delete(Array.from({ length: meta.parts }, (_, i) => syncKey(meta.rev, i)));
+        return reply({ ok: true, rev: next });
       }
       return reply({ error: 'operação desconhecida' }, 400);
     } catch (error) {

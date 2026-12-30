@@ -245,3 +245,16 @@ export function chunkText(text: string, size = BACKUP_CHUNK): string[] {
 export function backupsToDrop(ats: readonly number[], keep = BACKUP_KEEP): number[] {
   return [...ats].sort((a, b) => b - a).slice(keep);
 }
+
+// ---------- Sincronização entre aparelhos ----------
+
+/** Quantos envios recentes lembrar. */
+export const SYNC_IDS = 60;
+
+/** Confere um envio: revisão lida, id do envio e o progresso (mesmo formato das cópias). */
+export function checkSyncPut(body: Record<string, unknown>): { rev: number; id: string; data: string } {
+  const { rev, id } = body;
+  if (typeof rev !== 'number' || !Number.isInteger(rev) || rev < 0) throw new BadRequest('envio sem revisão');
+  if (typeof id !== 'string' || id.length === 0 || id.length > 64) throw new BadRequest('envio sem identificação');
+  return { rev, id, data: checkBackupPayload(body).data };
+}

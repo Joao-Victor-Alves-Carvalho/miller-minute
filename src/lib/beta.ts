@@ -61,7 +61,16 @@ export const ROUTE_BETA_AVAILABLE = true;
 
 export const TEST_FLIGHT_BETA_AVAILABLE = true;
 
+export const SYNC_BETA_AVAILABLE = true;
+
 export const EXPERIMENTS = [
+  {
+    id: 'sync',
+    available: SYNC_BETA_AVAILABLE,
+    storageKey: 'alexandria:beta-sincronizacao',
+    label: 'Sincronização entre aparelhos',
+    description: 'Junta o progresso do celular e do tablet pelo seu servidor. Precisa do mesmo endereço e código de acesso nos dois aparelhos.',
+  },
   {
     id: 'test-flight',
     available: TEST_FLIGHT_BETA_AVAILABLE,

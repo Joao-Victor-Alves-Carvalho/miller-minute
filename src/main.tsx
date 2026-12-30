@@ -8,6 +8,7 @@ import { installAudioUnlock } from './lib/sfx';
 import { installVoiceUnlock } from './lib/speech';
 import { installVoiceSync } from './lib/voiceStore';
 import { installAutoSaves } from './lib/saves';
+import { installSync } from './lib/sync';
 import { applyAppearance, getAppearance } from './lib/theme';
 import './styles.css';
 
@@ -16,6 +17,9 @@ applyAppearance(getAppearance(STORAGE_KEY));
 
 // Salvamento automático do progresso (antes de qualquer tela mexer nele).
 installAutoSaves(__APP_VERSION__);
+
+// Sincronização entre aparelhos (se o servidor estiver configurado).
+installSync();
 
 registerSW({ immediate: true });
 

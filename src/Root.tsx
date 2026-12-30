@@ -12,13 +12,26 @@ import { applyAppearance, getAppearance, storeAppearance, watchSystemAppearance 
 import { Hub } from './screens/Hub';
 import { Saves } from './screens/Saves';
 import { MIXED_BLOCK } from './lib/mixed';
+import { onSync, setModuleOpen } from './lib/sync';
 
 /**
  * Central de aprendizado: abre na galeria de módulos; cada módulo roda o mesmo motor (App)
  * com o conteúdo e o progresso da sua disciplina.
  */
 export function Root() {
-  const [moduleId, setModuleId] = useState<string | null>(null);
+  const [moduleId, setModule] = useState<string | null>(null);
+  const setModuleId = (id: string | null) => {
+    // Antes de o App ler o progresso: com um módulo aberto, a sincronização só envia.
+    if (id !== null) setModuleOpen(true);
+    setModule(id);
+  };
+  // Chegou progresso do outro aparelho: a central lê tudo de novo.
+  const [synced, setSynced] = useState(0);
+  useEffect(() => onSync((applied) => { if (applied) setSynced((n) => n + 1); }), []);
+  useEffect(() => {
+    // Depois que o App saiu (e gravou o que faltava).
+    if (moduleId === null) setModuleOpen(false);
+  }, [moduleId]);
   const [saves, setSaves] = useState(false);
   // Viagem mista: fila de módulos e em qual estamos.
   const [chain, setChain] = useState<{ queue: string[]; i: number } | null>(null);
@@ -107,7 +120,8 @@ export function Root() {
     <>
       <Aurora mood="idle" />
       <main className="app">
-        {saves ? <Saves onBack={() => setSaves(false)} /> : <Hub
+        {saves ? <Saves key={synced} onBack={() => setSaves(false)} /> : <Hub
+          synced={synced}
           onOpen={(id) => { setCapture(null); setCaptured(null); setModuleId(id); }}
           onSaves={() => setSaves(true)}
           onMixed={(queue) => {

@@ -6,6 +6,7 @@ import { backupJson, decodeBackup, describe, encodeBackup } from '../lib/backup'
 import { buildReminderIcs, parseTime } from '../lib/ics';
 import type { Appearance, Progress, Settings as SettingsT } from '../lib/progress';
 import { disablePush, enablePush, pushStatus, testNotification, type PushStatus } from '../lib/push';
+import { syncNow } from '../lib/sync';
 import { inTarget } from '../lib/subject';
 import { VoicePanel } from '../components/VoicePanel';
 import { EXPERIMENTS, MEMORY_BETA_AVAILABLE, experimentEnabled, memoryEnabled, setExperimentEnabled, setMemoryEnabled } from '../lib/beta';
@@ -58,7 +59,7 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
   const [experimentState, setExperimentState] = useState(() =>
     Object.fromEntries(EXPERIMENTS.map(({ id }) => [id, experimentEnabled(id)])),
   );
-  const experiments = EXPERIMENTS.filter(({ id, available }) => available && features.includes(id));
+  const experiments = EXPERIMENTS.filter(({ id, available }) => available && (id === 'sync' || features.includes(id)));
   const [msg, setMsg] = useState<string | null>(null);
   const [aiUrl, setAiUrl] = useState(aiConfig?.url ?? '');
   const [aiCode, setAiCode] = useState(aiConfig?.code ?? '');
@@ -209,9 +210,9 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
       </div>
 
       <div className="settings-card glass">
-        <p className="eyebrow">Servidor da IA (Chamada da Endurance, diário e frases)</p>
+        <p className="eyebrow">Servidor (sincronização, cópia na nuvem e IA)</p>
         <p className="muted small">
-          Endereço do seu servidor na Cloudflare e o código de acesso que você definiu lá. Ficam só neste aparelho e não entram no backup.
+          Endereço do seu servidor na Cloudflare e o código de acesso que você definiu lá. Ficam só neste aparelho e não entram no backup. Para sincronizar, use o mesmo endereço e o mesmo código em cada aparelho.
         </p>
         <input className="type-input" value={aiUrl} onChange={(e) => setAiUrl(e.target.value)} placeholder="miller-minute-ai.SEU-NOME.workers.dev" aria-label="Endereço do servidor da IA" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
         <input className="type-input" value={aiCode} onChange={(e) => setAiCode(e.target.value)} placeholder="Código de acesso" aria-label="Código de acesso do servidor" type="password" autoCapitalize="off" autoCorrect="off" />
@@ -226,9 +227,10 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
               setAiUrl(cfg.url);
               setAiState({ kind: 'testing' });
               try {
-                await makeCaller(cfg)('/ping', {});
+                const pong = await makeCaller(cfg)('/ping', {});
                 onAiConfig(cfg);
-                setAiState({ kind: 'ok', text: 'Conectado! O servidor respondeu e o código foi aceito.' });
+                void syncNow();
+                setAiState({ kind: 'ok', text: pong.ai === false ? 'Conectado! A sincronização e a cópia na nuvem já funcionam. A IA ainda precisa da chave da Anthropic no servidor.' : 'Conectado! O servidor respondeu e o código foi aceito.' });
               } catch (err) {
                 setAiState({ kind: 'error', text: err instanceof AiError ? err.message : 'Não consegui conectar.' });
               }
