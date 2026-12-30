@@ -54,10 +54,11 @@ export default {
       return json(await res.json(), res.status, cors);
     }
 
-    if (!env.ANTHROPIC_API_KEY) return json({ error: 'servidor sem configuração: falta o segredo ANTHROPIC_API_KEY' }, 500, cors);
-
     // Teste de conexão do app: confere o código sem chamar a IA (não gasta crédito).
-    if (path === '/ping') return json({ ok: true, model: MODEL }, 200, cors);
+    // Sem a chave da Anthropic, a sincronização e as cópias já funcionam; só a IA fica de fora.
+    if (path === '/ping') return json({ ok: true, model: MODEL, ai: !!env.ANTHROPIC_API_KEY }, 200, cors);
+
+    if (!env.ANTHROPIC_API_KEY) return json({ error: 'servidor sem configuração: falta o segredo ANTHROPIC_API_KEY' }, 500, cors);
 
     let body: Record<string, unknown>;
     try {

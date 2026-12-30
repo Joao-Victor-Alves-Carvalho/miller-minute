@@ -64,6 +64,10 @@ Configuração única:
 5. No app: Ajustes → Servidor da IA → endereço `miller-minute-ai.SEU-SUBDOMINIO.workers.dev` +
    o código de acesso → **Salvar e testar** (o teste não gasta crédito).
 
+**Só para sincronizar aparelhos e guardar cópias na nuvem**, pule o passo 1 e, no passo 4, crie apenas
+`APP_ACCESS_CODE`: a chave da Anthropic só é necessária para a IA. No passo 5, use o mesmo endereço e o
+mesmo código em cada aparelho.
+
 O servidor só atende quem envia o código de acesso, só responde às origens do app e limita o
 tamanho das conversas. O diário e as frases capturadas funcionam offline: ficam numa fila e são
 corrigidos quando a internet volta.

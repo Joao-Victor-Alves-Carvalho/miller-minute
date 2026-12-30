@@ -33,7 +33,7 @@ export function NoteCapture({ initial, allowNotes, phraseModules, onSave, onClos
       )}
       <label htmlFor="capture-text">{kind === 'note' ? 'O que você quer anotar?' : 'O que você quis dizer em português?'}</label>
       <textarea id="capture-text" value={text} onChange={(event) => setText(event.target.value)} rows={4} required />
-      <p className="muted small" style={{ margin: 0 }}>Fica só no seu celular. Evite senhas e dados de clientes.</p>
+      <p className="muted small" style={{ margin: 0 }}>Fica nos seus aparelhos e, se você ativou, no seu servidor. Evite senhas e dados de clientes.</p>
       <label htmlFor="capture-module">Módulo</label>
       <select id="capture-module" value={destination} onChange={(event) => setModuleId(event.target.value)}>
         {available.map((module) => <option key={module.id} value={module.id}>{module.area}</option>)}

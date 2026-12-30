@@ -1,7 +1,9 @@
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { IconArrowLeft } from '../components/Icons';
+import { SyncCard } from '../components/SyncCard';
 import { saveFile } from '../lib/files';
+import { mergeSaves } from '../lib/syncMerge';
 import { cloudBackup, cloudConfigured, cloudGet, lastCloudBackup } from '../lib/cloud';
 import {
   applySave,
@@ -32,7 +34,7 @@ export function readLastExport(): number | null {
 export function Saves({ onBack }: { onBack: () => void }) {
   const [snapshots, setSnapshots] = useState<Snapshot[] | null>(null);
   const [lastExport, setLastExport] = useState<number | null>(readLastExport);
-  const [pending, setPending] = useState<{ data: SaveData; from: string } | null>(null);
+  const [pending, setPending] = useState<{ data: SaveData; from: string; join?: true } | null>(null);
   const [cloudLast, setCloudLast] = useState<number | null>(lastCloudBackup);
   const [cloudBusy, setCloudBusy] = useState(false);
 
@@ -51,7 +53,7 @@ export function Saves({ onBack }: { onBack: () => void }) {
     const r = await cloudGet();
     setCloudBusy(false);
     if (!r.ok) setMsg(`⚠️ ${r.error}`);
-    else setPending({ data: r.data, from: `a cópia da nuvem de ${when(r.data.at)}` });
+    else setPending({ data: r.data, from: `a cópia da nuvem de ${when(r.data.at)}`, join: true });
   };
   const [msg, setMsg] = useState<string | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -83,7 +85,7 @@ export function Saves({ onBack }: { onBack: () => void }) {
     if (!file) return;
     const r = parseSave(await file.text(), Date.now());
     if (!r.ok) setMsg(`⚠️ ${r.error}`);
-    else setPending({ data: r.data, from: `arquivo de ${when(r.data.at)}` });
+    else setPending({ data: r.data, from: `arquivo de ${when(r.data.at)}`, join: true });
   };
 
   const restore = async () => {
@@ -91,6 +93,14 @@ export function Saves({ onBack }: { onBack: () => void }) {
     // Antes de trocar, guarda o estado atual: dá para desfazer pela lista abaixo.
     await takeSnapshot('antes de restaurar');
     applySave(pending.data, localStorage);
+    location.reload();
+  };
+
+  /** Soma com o que já está aqui: nada é apagado dos dois lados. */
+  const joinHere = async () => {
+    if (!pending) return;
+    await takeSnapshot('antes de juntar');
+    applySave(mergeSaves(null, collectSave(localStorage, Date.now()), pending.data), localStorage);
     location.reload();
   };
 
@@ -113,6 +123,8 @@ export function Saves({ onBack }: { onBack: () => void }) {
         <p style={{ margin: 0, fontWeight: 700 }}>{describeSave(current)}</p>
       </div>
 
+      <SyncCard />
+
       <div className="settings-card glass">
         <p className="eyebrow">Cópia fora do celular (a mais segura)</p>
         <p className="muted small" style={{ margin: 0 }}>
@@ -124,25 +136,31 @@ export function Saves({ onBack }: { onBack: () => void }) {
             💾 Salvar cópia agora
           </button>
           <button type="button" className="btn btn-ghost" style={{ flex: 1 }} onClick={() => fileInput.current?.click()}>
-            📂 Restaurar de um arquivo
+            📂 Abrir um arquivo
           </button>
           <input ref={fileInput} type="file" accept="application/json,.json,text/plain" hidden onChange={(e) => void pickFile(e)} />
         </div>
       </div>
 
       {pending && (
-        <motion.div className="settings-card glass restore-confirm" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} role="alertdialog" aria-label="Confirmar restauração">
-          <p className="eyebrow">Restaurar {pending.from}?</p>
+        <motion.div className="settings-card glass restore-confirm" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} role="alertdialog" aria-label={pending.join ? 'Juntar ou substituir' : 'Confirmar restauração'}>
+          <p className="eyebrow">{pending.join ? 'Usar' : 'Restaurar'} {pending.from}?</p>
           <p style={{ margin: 0, fontWeight: 700 }}>{describeSave(pending.data)}</p>
           <p className="muted small" style={{ margin: 0 }}>
-            Substitui o progresso desses módulos no celular. O progresso de agora fica guardado na lista de salvamentos automáticos, então dá para desfazer.
+            {pending.join && <><strong>Juntar</strong> soma com o que já está neste aparelho, sem apagar nada. </>}
+            <strong>{pending.join ? 'Substituir' : 'Restaurar'}</strong> troca o progresso desses módulos pelo da cópia. O progresso de agora fica guardado na lista de salvamentos automáticos, então dá para desfazer.
           </p>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            {pending.join && (
+              <button type="button" className="btn btn-primary btn-block" onClick={() => void joinHere()}>
+                Juntar com o que está aqui
+              </button>
+            )}
             <button type="button" className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setPending(null)}>
               Cancelar
             </button>
-            <button type="button" className="btn btn-primary" style={{ flex: 1 }} onClick={() => void restore()}>
-              Restaurar
+            <button type="button" className={`btn ${pending.join ? 'btn-ghost' : 'btn-primary'}`} style={{ flex: 1 }} onClick={() => void restore()}>
+              {pending.join ? 'Substituir' : 'Restaurar'}
             </button>
           </div>
         </motion.div>
@@ -203,7 +221,7 @@ export function Saves({ onBack }: { onBack: () => void }) {
           </>
         ) : (
           <p className="muted small" style={{ margin: 0 }}>
-            Quando o servidor da IA estiver ativo (Ajustes → Servidor da IA), o app passa a guardar sozinho uma cópia na nuvem. Até lá, use a cópia fora do celular acima.
+            Quando o seu servidor estiver ativo (Ajustes → Servidor), o app passa a guardar sozinho uma cópia na nuvem. Até lá, use a cópia fora do celular acima.
           </p>
         )}
       </div>
