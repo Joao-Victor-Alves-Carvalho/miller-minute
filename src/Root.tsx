@@ -5,11 +5,13 @@ import { appendNote, sharedNote, type NoteKind } from './lib/notes';
 import { takeSnapshot } from './lib/saves';
 import { NoteCapture } from './components/NoteCapture';
 import { Aurora } from './components/Aurora';
-import { moduleById, modules } from './data/modules';
+import { moduleById } from './data/modules';
+import { shownModules } from './lib/shownModules';
 import type { Appearance } from './lib/progress';
 import { loadProgress, STORAGE_KEY } from './lib/progress';
 import { applyAppearance, getAppearance, storeAppearance, watchSystemAppearance } from './lib/theme';
 import { Hub } from './screens/Hub';
+import { ModulePicker } from './screens/ModulePicker';
 import { Saves } from './screens/Saves';
 import { MIXED_BLOCK } from './lib/mixed';
 import { onSync, setModuleOpen } from './lib/sync';
@@ -33,6 +35,7 @@ export function Root() {
     if (moduleId === null) setModuleOpen(false);
   }, [moduleId]);
   const [saves, setSaves] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   // Viagem mista: fila de módulos e em qual estamos.
   const [chain, setChain] = useState<{ queue: string[]; i: number } | null>(null);
   const [appearance, setAppearance] = useState<Appearance>(() => getAppearance(STORAGE_KEY));
@@ -42,13 +45,13 @@ export function Root() {
   const [captured, setCaptured] = useState<string | null>(null);
   const allowNotes = experimentEnabled('notes');
   const phraseModules = experimentEnabled('phrase-needs')
-    ? modules.filter((module) => module.features.includes('phrase-needs')).map((module) => module.id)
+    ? shownModules().filter((module) => module.features.includes('phrase-needs')).map((module) => module.id)
     : [];
   const active = moduleId ? moduleById(moduleId) : undefined;
 
   useLayoutEffect(() => {
     if (!active) window.scrollTo(0, 0);
-  }, [active, saves]);
+  }, [active, saves, choosing]);
 
   useLayoutEffect(() => {
     if (sharedNote(window.location.hash) !== null) {
@@ -120,10 +123,11 @@ export function Root() {
     <>
       <Aurora mood="idle" />
       <main className="app">
-        {saves ? <Saves key={synced} onBack={() => setSaves(false)} /> : <Hub
+        {choosing ? <ModulePicker onBack={() => setChoosing(false)} onOpen={setModuleId} /> : saves ? <Saves key={synced} onBack={() => setSaves(false)} /> : <Hub
           synced={synced}
           onOpen={(id) => { setCapture(null); setCaptured(null); setModuleId(id); }}
           onSaves={() => setSaves(true)}
+          onModules={() => setChoosing(true)}
           onMixed={(queue) => {
             setChain({ queue, i: 0 });
             setModuleId(queue[0] ?? null);

@@ -438,6 +438,13 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   resolver problemas, verbos do dia a dia (phrasal verbs) e reações. Frases curtas, para falar e digitar.
 - Continua faltando conteúdo para 6 meses inteiros nesse ritmo; as frases do próprio João completam.
 
+## Central com cinco módulos (v2.47)
+
+- Decisão do João: foco em idiomas (inglês, francês, italiano), música e livros.
+- Tela **Escolher módulos** (link no fim da central): liga e desliga qualquer um, e abre os desligados. Vale por aparelho.
+- Trabalho, estratégia, comunicação e psicologia começam desligados (`hidden: true` em `src/data/modules/index.ts`).
+  Desligado sai da central, da Viagem mista, da Rota e do "＋ Anotar"; continuam nos salvamentos e na sincronização.
+
 ## Sincronização entre aparelhos (v2.46, beta)
 
 - Pedido do João (iPhone + Galaxy Tab S6 Lite). Usa o servidor da Cloudflare; não precisa da chave da Anthropic.

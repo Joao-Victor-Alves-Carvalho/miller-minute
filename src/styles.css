@@ -3769,3 +3769,34 @@ summary:focus-visible,
     margin: 0 0 10px;
   }
 }
+
+.module-picker {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.module-picker li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+}
+
+.module-picker .texts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.module-picker .switch {
+  padding: 8px 0 8px 8px;
+}
+
+.module-picker .link-btn {
+  padding-left: 0;
+}
