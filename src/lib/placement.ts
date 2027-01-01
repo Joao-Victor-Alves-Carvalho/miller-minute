@@ -30,7 +30,7 @@ export function normalizePlacement(value: unknown): PlacementState | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const tried = (value as { tried?: unknown }).tried;
   if (!Array.isArray(tried)) return undefined;
-  return { tried: [...new Set(tried.filter((id): id is string => typeof id === 'string'))] };
+  return { ...value, tried: [...new Set(tried.filter((id): id is string => typeof id === 'string'))] };
 }
 
 /** O formato mais exigente que o módulo permite: digitar do português para o idioma. */

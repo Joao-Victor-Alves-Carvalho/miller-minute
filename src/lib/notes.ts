@@ -9,6 +9,7 @@ export interface Note {
   id: string;
   text: string;
   at: number;
+  /** Uma versão mais nova pode gravar outras situações: a anotação fica guardada, fora da caixa de entrada. */
   status: 'nova' | 'processada' | 'arquivada';
   kind?: NoteKind;
 }
@@ -17,7 +18,7 @@ export function normalizeNotes(value: unknown): Note[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value.filter((note): note is Note =>
     note != null && typeof note.id === 'string' && typeof note.text === 'string' &&
-    Number.isFinite(note.at) && ['nova', 'processada', 'arquivada'].includes(note.status),
+    Number.isFinite(note.at) && typeof note.status === 'string',
   );
 }
 

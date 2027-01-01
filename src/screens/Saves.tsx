@@ -88,20 +88,27 @@ export function Saves({ onBack }: { onBack: () => void }) {
     else setPending({ data: r.data, from: `arquivo de ${when(r.data.at)}`, join: true });
   };
 
+  const apply = (data: SaveData) => {
+    try {
+      applySave(data, localStorage);
+      location.reload();
+    } catch {
+      setMsg('⚠️ Não coube neste aparelho. Nada foi alterado: o progresso de antes continua aqui.');
+    }
+  };
+
   const restore = async () => {
     if (!pending) return;
     // Antes de trocar, guarda o estado atual: dá para desfazer pela lista abaixo.
     await takeSnapshot('antes de restaurar');
-    applySave(pending.data, localStorage);
-    location.reload();
+    apply(pending.data);
   };
 
   /** Soma com o que já está aqui: nada é apagado dos dois lados. */
   const joinHere = async () => {
     if (!pending) return;
     await takeSnapshot('antes de juntar');
-    applySave(mergeSaves(null, collectSave(localStorage, Date.now()), pending.data), localStorage);
-    location.reload();
+    apply(mergeSaves(null, collectSave(localStorage, Date.now()), pending.data));
   };
 
   const askPersist = async () => {

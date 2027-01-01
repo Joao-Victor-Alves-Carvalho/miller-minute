@@ -17,6 +17,7 @@ export function normalizeWriting(value: unknown): Record<string, WritingDay> | u
   return Object.fromEntries(entries.flatMap(([key, entry]): [string, WritingDay][] => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || typeof entry?.topic !== 'string' || !Array.isArray(entry.words)) return [];
     return [[key, {
+      ...entry,
       topic: entry.topic,
       words: entry.words.filter((word) => typeof word?.en === 'string' && typeof word?.pt === 'string'),
       text: typeof entry.text === 'string' ? entry.text : undefined,

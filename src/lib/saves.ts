@@ -1,5 +1,7 @@
 import { hasTranslation } from './translationScripts';
 import { modules } from '../data/modules';
+import { writeProgress } from './progressStore';
+import { isNewerModule, newerFields, readNewer, tooNew, writeNewer } from './saveFormat';
 import { normalizeProgress, type Progress } from './progress';
 import { isMastered } from './srs';
 import { normalizeRoute, ROUTE_KEY, type Route } from './route';
@@ -32,11 +34,10 @@ export interface Snapshot {
 const APPEARANCE_KEY = 'miller-hub:appearance';
 export const LAST_EXPORT_KEY = 'alexandria:last-export';
 const KNOWN_KEYS = new Set(modules.map((m) => m.storageKey));
-const MODULE_IDS = modules.map((m) => m.id);
 
 function readRoute(raw: unknown): Route | null {
   try {
-    return normalizeRoute(typeof raw === 'string' ? JSON.parse(raw) : raw, MODULE_IDS);
+    return normalizeRoute(typeof raw === 'string' ? JSON.parse(raw) : raw);
   } catch {
     return null;
   }
@@ -44,8 +45,9 @@ function readRoute(raw: unknown): Route | null {
 
 /** Junta o progresso guardado de todos os módulos. */
 export function collectSave(storage: Pick<Storage, 'getItem'>, now: number): SaveData {
-  const data: SaveData = { app: 'alexandria', v: 1, at: now, modules: {} };
-  for (const key of KNOWN_KEYS) {
+  const newer = readNewer(storage);
+  const data: SaveData = { ...newer.fields, app: 'alexandria', v: 1, at: now, modules: {} };
+  for (const key of new Set([...KNOWN_KEYS, ...newer.modules])) {
     const raw = storage.getItem(key);
     if (!raw) continue;
     try {
@@ -132,6 +134,8 @@ export function hasProgress(data: SaveData): boolean {
   return summarizeSave(data).length > 0 || !!data.route;
 }
 
+const NEWER_FILE = { ok: false, error: 'Esse progresso é de uma versão mais nova da Alexandria. Atualize o app neste aparelho e tente de novo.' } as const;
+
 export type ParseResult = { ok: true; data: SaveData } | { ok: false; error: string };
 
 const fromBase64Url = (code: string) => {
@@ -155,9 +159,17 @@ export function parseSave(text: string, now: number): ParseResult {
   if (!value || typeof value !== 'object') return { ok: false, error: 'O arquivo está vazio ou corrompido.' };
   const obj = value as Record<string, unknown>;
   if (obj.app === 'alexandria' && obj.modules && typeof obj.modules === 'object') {
+    if (tooNew(obj.v)) return NEWER_FILE;
     const mods: Record<string, unknown> = {};
-    for (const [key, p] of Object.entries(obj.modules as Record<string, unknown>)) if (KNOWN_KEYS.has(key) && asProgress(p)) mods[key] = p;
-    const data: SaveData = { app: 'alexandria', v: 1, at: typeof obj.at === 'number' ? obj.at : now, modules: mods };
+    for (const [key, p] of Object.entries(obj.modules as Record<string, unknown>)) {
+      if (!KNOWN_KEYS.has(key)) {
+        if (isNewerModule(key, p)) mods[key] = p;
+        continue;
+      }
+      if (p && typeof p === 'object' && tooNew((p as { version?: unknown }).version)) return NEWER_FILE;
+      if (asProgress(p)) mods[key] = p;
+    }
+    const data: SaveData = { ...newerFields(obj), app: 'alexandria', v: 1, at: typeof obj.at === 'number' ? obj.at : now, modules: mods };
     if (typeof obj.appearance === 'string') data.appearance = obj.appearance;
     const route = readRoute(obj.route);
     if (route) data.route = route;
@@ -168,11 +180,42 @@ export function parseSave(text: string, now: number): ParseResult {
   return { ok: false, error: 'Isso não parece um salvamento da Alexandria.' };
 }
 
-/** Grava um salvamento no aparelho (só os módulos que ele tem; os outros ficam como estão). */
-export function applySave(data: SaveData, storage: Pick<Storage, 'setItem'>): void {
-  for (const [key, p] of Object.entries(data.modules)) if (KNOWN_KEYS.has(key) && asProgress(p)) storage.setItem(key, JSON.stringify(p));
-  if (data.appearance) storage.setItem(APPEARANCE_KEY, data.appearance);
-  if (data.route) storage.setItem(ROUTE_KEY, JSON.stringify(data.route));
+/** Grava um salvamento no aparelho (só os módulos que ele tem; os outros ficam como estão). Tudo ou nada. */
+export function applySave(data: SaveData, target: Pick<Storage, 'setItem'> & Partial<Pick<Storage, 'getItem'>>): void {
+  const storage = { getItem: (k: string) => target.getItem?.(k) ?? null, setItem: (k: string, v: string) => target.setItem(k, v) };
+  const undo: [string, string][] = [];
+  const keep = (key: string) => {
+    const before = storage.getItem(key);
+    if (before !== null) undo.push([key, before]);
+  };
+  try {
+    // Primeiro o que esta versão não conhece: assim já fica na lista das próximas cópias.
+    writeNewer(storage, data);
+    for (const [key, p] of Object.entries(data.modules)) {
+      if (KNOWN_KEYS.has(key) ? !asProgress(p) : !isNewerModule(key, p)) continue;
+      keep(key);
+      writeProgress(storage, key, JSON.stringify(p));
+    }
+    if (data.appearance) {
+      keep(APPEARANCE_KEY);
+      storage.setItem(APPEARANCE_KEY, data.appearance);
+    }
+    if (data.route) {
+      keep(ROUTE_KEY);
+      storage.setItem(ROUTE_KEY, JSON.stringify(data.route));
+    }
+  } catch (error) {
+    // Não coube tudo: volta ao que era, em vez de deixar metade de cada.
+    for (const [key, before] of undo.reverse()) {
+      try {
+        if (KNOWN_KEYS.has(key)) writeProgress(storage, key, before);
+        else storage.setItem(key, before);
+      } catch {
+        // segue desfazendo o resto
+      }
+    }
+    throw error;
+  }
 }
 
 const DAY = 86_400_000;
@@ -198,7 +241,7 @@ export function snapshotsToDrop(list: readonly Snapshot[], now: number): number[
 
 /** Mesmo conteúdo do último salvamento (para não guardar repetido). */
 export function sameContent(a: SaveData, b: SaveData): boolean {
-  return JSON.stringify(a.modules) === JSON.stringify(b.modules) && JSON.stringify(a.route ?? null) === JSON.stringify(b.route ?? null);
+  return JSON.stringify(a.modules) === JSON.stringify(b.modules) && JSON.stringify(newerFields(a)) === JSON.stringify(newerFields(b)) && JSON.stringify(a.route ?? null) === JSON.stringify(b.route ?? null);
 }
 
 /** Dias desde a última cópia fora do celular (null = nunca). */

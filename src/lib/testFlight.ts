@@ -102,7 +102,7 @@ function take(value: unknown): Take | undefined {
   const v = value as Record<string, unknown>;
   const at = num(v.at);
   if (at === undefined) return undefined;
-  const out: Take = { at };
+  const out: Take = { ...v, audioId: undefined, durationMs: undefined, text: undefined, at };
   if (v.audioId && str(v.audioId)) out.audioId = v.audioId as string;
   if (num(v.durationMs) !== undefined) out.durationMs = v.durationMs as number;
   if (str(v.text)) out.text = v.text as string;
@@ -113,7 +113,7 @@ function snag(value: unknown): Snag | null {
   if (!value || typeof value !== 'object') return null;
   const v = value as Record<string, unknown>;
   if (!str(v.id) || !str(v.pt) || !CAUSES.includes(v.cause as SnagCause)) return null;
-  const out: Snag = { id: v.id as string, pt: v.pt as string, cause: v.cause as SnagCause };
+  const out: Snag = { ...v, attempt: undefined, solution: undefined, other: undefined, trained: undefined, id: v.id as string, pt: v.pt as string, cause: v.cause as SnagCause };
   for (const key of ['attempt', 'solution', 'other'] as const) if (str(v[key]) !== undefined) out[key] = v[key] as string;
   if (v.trained === true) out.trained = true;
   return out;
@@ -135,6 +135,11 @@ export function normalizeTestFlights(value: unknown): TestFlights | undefined {
     const startedAt = num(v.startedAt);
     if (!str(v.id) || !str(v.topicId) || startedAt === undefined) continue;
     const f: Flight = {
+      ...v,
+      first: undefined,
+      second: undefined,
+      doneAt: undefined,
+      retestOf: undefined,
       id: v.id as string,
       topicId: v.topicId as string,
       startedAt,
@@ -149,7 +154,7 @@ export function normalizeTestFlights(value: unknown): TestFlights | undefined {
     if (str(v.retestOf)) f.retestOf = v.retestOf as string;
     flights.push(f);
   }
-  return { flights: trim(flights) };
+  return { ...value, flights: trim(flights) };
 }
 
 export function topicById(id: string): FlightTopic {

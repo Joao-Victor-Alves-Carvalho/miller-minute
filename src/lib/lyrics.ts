@@ -36,19 +36,25 @@ export function splitLyrics(raw: string, mergeConsecutive = false): string[] {
   return verses;
 }
 
+/** Cópia com os campos novos preservados e sem os opcionais de tipo errado. */
+function clean<T extends object>(value: T, optional: Partial<Record<keyof T, 'string' | 'true'>>): T {
+  const out = { ...value };
+  for (const [key, type] of Object.entries(optional) as [keyof T, string][]) {
+    if (type === 'true' ? out[key] !== true : typeof out[key] !== 'string') delete out[key];
+  }
+  return out;
+}
+
 export function normalizeLyrics(value: unknown): Song[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value.flatMap((song: Partial<Song> | null): Song[] => {
     if (typeof song?.id !== 'string' || typeof song.title !== 'string'
       || typeof song.createdAt !== 'number' || !Number.isFinite(song.createdAt) || !Array.isArray(song.lines)) return [];
     const lines = song.lines.flatMap((line): SongLine[] => typeof line?.text === 'string' && line.text.trim() ? [{
-      text: line.text,
-      ...(typeof line.translation === 'string' && { translation: line.translation }),
-      ...(line.marked === true && { marked: true }),
+      ...clean(line, { translation: 'string', marked: 'true' }),
     }] : []);
     return [{
-      id: song.id, title: song.title, artist: typeof song.artist === 'string' ? song.artist : undefined, lines, createdAt: song.createdAt,
-      ...(song.wordsOff === true && { wordsOff: true as const }),
+      ...clean(song, { wordsOff: 'true' }), id: song.id, title: song.title, artist: typeof song.artist === 'string' ? song.artist : undefined, lines, createdAt: song.createdAt,
     }];
   });
 }

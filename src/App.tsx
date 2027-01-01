@@ -44,7 +44,6 @@ import {
   completeSituation,
   completeStory,
   capabilities,
-  loadProgress,
   newAllowedToday,
   orderByFocus,
   pausedMinutes,
@@ -56,11 +55,12 @@ import {
   finishVoyage,
   BONUS_STEP,
   resume,
-  saveProgress,
   unlockedPacks,
   type Appearance,
   type Progress,
 } from './lib/progress';
+import { createProgressStore, deviceStorage } from './lib/progressStore';
+import { mergeProgress } from './lib/syncMerge';
 import { buildSession, DEFAULT_SESSION, dueItems, mistakeItems, shuffle, unseenItems, type Step } from './lib/session';
 import { MusicEar } from './screens/MusicEar';
 import { Pronunciation } from './screens/Pronunciation';
@@ -157,14 +157,22 @@ interface AppProps {
 export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps) {
   // Voz, rótulos e formatos da disciplina (antes de qualquer tela usar).
   setSubject(module);
-  const [progress, setProgress] = useState<Progress>(() => loadProgress(module.storageKey));
+  const [store] = useState(() => createProgressStore(module.storageKey, deviceStorage));
+  const [progress, setProgress] = useState<Progress>(() => store.load());
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [mood, setMood] = useState<Mood>('idle');
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lastTouch = useRef<number | null>(null);
   const sessionStartMs = useRef(0);
 
-  useEffect(() => saveProgress(progress, module.storageKey), [progress]);
+  // Grava a cada mudança, juntando com o que outra aba tiver gravado (lib/progressStore.ts).
+  const [unsaved, setUnsaved] = useState(false);
+  const persist = useCallback((p: Progress) => {
+    const { progress: next, saved } = store.save(p);
+    setUnsaved(!saved);
+    if (next !== p) setProgress((latest) => (latest === p ? next : mergeProgress(p, latest, next)));
+  }, [store]);
+  useEffect(() => persist(progress), [progress, persist]);
 
   // "Minhas frases": registra os itens para as sessões encontrarem pelo id.
   setCustomItems(progress.custom);
@@ -176,6 +184,23 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
   const [syncing, setSyncing] = useState(false);
   const progressRef = useRef(progress);
   progressRef.current = progress;
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') persist(progressRef.current);
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === module.storageKey) persist(progressRef.current);
+    };
+    window.addEventListener('storage', onStorage);
+    // Uma aba congelada pelo sistema não recebe o aviso: confere ao voltar.
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [persist]);
   const syncingRef = useRef(false);
 
   const sync = useCallback(async () => {
@@ -215,9 +240,10 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
   useEffect(() => {
     const now = Date.now();
     const { progress: withMedals, awarded } = awardMedals(progress, now, module);
-    const { progress: next, found } = awardFinds(withMedals, now, module.scenes);
+    const { found } = awardFinds(withMedals, now, module.scenes);
     if (awarded.length > 0 || found.length > 0) {
-      setProgress(next);
+      // Sobre o progresso mais recente: a gravação acima pode ter acabado de juntar o de outra aba.
+      setProgress((p) => awardFinds(awardMedals(p, now, module).progress, now, module.scenes).progress);
       setToasts((t) => [
         ...t,
         ...awarded,
@@ -449,6 +475,13 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
     <>
       <Aurora mood={mood} colors={theme.colors} />
       <main className="app">
+        {(unsaved || store.damaged) && (
+          <p role="alert" className="settings-card glass small" style={{ margin: '0 0 14px' }}>
+            {unsaved
+              ? '⚠️ Não consegui salvar neste aparelho (pode ser falta de espaço). Libere espaço antes de fechar o app.'
+              : '⚠️ O progresso deste módulo não pôde ser lido. Guardei o original; para recuperar, volte à central e abra Salvamentos.'}
+          </p>
+        )}
         <AnimatePresence mode="wait">
           <motion.div
             key={screenKey}
