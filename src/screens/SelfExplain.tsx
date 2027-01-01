@@ -7,6 +7,8 @@ import { explainEntries, missingPoints, pointCard, pointCarded, type Explanation
 import type { CardState } from '../lib/srs';
 
 interface Props {
+  /** Conteúdo que já abre na tela (veio da biblioteca). */
+  initial?: string;
   concepts: readonly ExplainConcept[];
   items: readonly Item[];
   cards: Readonly<Record<string, CardState>>;
@@ -23,9 +25,9 @@ type Step = 'write' | 'compare' | 'done';
 const dateText = (ms: number) => new Date(ms).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 
 /** Explique com suas palavras (beta): escrever sem consultar, comparar e criar cartões do que faltou. */
-export function SelfExplain({ concepts, items, cards, explanations, custom, cardTitle, onSave, onCard, onBack }: Props) {
+export function SelfExplain({ initial, concepts, items, cards, explanations, custom, cardTitle, onSave, onCard, onBack }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [current, setCurrent] = useState<string | null>(null);
+  const [current, setCurrent] = useState<string | null>(initial ?? null);
   const [step, setStep] = useState<Step>('write');
   const [text, setText] = useState('');
   const [cited, setCited] = useState<number[]>([]);

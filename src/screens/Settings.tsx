@@ -346,7 +346,7 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
             className="btn btn-primary"
             style={{ flex: 1 }}
             onClick={async () => {
-              await saveFile('lembrete-miller-minute.ics', 'text/calendar', buildReminderIcs(time, APP_URL, new Date()));
+              await saveFile('lembrete-alexandria.ics', 'text/calendar', buildReminderIcs(time, APP_URL, new Date()));
               flash('Abra o arquivo para adicionar o lembrete à sua agenda.');
             }}
           >
@@ -368,7 +368,7 @@ export function Settings({ progress, setProgress, aiConfig, onAiConfig, onBack, 
             type="button"
             className="btn btn-ghost"
             style={{ flex: 1 }}
-            onClick={() => saveFile(`miller-minute-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', backupJson(progress))}
+            onClick={() => saveFile(`alexandria-modulo-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', backupJson(progress))}
           >
             💾 Salvar arquivo
           </button>

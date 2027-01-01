@@ -156,11 +156,11 @@ export function Home(props: Props) {
         </button>
         {module.id === 'ingles' ? (
           <h1 className="logo">
-            miller <span>minute.</span>
+            Miller <span>Minute</span>
           </h1>
         ) : (
           <h1 className="logo">
-            {module.area.toLowerCase()}<span>.</span>
+            {module.area}
           </h1>
         )}
         <span className="spacer" />
@@ -200,8 +200,6 @@ export function Home(props: Props) {
             className="btn btn-primary btn-block"
             onClick={() => (next ? onStep(next) : onStart())}
             whileTap={{ scale: 0.96 }}
-            animate={{ boxShadow: ['0 10px 40px -10px rgba(139,92,246,.7)', '0 10px 50px -6px rgba(34,211,238,.7)', '0 10px 40px -10px rgba(139,92,246,.7)'] }}
-            transition={{ duration: 3, repeat: Infinity }}
           >
             {next && next.slot !== 'review' ? `${next.emoji} ${next.title}` : `🚀 ${!seenAny ? 'Primeira decolagem' : next ? 'Decolar' : 'Mais uma viagem'}`}
           </motion.button>

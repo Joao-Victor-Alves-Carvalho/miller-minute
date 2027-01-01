@@ -1,0 +1,26 @@
+/* Renaissance Design System 0.2.0. Arquivo gerado: edite src/ e rode "npm run build". */
+@layer ren.tokens, ren.base, ren.components;
+@layer ren.tokens {
+  :root[data-ren-app='alexandria'], [data-ren-app='alexandria'] {
+    --ren-l-accent: #35664D;
+    --ren-l-accent-hover: #275840;
+    --ren-l-accent-active: #1B4D35;
+    --ren-l-on-accent: #FFFDF8;
+    --ren-l-accent-soft: #EBEEE7;
+    --ren-l-on-accent-soft: #35664D;
+    --ren-l-accent-line: #B8C8BC;
+    --ren-l-plate: #35664D;
+    --ren-l-on-plate: #FBF8F1;
+    --ren-l-plate-line: #95C5A6;
+    --ren-d-accent: #95C5A6;
+    --ren-d-accent-hover: #A5D5B6;
+    --ren-d-accent-active: #86B597;
+    --ren-d-on-accent: #17181A;
+    --ren-d-accent-soft: #303836;
+    --ren-d-on-accent-soft: #95C5A6;
+    --ren-d-accent-line: #4C5F55;
+    --ren-d-plate: #2F5A44;
+    --ren-d-on-plate: #FBF8F1;
+    --ren-d-plate-line: #95C5A6;
+  }
+}

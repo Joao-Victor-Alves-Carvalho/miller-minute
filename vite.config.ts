@@ -15,13 +15,14 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js', 'modules/*.svg'],
+      includeAssets: ['push-sw.js', 'modules/*.svg', 'renaissance/fonts/*.woff2', 'renaissance/marca/*.{png,svg}'],
       workbox: {
         // Recebe as notificações push (ver public/push-sw.js).
         importScripts: ['push-sw.js'],
         // Vozes gravadas: fora do pacote de atualização (são ~28 MB). O app baixa aos poucos, com
         // progresso visível (src/lib/voiceStore.ts), no cache "alexandria-voices"; daqui elas tocam offline.
-        globIgnores: ['**/voices/**'],
+        // O JavaScript do Design System não é usado: o React controla menus e diálogos.
+        globIgnores: ['**/voices/**', 'renaissance/js/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => /\/voices\/(en|fr|it|pt)\/[0-9a-z]+\.mp3$/.test(url.pathname),
@@ -39,7 +40,7 @@ export default defineConfig({
       manifest: {
         name: 'Alexandria',
         short_name: 'Alexandria',
-        description: 'Central de aprendizado offline com revisão espaçada, idiomas e casos interativos.',
+        description: 'Biblioteca de conhecimento, aprendizado e estudos, com revisão espaçada e uso offline.',
         lang: 'pt-BR',
         start_url: '.',
         share_target: {
@@ -51,12 +52,15 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         // Sem `orientation`: o app gira junto com o aparelho (tela deitada no tablet).
-        background_color: '#07070d',
-        theme_color: '#07070d',
+        // Cores e ícones de public/renaissance/marca/manifest.partial.json. Sem `id`: start_url e scope identificam a instalação.
+        background_color: '#FAF6ED',
+        theme_color: '#FFFDF8',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'renaissance/marca/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'renaissance/marca/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'renaissance/marca/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'renaissance/marca/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'renaissance/marca/monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
         ],
       },
     }),

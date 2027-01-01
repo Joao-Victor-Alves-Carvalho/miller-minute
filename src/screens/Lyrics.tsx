@@ -13,6 +13,8 @@ import { speakOnDevice, stopSpeaking } from '../lib/speech';
 import { inTarget } from '../lib/subject';
 
 interface Props {
+  /** Conteúdo que já abre na tela (veio da biblioteca). */
+  initial?: string;
   songs: readonly Song[];
   speechLang: string;
   cardTitle: string;
@@ -33,8 +35,8 @@ interface Props {
 
 type Page = { name: 'list' } | { name: 'add' } | { name: 'study' | 'edit'; id: string };
 
-export function Lyrics({ songs, speechLang, cardTitle, onUpdate, onCards, items, cards, onWordCards, dictionaryOn, onTrain, onBack }: Props) {
-  const [page, setPage] = useState<Page>({ name: 'list' });
+export function Lyrics({ songs, initial, speechLang, cardTitle, onUpdate, onCards, items, cards, onWordCards, dictionaryOn, onTrain, onBack }: Props) {
+  const [page, setPage] = useState<Page>(() => (initial && songs.some((s) => s.id === initial) ? { name: 'study', id: initial } : { name: 'list' }));
   const heading = useRef<HTMLHeadingElement>(null);
   const song = 'id' in page ? songs.find(({ id }) => id === page.id) : undefined;
   const list = () => setPage({ name: 'list' });

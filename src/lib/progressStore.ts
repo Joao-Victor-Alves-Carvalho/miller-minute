@@ -18,6 +18,11 @@ export const deviceStorage: ProgressStorage = {
 };
 
 const lineageKey = (key: string) => `alexandria:linhagem:${key}`;
+/**
+ * A mesma anotação, gravada ANTES do progresso. Entre abas, cada gravação chega separada: a outra podia ler
+ * o progresso novo ainda sem a linhagem, tratar como desconhecido e trazer de volta o que foi apagado.
+ */
+const aheadKey = (key: string) => `${lineageKey(key)}:antes`;
 const KEEP_IDS = 200;
 /** Estados completos que a aba lembra para usar como base. */
 const KEEP_STATES = 8;
@@ -45,12 +50,14 @@ function hashOf(raw: string): string {
 /** Estados dos quais `raw` veio, do mais novo ao mais antigo (ele mesmo primeiro). */
 function lineageOf(storage: ProgressStorage, key: string, raw: string): string[] {
   const own = hashOf(raw);
-  try {
-    const list = JSON.parse(storage.getItem(lineageKey(key)) ?? '[]') as unknown;
-    // Gravação de quem não anota a linhagem: a lista guardada é de outro estado.
-    if (Array.isArray(list) && list[0] === own) return list.filter((id): id is string => typeof id === 'string');
-  } catch {
-    // ilegível: trata como desconhecida
+  for (const place of [lineageKey(key), aheadKey(key)]) {
+    try {
+      const list = JSON.parse(storage.getItem(place) ?? '[]') as unknown;
+      // Gravação de quem não anota a linhagem: a lista guardada é de outro estado.
+      if (Array.isArray(list) && list[0] === own) return list.filter((id): id is string => typeof id === 'string');
+    } catch {
+      // ilegível: trata como desconhecida
+    }
   }
   return [own];
 }
@@ -60,12 +67,16 @@ export function writeProgress(storage: ProgressStorage, key: string, raw: string
   const previous = storage.getItem(key);
   if (previous === raw) return;
   const ids = [...new Set([hashOf(raw), ...(previous === null ? [] : lineageOf(storage, key, previous)), ...parents])];
+  const note = (place: string) => {
+    try {
+      storage.setItem(place, JSON.stringify(ids.slice(0, KEEP_IDS)));
+    } catch {
+      // sem espaço para a anotação: a próxima junção usa a união, que não perde nada
+    }
+  };
+  note(aheadKey(key));
   storage.setItem(key, raw);
-  try {
-    storage.setItem(lineageKey(key), JSON.stringify(ids.slice(0, KEEP_IDS)));
-  } catch {
-    // sem espaço para a anotação: a próxima junção usa a união, que não perde nada
-  }
+  note(lineageKey(key));
 }
 
 const parse = (raw: string): Progress | null => {

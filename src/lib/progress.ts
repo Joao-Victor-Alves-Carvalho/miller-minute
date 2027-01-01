@@ -2,6 +2,7 @@ import { voiceHash } from './voiceKeys';
 import { normalizeLyrics, type Song } from './lyrics';
 import { normalizePlacement, type PlacementState } from './placement';
 import { normalizeExplanations, type Explanations } from './selfExplain';
+import { normalizeSaved, type SavedMarks } from './saved';
 import { normalizeMissions, type Missions } from './mission';
 import { normalizeTestFlights, type TestFlights } from './testFlight';
 import { normalizeTranslationDrafts, type TranslationDrafts } from './translationScripts';
@@ -90,6 +91,8 @@ export interface Progress {
   missions?: Missions;
   /** Voo de teste (beta): voos, travas e referências dos áudios (os áudios ficam no IndexedDB). */
   testFlights?: TestFlights;
+  /** Guardados para rever depois (`tipo:id`; ver lib/saved.ts). */
+  saved?: SavedMarks;
   /** Fila da IA: textos escritos (inclusive offline) esperando correção. */
   aiQueue: AiJob[];
   /** Chamadas da Endurance concluídas. */
@@ -373,6 +376,7 @@ export function normalizeProgress(parsed: Partial<Progress>): Progress {
     explanations: normalizeExplanations(parsed.explanations),
     missions: normalizeMissions(parsed.missions),
     testFlights: normalizeTestFlights(parsed.testFlights),
+    saved: normalizeSaved(parsed.saved),
     aiQueue: Array.isArray(parsed.aiQueue) ? parsed.aiQueue : [],
     calls: { ...base.calls, ...parsed.calls },
     confusions: { ...parsed.confusions },

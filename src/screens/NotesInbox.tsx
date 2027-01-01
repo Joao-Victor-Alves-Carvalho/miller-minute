@@ -10,8 +10,10 @@ const models = [
   { id: 'why', label: 'Por quê', front: 'Sua pergunta de por quê', back: 'Explique a razão' },
 ] as const;
 
-export function NotesInbox({ notes, mineTitle, onProcess, onArchive, onBack }: {
+export function NotesInbox({ notes, first, mineTitle, onProcess, onArchive, onBack }: {
   notes: readonly Note[] | undefined;
+  /** Anotação que abre primeiro (veio da biblioteca). */
+  first?: string;
   mineTitle: string;
   onProcess: (id: string, draft: NoteDraft) => void;
   onArchive: (id: string) => void;
@@ -19,7 +21,7 @@ export function NotesInbox({ notes, mineTitle, onProcess, onArchive, onBack }: {
 }) {
   const [later, setLater] = useState<string[]>([]);
   const [message, setMessage] = useState('');
-  const note = nextNote(notes, later);
+  const note = nextNote(notes, later, 'note', first);
   const pending = newNotes(notes).length;
 
   return (

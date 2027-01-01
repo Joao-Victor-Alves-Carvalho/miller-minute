@@ -196,6 +196,7 @@ export function mergeProgress(baseRaw: Partial<Progress> | null, localRaw: Parti
     missions: mapOf(listOf(deep(prefer), byAt)),
     aiQueue: listOf((x, y, z) => ((z as Obj).status === 'done' ? z : (y as Obj).status === 'done' ? y : deep(prefer)(x, y, z)), (x, y) => byAt(y, x)),
     confusions: mapOf((x, y, z) => (setOf(x, y, z) as string[]).slice(0, 5)),
+    saved: mapOf(fields(prefer, { at: max })),
     anchors: mapOf((_x, y, z) => (num((y as Obj).at) >= num((z as Obj).at) ? y : z)),
     palace: fields(prefer, { best: max, walks: add, images: mapOf(text) }),
   };

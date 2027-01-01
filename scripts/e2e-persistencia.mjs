@@ -5,44 +5,16 @@
  *   node scripts/e2e-persistencia.mjs <dist da versão publicada> <dist da versão nova>
  */
 import { execSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { extname, join } from 'node:path';
+import { join } from 'node:path';
+import { chromium, host, report } from './e2e-comum.mjs';
 
-const load = createRequire(import.meta.url);
-let chromium;
-try {
-  ({ chromium } = load('playwright'));
-} catch {
-  ({ chromium } = load(join(execSync('npm root -g').toString().trim(), 'playwright')));
-}
 const [oldDir, newDir] = process.argv.slice(2);
 if (!oldDir || !newDir) throw new Error('Informe as duas pastas de build.');
 
 const KEY = 'loop-english:v1';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
-let failures = 0;
-const log = [];
-const check = (scene, what, ok, detail = '') => {
-  if (!ok) failures++;
-  log.push(`${ok ? '✓' : '✗'} [${scene}] ${what}${detail ? ` (${detail})` : ''}`);
-};
-
-/** Servidor que pode trocar de versão no meio, como numa publicação. */
-async function host(dir) {
-  const state = { dir };
-  const server = createServer((req, res) => {
-    let file = join(state.dir, decodeURIComponent(req.url.split('?')[0]));
-    if (file.endsWith('/')) file += 'index.html';
-    if (!existsSync(file) || !statSync(file).isFile()) return void res.writeHead(404).end();
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
-    createReadStream(file).pipe(res);
-  });
-  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-  return { url: `http://127.0.0.1:${server.address().port}/`, use: (d) => (state.dir = d), close: () => server.close() };
-}
+const { log, check, finish } = report();
 
 const card = (at) => ({ box: 2, due: at + 9e8, correct: 2, wrong: 0, lastSeen: at, stability: 5, difficulty: 5, reps: 2, lapses: 0, state: 2 });
 const seed = () => {
@@ -278,8 +250,4 @@ const scenes = [
   timed('abas antiga', twoTabs(browser, 'duas abas, versão publicada', oldDir)), timed('abas nova', twoTabs(browser, 'duas abas, versão nova', newDir)),
   timed('atualização', updateAndOffline(browser)), timed('queda', crash()), timed('arquivos', files(browser)), timed('ilegível', damaged(browser)),
 ];
-for (const r of await Promise.allSettled(scenes)) if (r.status === 'rejected') check('roteiro', String(r.reason?.message ?? r.reason).split('\n').slice(0, 3).join(' '), false);
-await browser.close();
-console.log(log.sort().join('\n'));
-console.log(failures ? `\n${failures} problema(s).` : '\nTudo certo.');
-process.exit(failures ? 1 : 0);
+await finish(scenes, () => browser.close());

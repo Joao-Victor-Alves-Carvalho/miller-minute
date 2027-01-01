@@ -1,4 +1,4 @@
-/* Notificações do Miller Minute (importado pelo service worker gerado pelo Vite PWA). */
+/* Notificações da Alexandria (importado pelo service worker gerado pelo Vite PWA). */
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -6,12 +6,12 @@ self.addEventListener('push', (event) => {
   } catch (e) {
     data = { body: event.data ? event.data.text() : '' };
   }
-  const title = data.title || 'Miller Minute';
+  const title = data.title || 'Alexandria';
   event.waitUntil(
     self.registration.showNotification(title, {
-      body: data.body || 'Hora do inglês!',
-      icon: 'icon-192.png',
-      badge: 'icon-192.png',
+      body: data.body || 'Hora de estudar!',
+      icon: 'renaissance/marca/icon-192.png',
+      badge: 'renaissance/marca/monochrome-512.png',
       tag: data.tag || 'miller-minute',
       renotify: true,
       data: { url: data.url || './' },

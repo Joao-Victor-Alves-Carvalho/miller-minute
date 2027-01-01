@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import type { LearningModule } from '../data/modules';
 import { loadProgress } from '../lib/progress';
 import { isMastered } from '../lib/srs';
+import { IconSearch } from '../components/Icons';
 import { ModuleIcon } from '../components/ModuleIcon';
 import { shownModules } from '../lib/shownModules';
 import { SyncLine } from '../components/SyncCard';
@@ -48,11 +49,13 @@ function stats(m: LearningModule): { seen: number; mastered: number; total: numb
 }
 
 /** Central de aprendizado: a galeria de módulos. O Miller Minute (inglês) é um deles. */
-export function Hub({ synced, onOpen, onSaves, onModules, onMixed, onCapture, capture, captured, showNotes, showPhrases }: {
+export function Hub({ synced, onOpen, onSaves, onLibrary, onModules, onMixed, onCapture, capture, captured, showNotes, showPhrases }: {
   /** Muda quando chega progresso de outro aparelho. */
   synced: number;
   onOpen: (id: string) => void;
   onSaves: () => void;
+  /** Busca e guardados. */
+  onLibrary: (tab: 'busca' | 'guardados') => void;
   /** Escolher quais módulos aparecem aqui. */
   onModules: () => void;
   /** Viagem mista (beta): fila de módulos com revisões. */
@@ -97,10 +100,8 @@ export function Hub({ synced, onOpen, onSaves, onModules, onMixed, onCapture, ca
   return (
     <section className="screen wide" aria-label="Central de aprendizado">
       <motion.header className="row" {...enter(0)}>
-        <img className="logo-mark" src="./icon.svg" alt="" width={44} height={44} />
-        <h1 className="logo">
-          alexandria<span>.</span>
-        </h1>
+        <span className="logo-mark" aria-hidden="true" />
+        <h1 className="logo">Alexandria</h1>
         <span className="spacer" />
         <button type="button" className="icon-btn" onClick={onSaves} aria-label="Salvamentos">
           <span aria-hidden="true" style={{ fontSize: 20 }}>
@@ -109,12 +110,14 @@ export function Hub({ synced, onOpen, onSaves, onModules, onMixed, onCapture, ca
         </button>
       </motion.header>
       <motion.p className="muted" style={{ margin: 0 }} {...enter(1)}>
-        Toda a sua biblioteca de aprendizado num só lugar. Cada app usa o mesmo método: toda ideia nova que funciona entra em todos.
+        A biblioteca acesa: tudo o que você estuda e anota, num só lugar, mesmo sem internet.
       </motion.p>
 
-      {onCapture && !capture && (
-        <div><button className="btn btn-ghost" type="button" onClick={onCapture}>＋ Anotar <span className="chip">beta</span></button></div>
-      )}
+      <div className="hub-actions">
+        <button className="btn btn-ghost" type="button" onClick={() => onLibrary('busca')}><IconSearch /> Buscar</button>
+        <button className="btn btn-ghost" type="button" onClick={() => onLibrary('guardados')}>Guardados</button>
+        {onCapture && !capture && <button className="btn btn-ghost" type="button" onClick={onCapture}>＋ Anotar</button>}
+      </div>
       {capture}
       {captured && <p role="status" className="small">{captured}</p>}
 
@@ -180,7 +183,7 @@ export function Hub({ synced, onOpen, onSaves, onModules, onMixed, onCapture, ca
       <button type="button" className="link-btn" style={{ alignSelf: 'center' }} onClick={onModules}>Escolher módulos</button>
 
       <motion.div className="glass hub-shared" {...enter(3 + modules.length)}>
-        <p className="eyebrow">Compartilhado entre todos os apps</p>
+        <p className="eyebrow">Compartilhado entre todos os módulos</p>
         <div className="chips-row">
           {SHARED.map((t) => (
             <span key={t} className="chip">

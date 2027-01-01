@@ -1,12 +1,20 @@
-# Miller Minute
+# Alexandria
 
-Aplicativo de quiz para aprender inglês com repetição: no começo para decorar e, com o tempo,
-com repetição espaçada e prática de recuperação. Funciona como app instalável (PWA) no Android
-e no iPhone, offline, sem conta e sem servidor. O nome é uma homenagem ao filme Interestelar: no planeta de Miller, uma hora vale sete anos; aqui, poucos minutos por dia valem anos de inglês. O visual ainda é provisório.
+*A biblioteca acesa.* Biblioteca pessoal de conhecimento, aprendizado e estudos do ecossistema **Renaissance**:
+idiomas, música, livros e cartões próprios, com repetição espaçada e prática de recuperação. É um app
+instalável (PWA) no Android e no iPhone; funciona offline, sem conta e sem servidor.
+
+**De onde veio:** nasceu como **Miller Minute**, um quiz de inglês em homenagem ao filme Interestelar (no planeta
+de Miller, uma hora vale sete anos). Esse continua sendo o nome do módulo de inglês, e também aparece no endereço,
+no repositório e em chaves internas: mudá-los apagaria progresso ou quebraria a instalação.
 
 **App publicado:** https://joao-victor-alves-carvalho.github.io/miller-minute/
 
-Plano, métodos e regras do agendamento: [docs/PLANO.md](docs/PLANO.md).
+Plano, métodos e regras do agendamento: [docs/PLANO.md](docs/PLANO.md). Identidade, links internos e
+compatibilidade: [docs/RENAISSANCE.md](docs/RENAISSANCE.md).
+
+A marca e os símbolos em `public/renaissance/marca` têm todos os direitos reservados; as fontes usam a licença OFL
+(textos em `public/renaissance/fonts`).
 
 ## Rodar no computador
 

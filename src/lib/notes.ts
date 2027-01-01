@@ -39,9 +39,10 @@ export function sharedNote(hash: string): string | null {
   return new URLSearchParams(hash.replace(/^#/, '')).get('anotar');
 }
 
-export function nextNote(notes: readonly Note[] | undefined, later: readonly string[], kind: NoteKind = 'note'): Note | undefined {
+export function nextNote(notes: readonly Note[] | undefined, later: readonly string[], kind: NoteKind = 'note', first?: string): Note | undefined {
   const inbox = newNotes(notes, kind);
-  return inbox.find((note) => !later.includes(note.id));
+  const waiting = inbox.filter((note) => !later.includes(note.id));
+  return waiting.find((note) => note.id === first) ?? waiting[0];
 }
 
 export function archiveNote(progress: Progress, id: string): Progress {

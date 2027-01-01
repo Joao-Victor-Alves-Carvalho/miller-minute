@@ -15,6 +15,8 @@ import {
 } from '../lib/translationScripts';
 
 interface Props {
+  /** Conteúdo que já abre na tela (veio da biblioteca). */
+  initial?: string;
   language: ScriptLanguage;
   speechLang: string;
   drafts?: TranslationDrafts;
@@ -23,8 +25,11 @@ interface Props {
   onBack: () => void;
 }
 
-export function TranslationScripts({ language, speechLang, drafts, audio, onAnswer, onBack }: Props) {
-  const [current, setCurrent] = useState<number | null>(null);
+export function TranslationScripts({ initial, language, speechLang, drafts, audio, onAnswer, onBack }: Props) {
+  const [current, setCurrent] = useState<number | null>(() => {
+    const i = translationScripts.findIndex((s) => s.id === initial);
+    return i < 0 ? null : i;
+  });
   const [direction, setDirection] = useState<TranslationDirection>('from-portuguese');
   const title = useRef<HTMLHeadingElement>(null);
   const script = current === null ? undefined : translationScripts[current];

@@ -8,6 +8,12 @@ export const IconCheck = (p: P) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
+export const IconSearch = (p: P) => (
+  <svg {...base} width={20} height={20} strokeWidth={2} {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </svg>
+);
 export const IconX = (p: P) => (
   <svg {...base} {...p}>
     <path d="M6 6l12 12M18 6L6 18" />
