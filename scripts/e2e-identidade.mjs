@@ -4,6 +4,8 @@
  *
  *   node scripts/e2e-identidade.mjs <dist da versão publicada> <dist da versão nova> [pasta das capturas]
  */
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer as createVite } from 'vite';
 import { chromium, devices, host, report } from './e2e-comum.mjs';
@@ -47,6 +49,9 @@ const page = async (context, url, seeded = true) => {
   const p = await context.newPage();
   p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => check('erros', e.message, false));
+  // Sem servidor configurado, o app não fala com ninguém de fora; e nada próprio pode faltar na subpasta.
+  p.on('request', (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(new URL(url).origin)) check('rede', `pedido para fora: ${r.url()}`, false); });
+  p.on('response', (r) => { if (r.status() >= 400 && !/\/(voices|dict)\//.test(r.url())) check('rede', `faltou ${r.url()}`, false); });
   if (seeded) {
     await p.goto(url);
     await p.evaluate((all) => Object.entries(all).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))), store());
@@ -191,6 +196,92 @@ async function tabs(browser) {
   site.close();
 }
 
+/** Apagar de verdade: com outra aba estudando, depois de recarregar, sem internet e nas cópias. */
+async function removal(browser) {
+  const scene = 'exclusões';
+  const site = await host(newDir);
+  const context = await browser.newContext({ acceptDownloads: true, reducedMotion: 'reduce' });
+  const a = await page(context, site.url);
+  await a.evaluate(([k, id]) => { const p = JSON.parse(localStorage.getItem(k)); p.saved = { 'cartao:mine:lighthouse-keeper': { at: 1 }, [`nota:${id}`]: { at: 2 } }; localStorage.setItem(k, JSON.stringify(p)); }, [EN, uuid(1)]);
+  await a.reload();
+  const copy = async () => {
+    await a.goto('about:blank');
+    await a.goto(site.url);
+    await a.getByRole('button', { name: 'Salvamentos' }).click();
+    const download = a.waitForEvent('download');
+    await a.getByRole('button', { name: /Salvar cópia agora/ }).click();
+    return readFileSync(await (await download).path(), 'utf8');
+  };
+  const before = await copy();
+  await a.goto('about:blank');
+  await a.goto(site.url);
+  await a.waitForFunction(() => navigator.serviceWorker.controller);
+
+  const b = await page(context, site.url, false);
+  await b.goto(site.url);
+  await b.locator('.hub-card').first().click();
+  const stir = async () => {
+    if ((await b.locator('[role=switch]').count()) === 0) await b.getByRole('button', { name: /Ajustes/ }).first().click();
+    await b.locator('[role=switch]').first().click();
+    await b.waitForTimeout(300);
+  };
+  await stir();
+  await a.locator('.hub-card').first().click();
+  await a.getByRole('button', { name: /^.*Frases e escrita/ }).first().click();
+  await a.getByRole('button', { name: /Minhas frases/ }).last().click();
+  await a.getByRole('button', { name: 'Apagar o cartão lighthouse keeper' }).click();
+  await a.waitForTimeout(300);
+  await stir();
+  await a.goto('about:blank');
+  await a.goto(site.url);
+  await a.locator('.hub-card').first().click();
+  await a.getByRole('button', { name: /^.*Ouvir e ler/ }).first().click();
+  await a.getByRole('button', { name: /Letras de música/ }).last().click();
+  await a.getByRole('button', { name: /Canção inventada/ }).first().click();
+  await a.getByRole('button', { name: 'Apagar música' }).click();
+  await a.getByRole('button', { name: 'Confirmar exclusão' }).click();
+  await a.waitForTimeout(300);
+  await stir();
+  const gone = async () => { const p = (await read(a))[EN]; return p.custom.length === 0 && p.lyrics.length === 0 && p.notes.length === 3 && p.totalAnswers === 40; };
+  check(scene, 'cartão e música apagados não voltam quando a outra aba grava', await gone());
+
+  await context.setOffline(true);
+  await a.goto('about:blank');
+  await a.goto(site.url);
+  await stir();
+  await a.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await a.getByRole('searchbox').fill('lighthouse');
+  await a.getByText('Nada encontrado').waitFor();
+  check(scene, 'sem internet e depois de reabrir, continuam apagados e fora da busca', await gone());
+  await a.getByRole('button', { name: /^Guardados/ }).click();
+  await a.getByRole('button', { name: /^Já revi Conteúdo que não está/ }).click();
+  await a.waitForTimeout(300);
+  check(scene, 'o guardado de um item apagado é avisado e sai da lista; o outro fica', Object.keys((await read(a))[EN].saved).join() === `nota:${uuid(1)}`);
+  await context.setOffline(false);
+
+  const after = await copy();
+  check('cópias', 'a cópia nova não traz o que foi apagado, e a antiga ainda tem', !/lighthouse|inventada/.test(after) && /lighthouse/.test(before) && /inventada/.test(before));
+  await b.close();
+  const restore = async (text) => {
+    const path = join(mkdtempSync(join(tmpdir(), 'alexandria-e2e-')), 'copia.json');
+    writeFileSync(path, text);
+    await a.goto('about:blank');
+    await a.goto(site.url);
+    await a.getByRole('button', { name: 'Salvamentos' }).click();
+    await a.locator('input[type=file]').setInputFiles(path);
+    const done = a.waitForEvent('load');
+    await a.getByRole('button', { name: 'Substituir' }).click();
+    await done;
+    await a.waitForTimeout(500);
+    return read(a);
+  };
+  check('cópias', 'Substituir pela antiga traz tudo de volta, com os guardados', contains(await restore(before), JSON.parse(before).modules));
+  const last = await restore(after);
+  check('cópias', 'Substituir pela nova volta ao estado depois das exclusões', (await gone()) && contains(last, JSON.parse(after).modules));
+  await context.close();
+  site.close();
+}
+
 /** Contraste do texto visível com o fundo sólido mais próximo (WCAG AA). */
 const contrast = () => {
   const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
@@ -286,7 +377,7 @@ const iphone = devices['iPhone 15'];
 const landscape = devices['iPhone 15 landscape'];
 const tab = { viewport: { width: 800, height: 1200 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true };
 await finish([
-  update(browser), links(browser), tabs(browser), inbox(browser),
+  update(browser), links(browser), tabs(browser), removal(browser), inbox(browser),
   device(browser, 'iPhone 15', iphone, 'dark'), device(browser, 'iPhone 15', iphone, 'light'), device(browser, 'iPhone 15 deitado', landscape, 'light'),
   device(browser, 'Tab S6 Lite', tab, 'dark'), device(browser, 'Tab S6 Lite deitado', { ...tab, viewport: { width: 1200, height: 800 } }, 'light'),
 ], () => browser.close());

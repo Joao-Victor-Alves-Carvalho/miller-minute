@@ -31,6 +31,8 @@ Cartão próprio tem a frase no identificador; no endereço vai só uma assinatu
 
 - Testes de unidade, tipos e build; `scripts/e2e-persistencia.mjs`, `scripts/e2e-identidade.mjs` e `scripts/e2e-webkit.mjs`.
 - Atualização real 2.47.1 → 2.48.0 pelo service worker no mesmo endereço, 9 módulos comparados campo a campo, e volta à 2.47.1.
+- Conferência antes da publicação: app servido na subpasta `/miller-minute/`, sem arquivo faltando nem pedido para fora; cartão e
+  música apagados não voltam (outra aba, reabertura, offline); cópia nova sem o que foi apagado e "Substituir" nos dois sentidos.
 - iPhone 15 (em pé e deitado) e Galaxy Tab S6 Lite: **tamanho de tela emulado no Chromium**, com largura, contraste AA e toque.
 - WebKit: motor real (WebKitGTK 2.52) no Linux. **Não é o Safari do iPhone**: falta conferir nos aparelhos.
 
@@ -69,10 +71,21 @@ mesmo id, sem duplicar; incluir a caixa nas cópias (ela **não** entra hoje); d
 Se aprovado, muda só o texto exibido (`name` em `src/data/modules/index.ts`, ajustando as citações). `id`, `storageKey`, pacotes e
 casos ficam, então cartões, progresso, cópias e links continuam valendo.
 
+## Publicação (só com autorização do João)
+
+1. João salva uma cópia em 💾 Salvamentos, em cada aparelho.
+2. Squash merge do PR #78 com o CI verde. Não aciona o servidor: nada muda em `worker/`.
+3. Workflow `Deploy` na `main`. **Não** rodar "Deploy do servidor da IA".
+4. Conferir o endereço publicado e a versão 2.48.0 no rodapé (fechar e abrir o app, se preciso).
+5. Problema? Reverter o commit do merge por PR e rodar o `Deploy` de novo: os dados continuam legíveis.
+
+A sincronização só age com endereço e código do servidor salvos nos Ajustes, e esse servidor nunca foi publicado. Esta versão não
+muda isso. "Juntar" uma cópia antiga é uma união: itens apagados depois dela podem voltar. Para evitar, use "Substituir".
+
 ## HANDOFF
 
 - **Estado:** pronto para revisão no PR. Sem merge, sem publicação, sem servidor ou sincronização ligados.
 - **Atualizar o Design System:** no `renaissance-design`, `node scripts/incorporar.mjs alexandria <repo>/public/renaissance`, e
   depois o mesmo com `--verificar`. Nunca editar os arquivos copiados.
 - **Tipo de conteúdo novo:** `CONTENT_KINDS` (`links.ts`), `moduleEntries` e `KIND_LABELS` (`library.ts`), `contentScreen.ts`.
-- **Decisões do João:** nomes dos dois módulos; aprovar os contratos antes de ligar a caixa; conferir nos aparelhos antes do merge.
+- **Decisões do João:** nomes dos dois módulos; aprovar os contratos antes de ligar a caixa; autorizar merge e publicação.

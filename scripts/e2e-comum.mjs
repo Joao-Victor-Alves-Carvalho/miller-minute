@@ -16,18 +16,23 @@ export const { chromium, devices } = playwright;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 
+/** O app fica numa subpasta, como no GitHub Pages: caminho absoluto esquecido no código aparece aqui como 404. */
+const BASE = '/miller-minute/';
+
 /** Servidor que pode trocar de versão no meio, como numa publicação. */
 export async function host(dir) {
   const state = { dir };
   const server = createServer((req, res) => {
-    let file = join(state.dir, decodeURIComponent(req.url.split('?')[0]));
+    const path = decodeURIComponent(req.url.split('?')[0]);
+    if (!path.startsWith(BASE)) return void res.writeHead(404).end();
+    let file = join(state.dir, path.slice(BASE.length - 1));
     if (file.endsWith('/')) file += 'index.html';
     if (!existsSync(file) || !statSync(file).isFile()) return void res.writeHead(404).end();
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
     createReadStream(file).pipe(res);
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-  return { url: `http://127.0.0.1:${server.address().port}/`, use: (d) => (state.dir = d), close: () => server.close() };
+  return { url: `http://127.0.0.1:${server.address().port}${BASE}`, use: (d) => (state.dir = d), close: () => server.close() };
 }
 
 export function report() {
