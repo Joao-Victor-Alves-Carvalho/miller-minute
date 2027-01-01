@@ -6,7 +6,8 @@ fim. Como os dois trabalham juntos: `docs/COLABORACAO.md`.
 
 ## O projeto
 
-**Alexandria** é a central de aprendizado pessoal do João (pt-BR). É um PWA em React 19 + Vite +
+**Alexandria** é a biblioteca de conhecimento, aprendizado e estudos do João (pt-BR), parte do ecossistema
+**Renaissance**. "Miller Minute" é só o módulo de inglês (e o nome histórico do app). É um PWA em React 19 + Vite +
 TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho.github.io/miller-minute/
 (o repositório ainda se chama `miller-minute`). Sem backend próprio; o progresso fica no celular.
 
@@ -33,6 +34,9 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/App.tsx` | Motor de um módulo: telas, sessão, plano do dia, IA, relógio de estudo |
 | `src/data/modules/index.ts` | Registro dos módulos (voz, formatos permitidos, pacotes, `storageKey`, `features`, `flavor`) |
 | `src/lib/shownModules.ts`, `src/screens/ModulePicker.tsx` | Quais módulos aparecem na central (escolha do João, por aparelho) |
+| `public/renaissance/` | Design System oficial (gerado: **não edite à mão**; ver `docs/RENAISSANCE.md`). `src/styles.css` só aponta para os tokens `--ren-*` |
+| `src/lib/links.ts`, `library.ts`, `saved.ts`, `contentScreen.ts`, `src/screens/Library.tsx` | Biblioteca: endereços internos estáveis, busca, referências e guardados. Tipo de conteúdo novo entra em `moduleEntries` e `contentScreen` |
+| `src/lib/captureInbox.ts` | Caixa de recebidos isolada, **desligada**: não importe no app antes da aprovação dos contratos |
 | `src/lib/subject.ts` | Textos e regras que mudam por disciplina (rótulos, saudação, formatos) |
 | `src/lib/flavor.ts` | Tema de cada módulo (Miller nos idiomas; ensaio, leitura e foco nos outros) |
 | `src/lib/srs.ts`, `session.ts`, `modes.ts`, `choices.ts`, `exercises.ts` | Revisão espaçada (FSRS), montagem da sessão, escada de formatos, alternativas, quebra-cabeças |
@@ -175,6 +179,13 @@ ajuste ou diga que não recomenda:
 
 Gamificação: recompensa só para ações que fazem aprender (esforço vale mais que clique); errar nunca
 é punido; competir só consigo mesmo; nada que incentive "passar de fase" sem aprender.
+
+### Identidade e endereços internos
+- Nome do app: **Alexandria**. Não renomeie chaves (`loop-english:v1`, `miller-hub:*`, `miller-minute:ai`), o marcador das cópias
+  antigas, o UID do lembrete, o endereço nem o repositório.
+- Cor, fonte e raio vêm dos tokens `--ren-*`. Cor fixa só nos desenhos do jogo (naves, planetas, ícones dos módulos).
+- Endereços (`#nota=…`, `#cartao=módulo/id`) já publicados não mudam, e nunca levam texto escrito pelo João.
+- Conteúdo ainda fechado aparece na busca sem o texto.
 
 ### Progresso e salvamentos (não perder dados)
 - Cada módulo tem o próprio progresso no `localStorage`. A chave do inglês (`loop-english:v1`) e as

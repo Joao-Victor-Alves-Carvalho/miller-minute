@@ -8,9 +8,9 @@ import type { Progress } from '../lib/progress';
 import { inTarget } from '../lib/subject';
 import { MAX_BOX } from '../lib/srs';
 
-export function Words({ items, progress, onBack }: { items: Item[]; progress: Progress; onBack: () => void }) {
-  const [query, setQuery] = useState('');
-  const [onlySeen, setOnlySeen] = useState(true);
+export function Words({ items, initial = '', progress, onBack }: { items: Item[]; initial?: string; progress: Progress; onBack: () => void }) {
+  const [query, setQuery] = useState(initial);
+  const [onlySeen, setOnlySeen] = useState(!initial);
 
   const list = useMemo(() => {
     const q = normalize(query);
@@ -27,7 +27,7 @@ export function Words({ items, progress, onBack }: { items: Item[]; progress: Pr
         <button type="button" className="icon-btn" onClick={onBack} aria-label="Voltar">
           <IconArrowLeft />
         </button>
-        <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, letterSpacing: '-0.04em', flex: 1 }}>Palavras</h1>
+        <h1 className="page-title" style={{ flex: 1 }}>Palavras</h1>
         <button type="button" className="btn btn-ghost switch" role="switch" aria-checked={!onlySeen} onClick={() => setOnlySeen(!onlySeen)} style={{ minHeight: 44, padding: '0 14px', fontSize: 14 }}>
           Todas <span className="track" aria-hidden="true" />
         </button>

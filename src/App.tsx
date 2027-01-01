@@ -95,6 +95,7 @@ import { buildTodayPlan, type PlanStep } from './lib/today';
 import type { HomeGroupId } from './lib/homeGroups';
 import { openFlight, retestDue, type TestFlights } from './lib/testFlight';
 import { canSpeak } from './lib/speech';
+import type { ContentScreen } from './lib/contentScreen';
 
 type ChatScreen = { name: 'chat'; id: string; key: number; from: 'situations' | 'scenes' };
 type ScriptReturn = ChatScreen | { name: 'home' } | { name: 'endurance' } | { name: 'situations' };
@@ -103,7 +104,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'session'; steps: Step[]; key: number; kind: SessionKind; planetId: string }
   | { name: 'result'; summary: Summary; ms: number; planetId: string; firstLanding: boolean }
-  | { name: 'words' }
+  | { name: 'words'; query?: string }
   | { name: 'situations' }
   | { name: 'scenes' }
   | ChatScreen
@@ -114,22 +115,22 @@ type Screen =
   | { name: 'hangar' }
   | { name: 'crew' }
   | { name: 'cards' }
-  | { name: 'note-process' }
+  | { name: 'note-process'; first?: string }
   | { name: 'notebook-import' }
   | { name: 'daily-writing' }
-  | { name: 'translation-script' }
-  | { name: 'lyrics' }
+  | { name: 'translation-script'; open?: string }
+  | { name: 'lyrics'; open?: string }
   | { name: 'dictionary' }
   | { name: 'placement' }
   | { name: 'test-flight' }
-  | { name: 'explain' }
+  | { name: 'explain'; open?: string }
   | { name: 'mission'; packId?: string }
-  | { name: 'phrase-needs'; capture?: boolean }
+  | { name: 'phrase-needs'; capture?: boolean; first?: string }
   | { name: 'memory' }
   | { name: 'radio' }
   | { name: 'pronunciation' }
   | { name: 'music-ear' }
-  | { name: 'cases' }
+  | { name: 'cases'; open?: string }
   | { name: 'ear' }
   | { name: 'progress' }
   | { name: 'settings' }
@@ -148,18 +149,20 @@ interface AppProps {
   module: LearningModule;
   /** Volta para a central de aprendizado. */
   onHub: () => void;
+  /** Conteúdo aberto pela biblioteca da central ou por um endereço interno. */
+  initial?: ContentScreen;
   appearance: Appearance;
   onAppearance: (a: Appearance) => void;
   /** Viagem mista: começa direto um bloco de revisões e, no fim, segue para o próximo módulo. */
   mixed?: { block: number; nextLabel: string; onNext: () => void; onExit: () => void };
 }
 
-export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps) {
+export function App({ module, onHub, initial, appearance, onAppearance, mixed }: AppProps) {
   // Voz, rótulos e formatos da disciplina (antes de qualquer tela usar).
   setSubject(module);
   const [store] = useState(() => createProgressStore(module.storageKey, deviceStorage));
   const [progress, setProgress] = useState<Progress>(() => store.load());
-  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  const [screen, setScreen] = useState<Screen>(initial ?? { name: 'home' });
   const [mood, setMood] = useState<Mood>('idle');
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const lastTouch = useRef<number | null>(null);
@@ -560,6 +563,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             )}
             {screen.name === 'lyrics' && module.speechLang && module.features.includes('lyrics') && experimentEnabled('lyrics') && (
               <Lyrics
+                initial={screen.open}
                 songs={progress.lyrics ?? []}
                 speechLang={module.speechLang}
                 cardTitle={module.mineTitle}
@@ -651,6 +655,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             )}
             {screen.name === 'explain' && module.features.includes('explain') && experimentEnabled('explain') && (
               <SelfExplain
+                initial={screen.open}
                 concepts={EXPLAIN_CONCEPTS}
                 items={allPacks.flatMap((p) => p.items)}
                 cards={progress.cards}
@@ -694,6 +699,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             {screen.name === 'translation-script' && voiceKey && voiceKey !== 'pt' && module.speechLang
               && module.features.includes('translation-script') && experimentEnabled('translation-script') && (
               <TranslationScripts
+                initial={screen.open}
                 language={voiceKey}
                 speechLang={module.speechLang}
                 drafts={progress.translationDrafts}
@@ -722,6 +728,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             )}
             {screen.name === 'phrase-needs' && module.features.includes('phrase-needs') && experimentEnabled('phrase-needs') && (
               <PhraseNeeds
+                first={screen.first}
                 notes={progress.notes}
                 mineTitle={module.mineTitle}
                 startCapture={screen.capture}
@@ -743,6 +750,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             )}
             {screen.name === 'note-process' && module.features.includes('note-process') && experimentEnabled('note-process') && (
               <NotesInbox
+                first={screen.first}
                 notes={progress.notes}
                 mineTitle={module.mineTitle}
                 onProcess={(id, draft) => updateProgress((p) => processNote(p, id, draft))}
@@ -750,7 +758,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
                 onBack={goHome}
               />
             )}
-            {screen.name === 'words' && <Words items={plan.pool} progress={progress} onBack={() => setScreen({ name: 'progress' })} />}
+            {screen.name === 'words' && <Words items={screen.query ? allPacks.flatMap((p) => p.items) : plan.pool} initial={screen.query} progress={progress} onBack={() => setScreen({ name: 'progress' })} />}
             {screen.name === 'situations' && (
               <Situations
                 list={situations}
@@ -805,6 +813,7 @@ export function App({ module, onHub, appearance, onAppearance, mixed }: AppProps
             )}
             {screen.name === 'cases' && module.caseArchive && (
               <Cases
+                initial={screen.open}
                 archive={module.caseArchive}
                 progress={progress.cases}
                 onSave={(id, record) => setProgress((p) => {

@@ -14,7 +14,7 @@ export interface PushMessage {
 export const MESSAGES: Record<Slot, PushMessage[]> = {
   midday: [
     { title: '🪐 Hora do inglês', body: 'Em Miller não passou nem 1 segundo desde ontem. Aqui já dá para uma sessão rápida.' },
-    { title: '☕ Pausa do almoço?', body: '5 minutos de Miller Minute rendem mais que 1 hora de estudo desorganizado.' },
+    { title: '☕ Pausa do almoço?', body: '5 minutos de Alexandria rendem mais que 1 hora de estudo desorganizado.' },
     { title: '🎯 Meta do dia', body: 'Comece agora e bata a meta antes da noite. Suas revisões estão esperando.' },
     { title: '🛰️ Sinal da Endurance', body: 'Tripulante, temos palavras para revisar. Responda o chamado!' },
     { title: '🧠 Antes que esqueça', body: 'O melhor momento para revisar é logo antes de esquecer. Esse momento é agora.' },

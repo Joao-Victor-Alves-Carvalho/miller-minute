@@ -5,8 +5,9 @@ import { similarPhrases } from '../lib/phraseNeeds';
 import type { PhrasePair } from '../lib/phraseText';
 import { inTarget } from '../lib/subject';
 
-export function PhraseNeeds({ notes, sources, mineTitle, startCapture, onCapture, onResolve, onDiscard, onBack }: {
+export function PhraseNeeds({ notes, first, sources, mineTitle, startCapture, onCapture, onResolve, onDiscard, onBack }: {
   notes: readonly Note[] | undefined;
+  first?: string;
   sources: readonly PhrasePair[];
   mineTitle: string;
   startCapture?: boolean;
@@ -20,7 +21,7 @@ export function PhraseNeeds({ notes, sources, mineTitle, startCapture, onCapture
   const [text, setText] = useState('');
   const [message, setMessage] = useState('');
   const pending = newNotes(notes, 'phrase');
-  const next = nextNote(notes, later, 'phrase');
+  const next = nextNote(notes, later, 'phrase', first);
   return (
     <>
       <div className="topbar">

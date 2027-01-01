@@ -53,6 +53,23 @@ describe('duas abas abertas', () => {
     expect(stored(s).totalAnswers).toBe(2);
   });
 
+  it('exclusão vista no meio da gravação da outra aba não é desfeita', () => {
+    const s = memory({ [KEY]: JSON.stringify({ ...answered(emptyProgress(), 'p1:a'), saved: { 'nota:fica': { at: 1 }, 'nota:sai': { at: 1 } } }) });
+    const a = tab(s);
+    // A aba já estudou: o que ela tem na memória não é mais o texto guardado ao abrir.
+    a.change((p) => answered(p, 'p1:b'));
+    let peeked = false;
+    const slow = { getItem: s.getItem, setItem: (k: string, v: string) => {
+      s.setItem(k, v);
+      // O progresso chegou e a linhagem ainda não: a outra aba reage agora.
+      if (k === KEY && !peeked) { peeked = true; a.change((p) => answered(p, 'p1:c')); }
+    } };
+    updateStoredProgress(KEY, slow, (p) => ({ ...p, saved: { 'nota:fica': { at: 1 } } }));
+    expect(peeked).toBe(true);
+    expect(Object.keys(stored(s).saved ?? {})).toEqual(['nota:fica']);
+    expect(Object.keys(stored(s).cards)).toEqual(['p1:a', 'p1:b', 'p1:c']);
+  });
+
   it('a aba parada recebe as mudanças da outra sem regravar nem repetir', () => {
     const s = memory({ [KEY]: JSON.stringify(answered(emptyProgress(), 'p1:a')) });
     const [a, b] = [tab(s), tab(s)];
@@ -242,7 +259,8 @@ describe('falhas de gravação', () => {
   it('a anotação da linhagem fica fora das cópias', () => {
     const s = memory();
     writeProgress(s, KEY, JSON.stringify(emptyProgress()));
-    expect(s.data.size).toBe(2);
+    // O progresso e as duas anotações (antes e depois da gravação).
+    expect(s.data.size).toBe(3);
     expect(Object.keys(collectSave(s, NOW))).toEqual(['app', 'v', 'at', 'modules']);
   });
 

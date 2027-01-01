@@ -3,14 +3,16 @@ import { IconArrowLeft } from '../components/Icons';
 import { resumeCase, type CaseArchive, type CaseProgress, type LearningCase } from '../lib/cases';
 
 interface Props {
+  /** Conteúdo que já abre na tela (veio da biblioteca). */
+  initial?: string;
   archive: CaseArchive;
   progress: Readonly<Record<string, CaseProgress>>;
   onSave: (id: string, record: CaseProgress) => void;
   onBack: () => void;
 }
 
-export function Cases({ archive, progress, onSave, onBack }: Props) {
-  const [active, setActive] = useState<LearningCase | null>(null);
+export function Cases({ archive, initial, progress, onSave, onBack }: Props) {
+  const [active, setActive] = useState<LearningCase | null>(() => archive.scenarios.find((s) => s.id === initial) ?? null);
   const heading = useRef<HTMLHeadingElement>(null);
   const nodeId = active ? resumeCase(active, progress[active.id]).nodeId : null;
 

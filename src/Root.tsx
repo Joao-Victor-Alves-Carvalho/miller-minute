@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { App } from './App';
 import { experimentEnabled } from './lib/beta';
 import { deviceStorage, updateStoredProgress } from './lib/progressStore';
 import { appendNote, sharedNote, type NoteKind } from './lib/notes';
 import { takeSnapshot } from './lib/saves';
 import { NoteCapture } from './components/NoteCapture';
-import { Aurora } from './components/Aurora';
 import { moduleById } from './data/modules';
 import { shownModules } from './lib/shownModules';
 import type { Appearance } from './lib/progress';
@@ -15,6 +14,9 @@ import { Hub } from './screens/Hub';
 import { ModulePicker } from './screens/ModulePicker';
 import { Saves } from './screens/Saves';
 import { MIXED_BLOCK } from './lib/mixed';
+import type { ContentScreen } from './lib/contentScreen';
+import { parseLink, type LinkTarget } from './lib/links';
+import { emptyView, Library, type LibraryView } from './screens/Library';
 import { onSync, setModuleOpen } from './lib/sync';
 
 /**
@@ -36,6 +38,10 @@ export function Root() {
     if (moduleId === null) setModuleOpen(false);
   }, [moduleId]);
   const [saves, setSaves] = useState(false);
+  // Biblioteca (busca, guardados e fichas). Fica guardada enquanto um conteúdo está aberto no módulo.
+  const [library, setLibrary] = useState<LibraryView | null>(null);
+  const [opening, setOpening] = useState<ContentScreen | undefined>();
+  const [link, setLink] = useState<LinkTarget | null>(null);
   const [choosing, setChoosing] = useState(false);
   // Outra aba gravou: a central mostra os números novos (sem fechar a tela de salvamentos).
   const resting = moduleId === null && !saves;
@@ -60,13 +66,51 @@ export function Root() {
 
   useLayoutEffect(() => {
     if (!active) window.scrollTo(0, 0);
-  }, [active, saves, choosing]);
+  }, [active, saves, choosing, library === null]);
 
+  const showLink = (target: LinkTarget) => {
+    setLink(null);
+    setChain(null);
+    setOpening(undefined);
+    setModuleId(null);
+    setSaves(false);
+    setChoosing(false);
+    setLibrary(emptyView('busca', [target]));
+  };
+
+  // Endereço interno (#nota=…, #cartao=…): ao abrir o aplicativo e com ele já aberto.
+  const busy = useRef(false);
+  busy.current = active !== undefined || capture !== null;
   useLayoutEffect(() => {
-    if (sharedNote(window.location.hash) !== null) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    const read = () => {
+      const { hash, pathname, search } = window.location;
+      const target = parseLink(hash);
+      if (target === null && sharedNote(hash) === null) return;
+      // Lido uma vez: recarregar não abre de novo, e o endereço não fica no histórico.
+      window.history.replaceState(null, '', pathname + search);
+      if (target === null) return;
+      // No meio de um estudo ou de uma anotação, pergunta antes de trocar de tela.
+      if (busy.current) setLink(target);
+      else showLink(target);
+    };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
   }, []);
+
+  const openContent = (id: string, screen: ContentScreen) => {
+    setOpening(screen);
+    setModuleId(id);
+  };
+  const linkBanner = link && (
+    <div className="link-banner glass" role="group" aria-label="Link recebido">
+      <p role="alert" style={{ margin: 0 }}><strong>Abrir o link recebido?</strong> O que você ainda não salvou nesta tela se perde.</p>
+      <div className="library-actions">
+        <button type="button" className="btn btn-primary" onClick={() => { setCapture(null); showLink(link); }}>Abrir</button>
+        <button type="button" className="btn btn-ghost" onClick={() => setLink(null)}>Agora não</button>
+      </div>
+    </div>
+  );
 
   const saveNote = (id: string, text: string, kind: NoteKind) => {
     const module = moduleById(id);
@@ -111,27 +155,33 @@ export function Root() {
         }
       : undefined;
     return (
+      <>
+      {linkBanner}
       <App
         key={`${active.id}-${chain?.i ?? 'solo'}`}
         module={active}
+        initial={opening}
         onHub={() => {
           setChain(null);
+          setOpening(undefined);
           setModuleId(null);
         }}
         appearance={appearance}
         onAppearance={changeAppearance}
         mixed={mixed}
       />
+      </>
     );
   }
   return (
     <>
-      <Aurora mood="idle" />
+      {linkBanner}
       <main className="app">
-        {choosing ? <ModulePicker onBack={() => setChoosing(false)} onOpen={setModuleId} /> : saves ? <Saves key={synced} onBack={() => setSaves(false)} /> : <Hub
+        {library ? <Library key={synced} view={library} onView={setLibrary} onOpen={openContent} onBack={() => setLibrary(null)} /> : choosing ? <ModulePicker onBack={() => setChoosing(false)} onOpen={setModuleId} /> : saves ? <Saves key={synced} onBack={() => setSaves(false)} /> : <Hub
           synced={synced}
           onOpen={(id) => { setCapture(null); setCaptured(null); setModuleId(id); }}
           onSaves={() => setSaves(true)}
+          onLibrary={(tab) => { setCaptured(null); setLibrary(emptyView(tab)); }}
           onModules={() => setChoosing(true)}
           onMixed={(queue) => {
             setChain({ queue, i: 0 });

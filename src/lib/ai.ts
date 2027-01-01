@@ -1,5 +1,5 @@
 /**
- * Cliente da IA (servidor Cloudflare do Miller Minute).
+ * Cliente da IA (servidor Cloudflare da Alexandria).
  * O endereço e o código de acesso ficam só neste aparelho (localStorage), fora do backup.
  */
 import { addCustomItems, type AiJob, type AiMistake, type Progress } from './progress';

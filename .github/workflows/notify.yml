@@ -1,4 +1,4 @@
-# Notificações diárias do Miller Minute: 12h e 21h (horário de Brasília, UTC-3).
+# Notificações diárias da Alexandria: 12h e 21h (horário de Brasília, UTC-3).
 # O GitHub pode atrasar tarefas agendadas em alguns minutos; por isso o horário é um pouco antes.
 # Também dá para disparar na mão (aba Actions → Notificações → Run workflow) para testar.
 name: Notificações

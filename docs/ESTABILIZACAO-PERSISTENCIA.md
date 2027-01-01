@@ -19,6 +19,8 @@ contrato, dado externo ou rota nova foi criado, e o servidor (`worker/`) não mu
 - **`src/lib/progressStore.ts` (novo):** antes de gravar, a aba lê o que está guardado. Se outra aba
   mudou algo, junta as duas com as **mesmas regras da sincronização** (`mergeProgress`). A chave
   `alexandria:linhagem:<módulo>` anota de quais estados aquele veio; sem ela, vale a união, que não apaga nada.
+  Desde a 2.48.0 a mesma anotação também é gravada **antes** do progresso (`…:antes`): a outra aba podia ler o
+  progresso novo ainda sem a linhagem e trazer de volta um item apagado (nada se perdia, mas a exclusão era desfeita).
 - **`src/lib/saveFormat.ts` (novo):** módulos e campos gerais desconhecidos ficam guardados
   (`alexandria:versao-nova`), saem nas cópias e voltam na sincronização. Formato com versão maior é
   recusado inteiro, com aviso para atualizar o app.

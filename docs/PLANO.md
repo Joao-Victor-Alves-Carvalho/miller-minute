@@ -467,6 +467,14 @@ das vozes. Os novos pacotes ficam em planetas próprios da Galáxia.
   As outras ficam numa coluna central de 720 px.
 - O manifesto não trava mais o app em pé. Sincronização: seção acima.
 
+## Identidade Renaissance e biblioteca (v2.48)
+
+- Pedido do João. O app adota o nome, o símbolo, as cores e as fontes oficiais; os métodos, o jogo e os dados não mudam.
+- **Busca** em todos os módulos (conteúdo e o que ele escreveu), por módulo e tipo. Serve à recuperação: achar e rever.
+- **Guardar para rever** é um lembrete, não um cartão: a lista mostra a pergunta primeiro e esconde a resposta.
+- **Referências** são calculadas do texto e dos links colados em anotações; nada novo é gravado para elas.
+- Detalhes, limites e próximos passos: `docs/RENAISSANCE.md`.
+
 ## Ideias para decidir depois da pausa de recursos novos
 
 A pausa começou em 24/12/2026 e dura de 3 a 4 semanas (decidir entre 14 e 21/01/2027). Não implementar antes sem o João pedir.

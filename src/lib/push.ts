@@ -86,8 +86,8 @@ export async function testNotification(): Promise<boolean> {
   if (!reg || Notification.permission !== 'granted') return false;
   await reg.showNotification('🏛️ Teste do Alexandria', {
     body: 'Se você está vendo isto, as notificações deste aparelho funcionam.',
-    icon: 'icon-192.png',
-    badge: 'icon-192.png',
+    icon: 'renaissance/marca/icon-192.png',
+    badge: 'renaissance/marca/monochrome-512.png',
     tag: 'miller-minute-teste',
   });
   return true;
