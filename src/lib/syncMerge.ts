@@ -1,4 +1,5 @@
 import { DAY, dayKey, startOfDay, type CardState } from './srs';
+import { isKnownModule, mergeNewer, newerFields } from './saveFormat';
 import { emptyProgress, normalizeProgress, type Progress } from './progress';
 import type { Route } from './route';
 import type { SaveData } from './saves';
@@ -199,6 +200,11 @@ export function mergeProgress(baseRaw: Partial<Progress> | null, localRaw: Parti
     palace: fields(prefer, { best: max, walks: add, images: mapOf(text) }),
   };
   const out = fields(prefer, rules)(base, l, r) as unknown as Progress;
+  // Nenhuma tela apaga anotações. Se uma falta num dos lados, foi uma versão antiga que não a entendeu.
+  if (out.notes) {
+    const have = new Set(out.notes.map((n) => n.id));
+    out.notes = [...out.notes, ...[...(l.notes ?? []), ...(r.notes ?? [])].filter((n) => !have.has(n.id) && have.add(n.id))].sort((x, y) => x.at - y.at);
+  }
 
   // Do aparelho: pausas de áudio/microfone e claro/escuro não viajam.
   out.pauses = l.pauses;
@@ -223,13 +229,17 @@ function mergeRoute(base: Route | undefined, local: Route | undefined, remote: R
 
 /** Junta dois salvamentos completos. Módulo que só existe de um lado entra inteiro. */
 export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveData): SaveData {
-  const out: SaveData = { app: 'alexandria', v: 1, at: Math.max(local.at, remote.at), modules: {} };
+  const prefer = base ? 'local' : 'remote';
+  const out: SaveData = { ...mergeNewer(base, local, remote, deep(prefer)), app: 'alexandria', v: 1, at: Math.max(local.at, remote.at), modules: {} };
   for (const key of new Set([...Object.keys(local.modules), ...Object.keys(remote.modules)])) {
     const l = local.modules[key] as Partial<Progress> | undefined;
     const r = remote.modules[key] as Partial<Progress> | undefined;
-    out.modules[key] = l && r ? mergeProgress((base?.modules[key] as Partial<Progress> | undefined) ?? null, l, r) : (l ?? r);
+    const b = base?.modules[key] as Partial<Progress> | undefined;
+    // Módulo que esta versão não conhece: junta campo a campo, sem completar nem corrigir nada.
+    out.modules[key] = !l || !r ? (l ?? r) : isKnownModule(key) ? mergeProgress(b ?? null, l, r) : three(b, l, r, deep(prefer));
   }
-  const route = mergeRoute(base?.route, local.route, remote.route, base ? 'local' : 'remote');
+  // Rota que sumiu de um lado só some de verdade se o outro não mexeu nela.
+  const route = mergeRoute(base?.route, local.route, remote.route, prefer);
   if (route) out.route = route;
   // Claro/escuro é de cada aparelho.
   if (local.appearance) out.appearance = local.appearance;
@@ -240,7 +250,9 @@ export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveD
 export function sameProgress(a: SaveData, b: SaveData): boolean {
   const view = (s: SaveData) => ({
     route: s.route ? plain(s.route) : undefined,
+    newer: newerFields(s),
     modules: Object.fromEntries(Object.entries(s.modules).map(([k, p]) => {
+      if (!isKnownModule(k)) return [k, p];
       const n = plain(normalizeProgress(p as Partial<Progress>)) as unknown as Obj;
       return [k, { ...n, pauses: undefined, settings: { ...(n.settings as Obj), appearance: undefined } }];
     })),

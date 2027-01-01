@@ -29,7 +29,7 @@ export function normalizeExplanations(value: unknown): Explanations | undefined 
     if (!Array.isArray(list)) continue;
     const clean = list
       .filter((e): e is Explanation => !!e && typeof e.text === 'string' && typeof e.at === 'number')
-      .map((e) => ({ text: e.text, at: e.at, cited: Array.isArray(e.cited) ? e.cited.filter((n) => typeof n === 'number') : [] }));
+      .map((e) => ({ ...e, text: e.text, at: e.at, cited: Array.isArray(e.cited) ? e.cited.filter((n) => typeof n === 'number') : [] }));
     if (clean.length) out[id] = clean.slice(-EXPLAIN_KEEP);
   }
   return out;

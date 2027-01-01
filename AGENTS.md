@@ -50,6 +50,7 @@ TypeScript strict, publicado no GitHub Pages: https://joao-victor-alves-carvalho
 | `src/lib/route.ts`, `src/screens/RouteCard.tsx` (+ `Hub.tsx`, `saves.ts`) | Rota de 4 semanas (beta, recurso `route`): foco na central, guardada fora dos módulos e incluída nos salvamentos |
 | `src/lib/testFlight.ts`, `src/screens/TestFlight.tsx` | Voo de teste (beta, recurso `test-flight`, inglês): falar sem preparo, reparar as travas, falar de novo; áudios em `capsuleStore.ts` |
 | `src/lib/saves.ts` | Salvamentos automáticos (IndexedDB) e cópia fora do celular |
+| `src/lib/progressStore.ts`, `saveFormat.ts` | Gravação segura entre abas e convivência entre versões. **Nunca grave o progresso direto no `localStorage`**: use `createProgressStore` ou `updateStoredProgress` (`docs/ESTABILIZACAO-PERSISTENCIA.md`) |
 | `src/lib/cases.ts`, `src/screens/Cases.tsx`, `src/data/modules/casos.ts` | Casos interativos (decisões com consequências), recurso `cases` |
 | `src/lib/memory.ts`, `src/screens/Memory.tsx`, `src/lib/beta.ts` | Técnicas de memória (beta) e interruptores de recursos em teste |
 | `src/data/pairs.ts`, `src/lib/pronunciation.ts`, `src/screens/Pronunciation.tsx` | Pares de pronúncia (beta, recurso `pronunciation`): ouvir e escolher entre duas palavras parecidas |

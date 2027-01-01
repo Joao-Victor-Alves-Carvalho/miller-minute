@@ -199,6 +199,12 @@ export function onSync(fn: (applied: boolean) => void): () => void {
 }
 const emit = (applied = false) => listeners.forEach((fn) => fn(applied));
 
+/** Uma aba por vez: as abas dividem o estado da sincronização. Se outra já está cuidando disso, não faz nada. */
+function oneTab(round: () => Promise<SyncResult>): Promise<SyncResult> {
+  if (!navigator.locks) return round();
+  return navigator.locks.request('alexandria-sync', { ifAvailable: true }, (lock) => (lock ? round() : 'empty' as const));
+}
+
 /** Sincroniza agora (uma rodada por vez; pedido no meio de outra roda em seguida). */
 export function syncNow(): Promise<void> {
   if (running) {
@@ -211,7 +217,7 @@ export function syncNow(): Promise<void> {
   running = (async () => {
     let applied = false;
     try {
-      const result = await syncOnce(browserDeps(makeCaller(cfg)));
+      const result = await oneTab(() => syncOnce(browserDeps(makeCaller(cfg))));
       applied = result === 'applied';
       error = null;
       if (result !== 'empty') localStorage.setItem(LAST_KEY, String(Date.now()));

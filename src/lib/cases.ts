@@ -33,7 +33,8 @@ export function normalizeCases(value: unknown): Record<string, CaseProgress> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const entries = Object.entries(value).flatMap(([id, entry]) => {
     if (!entry || typeof entry !== 'object' || typeof entry.nodeId !== 'string') return [];
-    const record: CaseProgress = { nodeId: entry.nodeId };
+    // Campos de versões mais novas passam intactos (aqui e nos outros registros).
+    const record: CaseProgress = { ...entry, nodeId: entry.nodeId, response: undefined, completed: undefined };
     if (typeof entry.response === 'string') record.response = entry.response;
     if (entry.completed === true) record.completed = true;
     return [[id, record] as const];

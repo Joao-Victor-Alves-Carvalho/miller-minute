@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { App } from './App';
 import { experimentEnabled } from './lib/beta';
+import { deviceStorage, updateStoredProgress } from './lib/progressStore';
 import { appendNote, sharedNote, type NoteKind } from './lib/notes';
 import { takeSnapshot } from './lib/saves';
 import { NoteCapture } from './components/NoteCapture';
@@ -8,7 +9,7 @@ import { Aurora } from './components/Aurora';
 import { moduleById } from './data/modules';
 import { shownModules } from './lib/shownModules';
 import type { Appearance } from './lib/progress';
-import { loadProgress, STORAGE_KEY } from './lib/progress';
+import { STORAGE_KEY } from './lib/progress';
 import { applyAppearance, getAppearance, storeAppearance, watchSystemAppearance } from './lib/theme';
 import { Hub } from './screens/Hub';
 import { ModulePicker } from './screens/ModulePicker';
@@ -36,6 +37,14 @@ export function Root() {
   }, [moduleId]);
   const [saves, setSaves] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  // Outra aba gravou: a central mostra os números novos (sem fechar a tela de salvamentos).
+  const resting = moduleId === null && !saves;
+  useEffect(() => {
+    if (!resting) return;
+    const onStorage = () => setSynced((n) => n + 1);
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [resting]);
   // Viagem mista: fila de módulos e em qual estamos.
   const [chain, setChain] = useState<{ queue: string[]; i: number } | null>(null);
   const [appearance, setAppearance] = useState<Appearance>(() => getAppearance(STORAGE_KEY));
@@ -62,13 +71,9 @@ export function Root() {
   const saveNote = (id: string, text: string, kind: NoteKind) => {
     const module = moduleById(id);
     if (!module || (kind === 'phrase' && !phraseModules.includes(id))) return false;
-    const progress = loadProgress(module.storageKey);
-    try {
-      const notes = appendNote(progress.notes, crypto.randomUUID(), text, Date.now(), kind);
-      localStorage.setItem(module.storageKey, JSON.stringify({ ...progress, notes }));
-    } catch {
-      return false;
-    }
+    const noteId = crypto.randomUUID();
+    const at = Date.now();
+    if (!updateStoredProgress(module.storageKey, deviceStorage, (p) => ({ ...p, notes: appendNote(p.notes, noteId, text, at, kind) }))) return false;
     void takeSnapshot('ao salvar uma anotação');
     setCapture(null);
     setCaptured(kind === 'note' ? 'Anotação salva.' : 'Frase enviada para a fila.');

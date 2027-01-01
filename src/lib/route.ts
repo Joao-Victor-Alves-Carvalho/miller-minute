@@ -57,15 +57,20 @@ const snaps = (value: unknown): Record<string, RouteSnapshot> => {
   return out;
 };
 
-/** Lê a rota guardada; null se não houver ou estiver ilegível. Ids de módulos desconhecidos saem. */
-export function normalizeRoute(value: unknown, knownIds: readonly string[]): Route | null {
+/** Lê a rota guardada; null se não houver ou estiver ilegível. Com `knownIds` (telas), módulos
+ * desconhecidos saem; sem ele (cópias e sincronização), tudo é preservado. */
+export function normalizeRoute(value: unknown, knownIds?: readonly string[]): Route | null {
   if (!value || typeof value !== 'object') return null;
   const v = value as Partial<Route>;
-  if (typeof v.main !== 'string' || !knownIds.includes(v.main) || typeof v.startedAt !== 'number') return null;
+  const known = (id: string) => !knownIds || knownIds.includes(id);
+  if (typeof v.main !== 'string' || !known(v.main) || typeof v.startedAt !== 'number') return null;
   const secondary = (Array.isArray(v.secondary) ? v.secondary : [])
-    .filter((id): id is string => typeof id === 'string' && knownIds.includes(id) && id !== v.main)
+    .filter((id): id is string => typeof id === 'string' && known(id) && id !== v.main)
     .slice(0, ROUTE_MAX_SECONDARY);
   const route: Route = {
+    ...(v as Route),
+    endedAt: undefined,
+    history: undefined,
     main: v.main,
     secondary: [...new Set(secondary)],
     goal: typeof v.goal === 'string' ? v.goal.slice(0, ROUTE_GOAL_MAX) : '',

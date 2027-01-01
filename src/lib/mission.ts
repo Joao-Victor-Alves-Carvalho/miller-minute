@@ -44,7 +44,7 @@ export function normalizeMissions(value: unknown): Missions | undefined {
       if (!raw || typeof raw !== 'object') continue;
       const r = raw as Partial<MissionRecord>;
       if (typeof r.at !== 'number' || typeof r.text !== 'string' || !KINDS.includes(r.kind as MissionKind)) continue;
-      const rec: MissionRecord = { at: r.at, kind: r.kind as MissionKind, text: r.text };
+      const rec: MissionRecord = { ...r, itemId: undefined, fields: undefined, used: undefined, at: r.at, kind: r.kind as MissionKind, text: r.text };
       if (typeof r.itemId === 'string') rec.itemId = r.itemId;
       if (r.fields && typeof r.fields === 'object') {
         rec.fields = Object.fromEntries(Object.entries(r.fields).filter(([, v]) => typeof v === 'string')) as Record<string, string>;

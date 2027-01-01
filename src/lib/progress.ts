@@ -417,14 +417,6 @@ export function loadProgress(key: string = STORAGE_KEY): Progress {
   }
 }
 
-export function saveProgress(progress: Progress, key: string = STORAGE_KEY): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(progress));
-  } catch {
-    // Sem armazenamento (aba anônima, por exemplo): o app segue funcionando nesta sessão.
-  }
-}
-
 /** Id estável de uma frase sua (o texto em inglês forma o id, como nos pacotes). */
 export function customId(en: string): string {
   const slug = en
